@@ -14,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.automirrored.rounded.ExitToApp
+import androidx.compose.material.icons.rounded.AddRoad
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.Markunread
@@ -43,6 +44,7 @@ import org.scottishtecharmy.soundscape.resources.menu_contact_support
 import org.scottishtecharmy.soundscape.resources.menu_exit_app
 import org.scottishtecharmy.soundscape.resources.menu_help
 import org.scottishtecharmy.soundscape.resources.menu_rate
+import org.scottishtecharmy.soundscape.resources.menu_save_last_journey
 import org.scottishtecharmy.soundscape.resources.offline_maps_title
 import org.scottishtecharmy.soundscape.resources.settings_about_app
 import org.scottishtecharmy.soundscape.resources.settings_screen_title
@@ -57,6 +59,7 @@ fun SharedDrawerContent(
     // Whether to attach the travel recording; only ever true when recordingEnabled and the user
     // agreed in ContactSupportRecordingDialog
     contactSupport: (includeRecording: Boolean) -> Unit,
+    saveLastJourney: () -> Unit,
     offlineMaps: () -> Unit,
     toggleTutorial: () -> Unit,
     tutorialRunning: Boolean,
@@ -179,6 +182,14 @@ fun SharedDrawerContent(
                         label = stringResource(Res.string.settings_about_app),
                         icon = Icons.AutoMirrored.Rounded.HelpOutline,
                         modifier = Modifier.testTag("menuAboutSoundscape"),
+                    )
+                    // Deliberately not gated on recordingEnabled: that switch is the developer
+                    // GPX diagnostic, and is off by default. Remembering journeys is on.
+                    DrawerMenuItem(
+                        onClick = { saveLastJourney() },
+                        label = stringResource(Res.string.menu_save_last_journey),
+                        icon = Icons.Rounded.AddRoad,
+                        modifier = Modifier.testTag("menuSaveJourney"),
                     )
                 }
             }

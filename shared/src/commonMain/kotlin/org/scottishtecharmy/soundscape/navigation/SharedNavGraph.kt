@@ -230,6 +230,7 @@ fun SharedNavHost(
                     getCurrentLocationDescription = callbacks.onGetCurrentLocationDescription,
                     rateSoundscape = callbacks.onRateApp,
                     contactSupport = callbacks.onContactSupport,
+                    saveLastJourney = callbacks.onSaveLastJourney,
                     exitApp = callbacks.onExitApp,
                     toggleTutorial = callbacks.onToggleAudioTour,
                     tutorialRunning = audioTourRunning,

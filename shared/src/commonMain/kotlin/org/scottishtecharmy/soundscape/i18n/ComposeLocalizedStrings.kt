@@ -175,6 +175,21 @@ import org.scottishtecharmy.soundscape.resources.track_surface_earth
 import org.scottishtecharmy.soundscape.resources.track_surface_grass
 import org.scottishtecharmy.soundscape.resources.mountain_bike_trail
 import org.scottishtecharmy.soundscape.resources.mountain_bike_trail_destination
+import org.scottishtecharmy.soundscape.resources.journey_turn_left
+import org.scottishtecharmy.soundscape.resources.journey_turn_right
+import org.scottishtecharmy.soundscape.resources.journey_bear_left
+import org.scottishtecharmy.soundscape.resources.journey_bear_right
+import org.scottishtecharmy.soundscape.resources.journey_sharp_left
+import org.scottishtecharmy.soundscape.resources.journey_sharp_right
+import org.scottishtecharmy.soundscape.resources.journey_junction
+import org.scottishtecharmy.soundscape.resources.journey_junction_of
+import org.scottishtecharmy.soundscape.resources.journey_railway_crossing
+import org.scottishtecharmy.soundscape.resources.journey_start
+import org.scottishtecharmy.soundscape.resources.journey_waypoint_with_direction
+import org.scottishtecharmy.soundscape.resources.journey_end
+import org.scottishtecharmy.soundscape.resources.journey_route_name
+import org.scottishtecharmy.soundscape.resources.journey_nothing_to_save
+import org.scottishtecharmy.soundscape.resources.journey_saved
 import org.scottishtecharmy.soundscape.resources.directions_name_goes_left
 import org.scottishtecharmy.soundscape.resources.directions_name_goes_right
 import org.scottishtecharmy.soundscape.resources.directions_near_name
@@ -313,6 +328,7 @@ class ComposeLocalizedStrings : LocalizedStrings {
         PluralKey.BytesFormatGbA11y -> Res.plurals.bytes_format_gb_a11y
         PluralKey.BytesFormatTb -> Res.plurals.bytes_format_tb
         PluralKey.BytesFormatTbA11y -> Res.plurals.bytes_format_tb_a11y
+        PluralKey.JourneySaved -> Res.plurals.journey_saved
     }
 
     private fun resId(key: StringKey): StringResource = when (key) {
@@ -373,6 +389,20 @@ class ComposeLocalizedStrings : LocalizedStrings {
         StringKey.TrackGrass -> Res.string.track_surface_grass
         StringKey.MountainBikeTrail -> Res.string.mountain_bike_trail
         StringKey.MountainBikeTrailDestination -> Res.string.mountain_bike_trail_destination
+        StringKey.JourneyTurnLeft -> Res.string.journey_turn_left
+        StringKey.JourneyTurnRight -> Res.string.journey_turn_right
+        StringKey.JourneyBearLeft -> Res.string.journey_bear_left
+        StringKey.JourneyBearRight -> Res.string.journey_bear_right
+        StringKey.JourneySharpLeft -> Res.string.journey_sharp_left
+        StringKey.JourneySharpRight -> Res.string.journey_sharp_right
+        StringKey.JourneyJunctionOf -> Res.string.journey_junction_of
+        StringKey.JourneyJunction -> Res.string.journey_junction
+        StringKey.JourneyRailwayCrossing -> Res.string.journey_railway_crossing
+        StringKey.JourneyWaypointWithDirection -> Res.string.journey_waypoint_with_direction
+        StringKey.JourneyStart -> Res.string.journey_start
+        StringKey.JourneyEnd -> Res.string.journey_end
+        StringKey.JourneyRouteName -> Res.string.journey_route_name
+        StringKey.JourneyNothingToSave -> Res.string.journey_nothing_to_save
         StringKey.NumberDecimalSeparator -> Res.string.number_decimal_separator
         StringKey.NumberDecimalSeparatorA11y -> Res.string.number_decimal_separator_a11y
         StringKey.RelativeClockDirection -> Res.string.relative_clock_direction

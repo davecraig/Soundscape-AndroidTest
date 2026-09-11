@@ -85,6 +85,7 @@ class HomeScreenTextFitTest(private val qualifier: String, private val fontScale
                     },
                     rateSoundscape = {},
                     contactSupport = {},
+                    saveLastJourney = {},
                     toggleTutorial = {},
                     tutorialRunning = false,
                     recordingEnabled = false,
