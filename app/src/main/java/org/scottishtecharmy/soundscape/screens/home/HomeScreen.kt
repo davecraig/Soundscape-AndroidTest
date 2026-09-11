@@ -198,6 +198,7 @@ fun HomeScreen(
                 org.scottishtecharmy.soundscape.services.SoundscapeService.runningInstance
                     ?.snoozing == true
             },
+            onSaveLastJourney = { viewModel.saveLastJourney() },
             onRateApp = rateSoundscape,
             onContactSupport = contactSupport,
             onToggleAudioTour = { audioTour.toggleState() },
