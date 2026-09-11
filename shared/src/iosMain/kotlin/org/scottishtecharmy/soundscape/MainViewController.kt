@@ -265,6 +265,7 @@ fun MainViewController() = ComposeUIViewController {
                 onStreetPreviewGo = { homeViewModel.streetPreviewGo() },
                 onStreetPreviewExit = { homeViewModel.streetPreviewExit() },
                 onEnableStreetPreview = { loc -> homeViewModel.enableStreetPreview(loc) },
+                onSaveLastJourney = { homeViewModel.saveLastJourney() },
                 onShareRoute = { routeId ->
                     val fileUrl = service.writeRouteFile(routeId)
                     if (fileUrl != null) presentShareSheet(fileUrl)
