@@ -18,11 +18,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.scottishtecharmy.soundscape.audio.AudioTour
 import org.scottishtecharmy.soundscape.audio.AudioType
-import org.scottishtecharmy.soundscape.geoengine.journey.JourneySaveResult
+import org.scottishtecharmy.soundscape.geoengine.journey.spokenText
 import org.scottishtecharmy.soundscape.geojsonparser.geojson.LngLatAlt
 import org.scottishtecharmy.soundscape.i18n.ComposeLocalizedStrings
-import org.scottishtecharmy.soundscape.i18n.PluralKey
-import org.scottishtecharmy.soundscape.i18n.StringKey
 import org.scottishtecharmy.soundscape.screens.home.data.LocationDescription
 import org.scottishtecharmy.soundscape.services.ServiceConnection
 
@@ -184,31 +182,14 @@ open class HomeViewModel(
      *
      * Spoken rather than shown, and spoken either way: someone who has just arrived somewhere and
      * asked for this needs to hear what was saved, or why nothing was, without opening a screen.
-     * [onSaved] is called with the new route's id so the caller can offer to open it.
      */
-    fun saveLastJourney(onSaved: (Long) -> Unit = {}) {
+    fun saveLastJourney() {
         viewModelScope.launch(Dispatchers.Default) {
             val service = connection.service ?: return@launch
-            val strings = ComposeLocalizedStrings()
-            when (val result = service.saveLastJourney()) {
-                is JourneySaveResult.Saved -> {
-                    service.speakText(
-                        strings.getPlural(
-                            PluralKey.JourneySaved,
-                            result.waypointCount,
-                            result.name,
-                            result.waypointCount.toString(),
-                        ),
-                        AudioType.STANDARD,
-                    )
-                    onSaved(result.routeId)
-                }
-
-                JourneySaveResult.NoJourney -> service.speakText(
-                    strings.get(StringKey.JourneyNothingToSave),
-                    AudioType.STANDARD,
-                )
-            }
+            service.speakText(
+                service.saveLastJourney().spokenText(ComposeLocalizedStrings()),
+                AudioType.STANDARD,
+            )
         }
     }
 

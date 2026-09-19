@@ -256,6 +256,40 @@ class JourneyRecorderTest {
     }
 
     @Test
+    fun aShortWalkOffTheBusIsNotThrownAwayForWantOfAnEvent() {
+        // Anchors only come every minute or hundred metres. Ninety seconds of walking off a bus
+        // with no turn can leave nothing in the record newer than the ride - so whether the ride
+        // is over has to be judged from the last fix, not the last event.
+        val recorder = JourneyRecorder()
+        val way = road(intersection(), 0.0, "Maryhill Road", lengthMetres = 20000.0)
+
+        val end = recorder.ride(way, 0.0, 0L, seconds = 120, metresPerSecond = 10.0)
+        recorder.ride(way, end, 120_000L, seconds = 65, metresPerSecond = 0.5)
+
+        // The premise, checked rather than assumed: the newest thing in the record is well under a
+        // minute after the ride, even though the user has been off the bus for longer than that.
+        val events = recorder.snapshot()
+        val rideEnded = events.filterIsInstance<JourneyEvent.Alighting>().single().timestampMillis
+        val newest = events.filterNot { it is JourneyEvent.Alighting }.maxOf { it.timestampMillis }
+        assertTrue(newest - rideEnded < VEHICLE_SETTLED_MILLIS, "an event fell inside the window")
+    }
+
+    @Test
+    fun aLandmarkIsPutOnTheRecordersOwnClock() {
+        // AutoCallout stamps its geometry with the wall clock and the fixes carry their own time.
+        // A ride is written into the record by comparing the two, so they must be one clock -
+        // under a GPX replay, which runs faster than life, they are nowhere near each other.
+        val recorder = JourneyRecorder()
+        val way = road(intersection(), 0.0, "Beech Avenue", lengthMetres = 500.0)
+        recorder.onLocation(geometry(way, 0.0, 5_000L), null, null)
+
+        recorder.onLandmark("Tesco", LngLatAlt(0.0, 0.0), timestampMillis = 1_757_000_000_000L)
+
+        val landmark = recorder.snapshot().filterIsInstance<JourneyEvent.Landmark>().single()
+        assertEquals(5_000L, landmark.timestampMillis)
+    }
+
+    @Test
     fun aWalkWithNoisySpeedIsNotMistakenForARide() {
         // Recordings made on foot are full of fixes claiming vehicle speed - a walk to Tesco has
         // 209 of its 710 above 5 m/s. What the user has actually covered says otherwise.

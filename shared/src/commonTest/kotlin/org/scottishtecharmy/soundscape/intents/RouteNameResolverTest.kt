@@ -48,6 +48,7 @@ private class FakeRouteDao(
 
     override fun getAllRoutesFlow(): Flow<List<RouteEntity>> = unused()
     override suspend fun removeRoute(routeId: Long): Unit = unused()
+    override suspend fun deleteOrphanedJourneyMarkers(): Unit = unused()
     override suspend fun removeMarker(markerId: Long): Unit = unused()
     override suspend fun deleteAllRouteMarkerCrossRefs(): Unit = unused()
     override suspend fun deleteAllMarkers(): Unit = unused()

@@ -10,8 +10,8 @@ import org.scottishtecharmy.soundscape.database.local.model.RouteEntity
 import org.scottishtecharmy.soundscape.geoengine.callouts.CalloutVerbosity
 import org.scottishtecharmy.soundscape.i18n.ComposeLocalizedStrings
 import org.scottishtecharmy.soundscape.geoengine.journey.JourneySaveResult
+import org.scottishtecharmy.soundscape.geoengine.journey.spokenText
 import org.scottishtecharmy.soundscape.i18n.LocalizedStrings
-import org.scottishtecharmy.soundscape.i18n.PluralKey
 import org.scottishtecharmy.soundscape.i18n.StringKey
 import org.scottishtecharmy.soundscape.intents.bestMarkerMatch
 import org.scottishtecharmy.soundscape.intents.bestRouteMatch
@@ -124,18 +124,10 @@ class SoundscapeActionExecutor(
         }
 
         SoundscapeAction.SaveLastJourney -> when (val saved = service.saveLastJourney()) {
-            is JourneySaveResult.Saved -> ActionResult.Ok(
-                strings.getPlural(
-                    PluralKey.JourneySaved,
-                    saved.waypointCount,
-                    saved.name,
-                    saved.waypointCount.toString(),
-                )
-            )
-
-            JourneySaveResult.NoJourney -> notReady(
+            is JourneySaveResult.Saved -> ActionResult.Ok(saved.spokenText(strings))
+            JourneySaveResult.NoJourney -> ActionResult.NotReady(
                 ActionResult.Reason.NO_JOURNEY_TO_SAVE,
-                StringKey.JourneyNothingToSave,
+                saved.spokenText(strings),
             )
         }
 

@@ -7,11 +7,14 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.scottishtecharmy.soundscape.actions.SoundscapeAction
+import org.scottishtecharmy.soundscape.database.local.model.MARKER_SOURCE_JOURNEY
 import org.scottishtecharmy.soundscape.database.local.model.MarkerEntity
 import org.scottishtecharmy.soundscape.database.local.model.RouteEntity
 import org.scottishtecharmy.soundscape.database.local.model.RouteWithMarkers
 import org.scottishtecharmy.soundscape.geojsonparser.geojson.LngLatAlt
 import org.scottishtecharmy.soundscape.screens.home.data.LocationDescription
+import org.scottishtecharmy.soundscape.utils.ROUTE_JSON_REVERSE_DIRECTION
+import org.scottishtecharmy.soundscape.utils.ROUTE_JSON_SOURCE
 import org.scottishtecharmy.soundscape.utils.parseGpxFile
 
 /**
@@ -76,12 +79,22 @@ object IntentParser {
                 val markerName = location["name"]?.jsonPrimitive?.contentOrNull ?: ""
                 val estimatedAddress =
                     marker["estimatedAddress"]?.jsonPrimitive?.contentOrNull ?: ""
+                // Soundscape's own additions to the format, which iOS Soundscape neither writes nor
+                // minds. Only our own value counts as a source: it decides whether the marker is the
+                // user's at all, so an unrecognised one must not be able to hide it.
+                val source = marker[ROUTE_JSON_SOURCE]?.jsonPrimitive?.contentOrNull
+                    ?.takeIf { it == MARKER_SOURCE_JOURNEY }
+                val reverseDirection = marker[ROUTE_JSON_REVERSE_DIRECTION]
+                    ?.jsonPrimitive?.contentOrNull
+                    ?.takeIf { source != null && it.isNotBlank() }
                 markers.add(
                     MarkerEntity(
                         name = markerName,
                         longitude = longitude,
                         latitude = latitude,
                         fullAddress = estimatedAddress,
+                        source = source,
+                        reverseDirection = reverseDirection,
                     )
                 )
             }

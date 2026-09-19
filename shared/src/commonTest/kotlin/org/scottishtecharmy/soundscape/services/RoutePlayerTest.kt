@@ -103,6 +103,7 @@ private class FakeRouteDao : RouteDao {
 
     override fun getAllRoutesFlow() = routesFlow
     override suspend fun removeRoute(routeId: Long) {}
+    override suspend fun deleteOrphanedJourneyMarkers(): Unit = Unit
     override suspend fun removeMarker(markerId: Long) {}
     override suspend fun deleteAllRouteMarkerCrossRefs() {}
     override suspend fun deleteAllMarkers() {}

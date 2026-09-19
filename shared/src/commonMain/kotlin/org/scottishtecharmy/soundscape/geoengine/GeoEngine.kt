@@ -9,6 +9,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.scottishtecharmy.soundscape.database.local.dao.RouteDao
@@ -261,6 +263,13 @@ class GeoEngine {
         headingMode: UserGeometry.HeadingMode,
         mapMatchFilter: MapMatchFilter? = null,
         headHeading: Double? = null,
+        /**
+         * Describe the fix as it was taken rather than where the user is reckoned to have got to
+         * since: its own position, and its own timestamp. The audio engine wants the projection, so
+         * that a beacon doesn't snap round as each fix lands. Anything measuring how far and how
+         * fast the user has travelled wants the opposite - see JourneyRecorder.
+         */
+        asOfFix: Boolean = false,
     ): UserGeometry {
 
         var latLng = LngLatAlt(0.0, 0.0)
@@ -301,11 +310,17 @@ class GeoEngine {
 
         // See extrapolatePositionForward - keeps spatialized audio from snapping to a new azimuth
         // every time a fresh fix lands, by projecting this fix forward using its speed/heading.
-        if (location != null) {
+        if (location != null && !asOfFix) {
             latLng = extrapolatePositionForward(
                 latLng, ruler, speed, travelHeading, location.timestampMilliseconds, currentTimeMillis()
             )
         }
+
+        // A fix that never had a time of its own (0 - see SoundscapeLocation) has to take the
+        // clock's.
+        val timestamp = location?.timestampMilliseconds
+            ?.takeIf { asOfFix && it != 0L }
+            ?: currentTimeMillis()
 
         return UserGeometry(
             location = latLng,
@@ -325,7 +340,7 @@ class GeoEngine {
             mapMatchedRailway = arbitratedRailway,
             currentBeacon = beaconLocation,
             inStreetPreview = streetPreview.running,
-            timestampMilliseconds = currentTimeMillis(),
+            timestampMilliseconds = timestamp,
             heldHeading = headingHold.heading(latLng, ruler, currentTimeMillis()),
             unobservedMillis = unobservedMillis,
             // Also decided when the filters ran, and for the same reason: a UserGeometry is one
@@ -763,8 +778,21 @@ class GeoEngine {
                                 // still recorded; and the map matchers have just run, so the
                                 // geometry carries this fix's matched Way. It also needs the tree
                                 // context it's already inside - see JourneyRecorder.onLocation.
+                                //
+                                // As of the fix, not projected forward from it. The recorder works
+                                // out pace from how far apart fixes are in space and time, and a
+                                // position pushed ahead by speed x age, stamped with the wall clock,
+                                // makes a late fix look like a burst of speed - enough to call a
+                                // walk a ride. It is also what the replay harness feeds it, so what
+                                // was tuned is what runs.
                                 journeyRecorder.onLocation(
-                                    getCurrentUserGeometry(UserGeometry.HeadingMode.CourseAuto),
+                                    createUserGeometry(
+                                        location = location,
+                                        orientation = directionProvider.orientationFlow.value,
+                                        headingMode = UserGeometry.HeadingMode.CourseAuto,
+                                        mapMatchFilter = mapMatchFilter,
+                                        asOfFix = true,
+                                    ),
                                     gridState,
                                     localizedStrings
                                 )
@@ -1147,7 +1175,13 @@ class GeoEngine {
      * journey happened, because the Ways those names came from are long out of the grid by now.
      */
     @OptIn(ExperimentalCoroutinesApi::class)
-    suspend fun saveLastJourney(routeDao: RouteDao, dateStamp: String): JourneySaveResult {
+    suspend fun saveLastJourney(
+        routeDao: RouteDao,
+        dateStamp: String,
+    ): JourneySaveResult = saveJourneyMutex.withLock {
+        // One at a time. Saving takes a snapshot, geocodes both ends and only then clears the
+        // record, so a double tap - or the menu and a voice command together - would otherwise
+        // both get in before either had cleared it, and save the same journey twice.
         val events = withContext(gridState.treeContext) { journeyRecorder.snapshot() }
         val here = locationProvider.filteredLocationFlow.value
             ?.let { LngLatAlt(it.longitude, it.latitude) }
@@ -1163,8 +1197,10 @@ class GeoEngine {
             // again and get a second identical route, and a second full set of markers with it.
             withContext(gridState.treeContext) { journeyRecorder.clear() }
         }
-        return result
+        result
     }
+
+    private val saveJourneyMutex = Mutex()
 
     /**
      * What the geocoder calls a point - "Postbox on Campsie Road" - or null when it can't place it.

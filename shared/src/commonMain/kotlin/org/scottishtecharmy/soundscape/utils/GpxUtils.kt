@@ -30,12 +30,6 @@ fun parseGpxFile(input: String): RouteWithMarkers? {
                         fullAddress = waypoint.desc,
                         longitude = waypoint.longitude,
                         latitude = waypoint.latitude,
-                        // Only our own value counts. <type> is a standard GPX element that other
-                        // tools put their own things in - Garmin, OsmAnd, geocaching.com's
-                        // "Geocache|Traditional Cache" - and source is what decides whether a
-                        // marker is the user's at all. Anything else landing here would hide the
-                        // imported marker from the Markers screen, the beacon list and the
-                        // callouts, with nothing to say why.
                         source = waypoint.journeySource(),
                         reverseDirection = waypoint.reverseDirection(),
                     )
@@ -51,12 +45,6 @@ fun parseGpxFile(input: String): RouteWithMarkers? {
                         fullAddress = waypoint.desc,
                         longitude = waypoint.longitude,
                         latitude = waypoint.latitude,
-                        // Only our own value counts. <type> is a standard GPX element that other
-                        // tools put their own things in - Garmin, OsmAnd, geocaching.com's
-                        // "Geocache|Traditional Cache" - and source is what decides whether a
-                        // marker is the user's at all. Anything else landing here would hide the
-                        // imported marker from the Markers screen, the beacon list and the
-                        // callouts, with nothing to say why.
                         source = waypoint.journeySource(),
                         reverseDirection = waypoint.reverseDirection(),
                     )

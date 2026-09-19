@@ -1,8 +1,10 @@
 package org.scottishtecharmy.soundscape.utils
 
+import org.scottishtecharmy.soundscape.database.local.model.MARKER_SOURCE_JOURNEY
 import org.scottishtecharmy.soundscape.database.local.model.MarkerEntity
 import org.scottishtecharmy.soundscape.database.local.model.RouteEntity
 import org.scottishtecharmy.soundscape.database.local.model.RouteWithMarkers
+import org.scottishtecharmy.soundscape.intents.IntentParser
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.double
 import kotlinx.serialization.json.int
@@ -28,6 +30,52 @@ class RouteShareJsonTest {
         latitude = latitude,
         fullAddress = fullAddress,
     )
+
+    // ----- recorded journeys -----
+
+    /**
+     * A shared journey has to arrive as a journey. Without its source every waypoint becomes one of
+     * the recipient's own markers - listed, announced when passed, with "Turn left" for an address -
+     * and without the reverse wording the route has no instructions on the way back.
+     */
+    @Test
+    fun aRecordedJourneySurvivesBeingSharedAndImported() {
+        val route = RouteWithMarkers(
+            RouteEntity(routeId = 1, name = "Journey to Milngavie", description = "14 September"),
+            listOf(
+                MarkerEntity(
+                    markerId = 5,
+                    name = "Station Road and Strathblane Road",
+                    longitude = -4.31,
+                    latitude = 55.94,
+                    fullAddress = "Turn left",
+                    source = MARKER_SOURCE_JOURNEY,
+                    reverseDirection = "Turn right",
+                ),
+                marker(6, "Home", -4.32, 55.95, "12 Roselea Drive"),
+            ),
+        )
+
+        val imported = IntentParser.parseRouteJson(routeToShareJson(route))!!.route.markers
+
+        assertEquals(MARKER_SOURCE_JOURNEY, imported[0].source)
+        assertEquals("Turn left", imported[0].fullAddress)
+        assertEquals("Turn right", imported[0].reverseDirection)
+        // An ordinary marker in the same route stays an ordinary marker.
+        assertEquals(null, imported[1].source)
+        assertEquals(null, imported[1].reverseDirection)
+    }
+
+    @Test
+    fun anUnrecognisedSourceCannotHideAnImportedMarker() {
+        val json = """{"name":"R","waypoints":[{"marker":{"nickname":"A","location":{"name":"A",
+            "coordinate":{"latitude":1.0,"longitude":2.0}},"estimatedAddress":"",
+            "source":"something-else","reverseDirection":"Turn right"},"index":0}]}"""
+
+        val marker = IntentParser.parseRouteJson(json)!!.route.markers.single()
+        assertEquals(null, marker.source)
+        assertEquals(null, marker.reverseDirection)
+    }
 
     // ----- multiple markers -----
 
