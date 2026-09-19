@@ -99,6 +99,10 @@ private class FakeRouteDao : RouteDao {
         crossRefs.removeAll { it.routeId == routeId }
     }
 
+    override suspend fun deleteOrphanedJourneyMarkers() {
+        markersFlow.value = markersFlow.value.filter { it.source == null }
+    }
+
     override suspend fun removeMarker(markerId: Long) {
         markersFlow.value = markersFlow.value.filterNot { it.markerId == markerId }
     }

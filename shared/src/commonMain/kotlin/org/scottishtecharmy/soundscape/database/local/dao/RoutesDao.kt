@@ -27,7 +27,19 @@ interface RouteDao {
     @Query("SELECT * FROM markers WHERE marker_id = :markerId")
     suspend fun getMarkerById(markerId: Long): MarkerEntity?
 
-    @Query("SELECT * FROM markers WHERE latitude = :latitude AND longitude = :longitude")
+    /**
+     * The user's own marker at exactly this point, if they have one.
+     *
+     * Only ever one of theirs. A waypoint recorded from a journey can sit on the very same
+     * coordinates - a junction is a junction - and everything that asks this question is asking
+     * about the user's places: whether they have already saved here, which marker to merge a
+     * restored one into, which one to reuse in a hand-built route. Handing back route furniture
+     * instead would let it be edited, deleted or merged as though it were theirs.
+     */
+    @Query(
+        "SELECT * FROM markers WHERE latitude = :latitude AND longitude = :longitude " +
+            "AND source IS NULL LIMIT 1"
+    )
     suspend fun getMarkerByLocation(longitude: Double, latitude: Double): MarkerEntity?
 
     /**
@@ -128,6 +140,27 @@ interface RouteDao {
     @Query("DELETE FROM routes WHERE route_id = :routeId")
     suspend fun removeRoute(routeId: Long)
 
+    /**
+     * Removes the waypoints of recorded journeys that no route uses any more.
+     *
+     * A marker the user saved outlives the routes it was in, because it is theirs. A recorded
+     * waypoint is nothing without its route - and since it is kept out of every list of markers,
+     * one left behind could never be seen or removed again.
+     */
+    @Query(
+        "DELETE FROM markers WHERE source IS NOT NULL " +
+            "AND marker_id NOT IN (SELECT marker_id FROM route_marker_cross_ref)"
+    )
+    suspend fun deleteOrphanedJourneyMarkers()
+
+    /** Deletes a route, and with it any recorded waypoints that were only there for its sake. */
+    @Transaction
+    suspend fun removeRouteAndItsWaypoints(routeId: Long) {
+        removeMarkersForRoute(routeId)
+        removeRoute(routeId)
+        deleteOrphanedJourneyMarkers()
+    }
+
     @Query("DELETE FROM markers WHERE marker_id = :markerId")
     suspend fun removeMarker(markerId: Long)
 
@@ -156,6 +189,8 @@ interface RouteDao {
         markers.forEachIndexed { index, marker ->
             addMarkerToRoute(RouteMarkerCrossRef(routeId, marker.markerId, index))
         }
+        // Editing a recorded route can take waypoints out of it.
+        deleteOrphanedJourneyMarkers()
         return routeId
     }
 
@@ -175,15 +210,27 @@ interface RouteDao {
         if (duplicateId == 0L) {
             val routeId = insertRoute(route)
             markers.forEachIndexed { index, marker ->
-                val existingMarker = getMarkerByLocation(marker.longitude, marker.latitude)
-                    // A waypoint recorded from a journey is never merged with one of the user's
-                    // own places, in either direction. It would inherit the wrong name - losing
-                    // its turn instruction, or gaining one - and a silent waypoint merged into a
-                    // saved marker would start announcing itself. See MarkerEntity.source.
-                    ?.takeIf { it.source == marker.source }
-                val markerId = existingMarker?.markerId ?: insertMarker(marker)
+                val markerId = when {
+                    // Already in the database - a route being edited hands its waypoints back by
+                    // id, with only a name and a position. Inserting that would replace the row and
+                    // wipe a recorded waypoint's instruction, its reverse wording and the flag that
+                    // keeps it quiet.
+                    marker.markerId != 0L && getMarkerById(marker.markerId) != null ->
+                        marker.markerId
+
+                    // One of the user's own places: reuse theirs if they have one here.
+                    marker.source == null ->
+                        getMarkerByLocation(marker.longitude, marker.latitude)?.markerId
+                            ?: insertMarker(marker)
+
+                    // A recorded waypoint is never shared, not even with another recorded route:
+                    // two journeys through one junction can turn different ways at it, and one
+                    // marker between them would have one of them speak the other's instruction.
+                    else -> insertMarker(marker)
+                }
                 addMarkerToRoute(RouteMarkerCrossRef(routeId, markerId, index))
             }
+            deleteOrphanedJourneyMarkers()
             return routeId
         } else {
             return duplicateId

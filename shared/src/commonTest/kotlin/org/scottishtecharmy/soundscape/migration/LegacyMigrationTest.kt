@@ -537,6 +537,7 @@ private class FakeRouteDao : RouteDao {
     override suspend fun getMarkerCrossReference(routeId: Long): List<RouteMarkerCrossRef> = nope()
     override fun getAllRoutesFlow(): Flow<List<RouteEntity>> = flowOf(emptyList())
     override suspend fun removeRoute(routeId: Long) = nope()
+    override suspend fun deleteOrphanedJourneyMarkers(): Unit = Unit
     override suspend fun removeMarker(markerId: Long) = nope()
     override suspend fun deleteAllRouteMarkerCrossRefs() = nope()
     override suspend fun deleteAllMarkers() = nope()

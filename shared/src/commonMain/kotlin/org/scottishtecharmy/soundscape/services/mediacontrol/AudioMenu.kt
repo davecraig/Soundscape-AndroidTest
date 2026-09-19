@@ -10,12 +10,10 @@ import org.scottishtecharmy.soundscape.audio.AudioType
 import org.scottishtecharmy.soundscape.audio.EARCON_MODE_ENTER
 import org.scottishtecharmy.soundscape.audio.EARCON_MODE_EXIT
 import org.scottishtecharmy.soundscape.database.local.dao.RouteDao
-import org.scottishtecharmy.soundscape.geoengine.journey.JourneySaveResult
+import org.scottishtecharmy.soundscape.geoengine.journey.spokenText
 import org.scottishtecharmy.soundscape.geojsonparser.geojson.LngLatAlt
 import org.scottishtecharmy.soundscape.platform.appNameCollator
 import org.scottishtecharmy.soundscape.i18n.ComposeLocalizedStrings
-import org.scottishtecharmy.soundscape.i18n.PluralKey
-import org.scottishtecharmy.soundscape.i18n.StringKey
 import org.scottishtecharmy.soundscape.resources.Res
 import org.scottishtecharmy.soundscape.resources.beacon_action_callout_beacon
 import org.scottishtecharmy.soundscape.resources.beacon_action_mute_beacon
@@ -236,18 +234,7 @@ class AudioMenu(
      * the geo engine, so it comes out where the user is already listening.
      */
     private suspend fun saveLastJourney() {
-        val strings = ComposeLocalizedStrings()
-        val text = when (val result = service.saveLastJourney()) {
-            is JourneySaveResult.Saved -> strings.getPlural(
-                PluralKey.JourneySaved,
-                result.waypointCount,
-                result.name,
-                result.waypointCount.toString(),
-            )
-
-            JourneySaveResult.NoJourney -> strings.get(StringKey.JourneyNothingToSave)
-        }
-        service.speak2dText(text, true)
+        service.speak2dText(service.saveLastJourney().spokenText(ComposeLocalizedStrings()), true)
     }
 
     // ── Feature implementations ───────────────────────────────────────────────

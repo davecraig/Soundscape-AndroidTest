@@ -149,6 +149,12 @@ class JourneyRecorder {
     private var lastTransitStopName: String? = null
     private var travellingByVehicle = false
 
+    /**
+     * When the last fix arrived. This is the recorder's clock: events are laid down only every so
+     * often, so the newest of them can be a minute old while the user has been walking the whole
+     * time, and anything that asks "how long since" has to ask it of this.
+     */
+    private var lastFixMillis: Long? = null
 
     /**
      * Called for every usable location update, on GridState.treeContext - Way.getName reaches into
@@ -166,6 +172,7 @@ class JourneyRecorder {
         }
         if (!enabled) return
 
+        lastFixMillis = userGeometry.timestampMilliseconds
         updateVehicleState(userGeometry)
 
         turnDetector.update(userGeometry, gridState, localizedStrings)?.let { turn ->
@@ -178,13 +185,6 @@ class JourneyRecorder {
         maybeAnchor(userGeometry)
     }
 
-    /**
-     * Follows whether the user is being carried along, and marks where they stopped being.
-     *
-     * The end of a ride is the only thing worth a waypoint on it, so it is recorded at the last
-     * place the user was certainly moving at speed rather than a minute later where the sticky
-     * window happens to expire - that is the stop, and it is where the beacon belongs.
-     */
     /**
      * How fast the user has been going over the last [VEHICLE_SPEED_WINDOW_MILLIS], or null until
      * there is enough of the window to say.
@@ -212,6 +212,13 @@ class JourneyRecorder {
         return there.createCheapRuler().distance(there, userGeometry.location) / (elapsed / 1000.0)
     }
 
+    /**
+     * Follows whether the user is being carried along, and marks where they stopped being.
+     *
+     * The end of a ride is the only thing worth a waypoint on it, so it is recorded at the last
+     * place the user was certainly moving at speed rather than where they had got to by the time
+     * that became clear - that is the stop, and it is where the beacon belongs.
+     */
     private fun updateVehicleState(userGeometry: UserGeometry) {
         val carried = (windowedSpeed(userGeometry) ?: 0.0) >
             UserGeometry.VEHICLE_SPEED_THRESHOLD_MPS
@@ -303,7 +310,12 @@ class JourneyRecorder {
         // waypoint left where the user got off.
         if (isTransitStop && travellingByVehicle) lastTransitStopName = name
 
-        add(JourneyEvent.Landmark(location.clone(), timestampMillis, name, travellingByVehicle))
+        // On the recorder's own clock where it has one. AutoCallout's geometry is stamped with the
+        // wall clock, the fixes with when they were taken; a ride is written into the record by
+        // comparing the two, so they have to be the same clock - and under a GPX replay, which runs
+        // faster than life, they are not even close.
+        val at = lastFixMillis ?: timestampMillis
+        add(JourneyEvent.Landmark(location.clone(), at, name, travellingByVehicle))
     }
 
     /**
@@ -319,11 +331,16 @@ class JourneyRecorder {
         // A ride still open at the moment of asking is the ordinary case - get off the bus, walk
         // home, ask to save - so it is ended here too. Without this the walk since getting off is
         // still marked as ridden and thrown away, and there is no waypoint on the stop either.
+        //
+        // Measured from the last fix, not the last event. Anchors only come every minute or
+        // hundred metres, so ninety seconds of walking off a bus can leave nothing in the record
+        // newer than the ride itself - and that walk would be thrown away for want of looking at
+        // the clock.
         val since = lastVehicleMillis
         val where = lastVehicleLocation
-        val latest = events.lastOrNull()?.timestampMillis
-        if (since == null || where == null || latest == null) return events.toList()
-        if (latest - since < VEHICLE_SETTLED_MILLIS) return events.toList()
+        val now = lastFixMillis
+        if (since == null || where == null || now == null) return events.toList()
+        if (now - since < VEHICLE_SETTLED_MILLIS) return events.toList()
         return withRideEnded(events.toList(), since, where, lastTransitStopName)
     }
 
@@ -334,6 +351,7 @@ class JourneyRecorder {
         lastVehicleLocation = null
         lastTransitStopName = null
         travellingByVehicle = false
+        lastFixMillis = null
         recentPositions.clear()
         previousFix = null
         turnDetector.reset()

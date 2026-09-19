@@ -736,8 +736,7 @@ class IosSoundscapeService : GeoEngineListener, MediaControllableService, Servic
     fun deleteRoute(routeId: Long) {
         scope.launch {
             try {
-                routeDao.removeMarkersForRoute(routeId)
-                routeDao.removeRoute(routeId)
+                routeDao.removeRouteAndItsWaypoints(routeId)
                 markersOrRoutesChanged()
             } catch (e: Exception) {
                 logger.e(e) { "Failed to delete route" }

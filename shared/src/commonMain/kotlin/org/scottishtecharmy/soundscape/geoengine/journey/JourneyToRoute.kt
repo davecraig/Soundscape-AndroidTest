@@ -89,7 +89,11 @@ object JourneyToRoute {
         if (anchors.size < 2) return emptyList()
 
         val ruler = anchors.first().location.createCheapRuler()
-        val turnLocations = journey.filterIsInstance<JourneyEvent.Turn>().map { it.location }
+        // Only the turns that will be in the route. One the bus took is dropped below, and a
+        // landmark can't be crowding a waypoint that isn't there.
+        val turnLocations = journey.filterIsInstance<JourneyEvent.Turn>()
+            .filterNot { it.inVehicle }
+            .map { it.location }
         val namesUsed = mutableSetOf<String>()
 
         // Named before the walk is walked, so the landmark whose name an alighting borrows is
@@ -142,8 +146,11 @@ object JourneyToRoute {
                     // replayed route of "Tesco, Tesco, Tesco Main entrance, Tesco" says nothing
                     // about where anyone is - see MvtTileTest.testJourneys, where exactly that
                     // came out of a real walk. The first time is where you passed it.
-                    val alreadyNamed = !namesUsed.add(event.name)
-                    if (crowdsATurn || alreadyNamed) null
+                    //
+                    // The name is only spoken for once it is actually used. Claiming it on the way
+                    // past a turn would mean a place first announced beside a junction, and dropped
+                    // for crowding it, could never appear however many times it was passed again.
+                    if (crowdsATurn || !namesUsed.add(event.name)) null
                     else Candidate(marker(name = event.name, at = event.location), isTurn = false)
                 }
             }
@@ -179,35 +186,60 @@ object JourneyToRoute {
         journey: List<JourneyEvent>,
         ruler: Ruler,
     ): String? = journey.filterIsInstance<JourneyEvent.Landmark>()
+        // Walked past, not ridden past: what went by the window a minute before the stop is not
+        // the stop. Anything announced after stepping off has been re-marked as walked by now.
+        .filterNot { it.inVehicle }
         .map { it to ruler.distance(alighting.location, it.location) }
         .filter { (_, distance) -> distance <= ALIGHTING_NAME_SEARCH_METRES }
         .minByOrNull { (_, distance) -> distance }
         ?.first?.name
 
     /**
-     * Drop anything too close to the waypoint kept before it. The first and last survive whatever
-     * happens - they are the start and the destination - and the destination wins over anything
-     * sitting almost on top of it.
+     * Thin the waypoints out to what a person can use. The start and the destination survive
+     * whatever happens, and so does anything essential - a turn has to be marked where it is, and
+     * the stop a ride ended at is the only beacon that ride leaves behind. Everything else is only
+     * worth a beacon once the user has walked far enough to want the next one.
+     *
+     * Where an essential waypoint lands on top of something that isn't, it is the other one that
+     * goes: RoutePlayer advances at 12m, so the pair would be rattled through together, and the
+     * instruction is the one worth hearing.
      */
     private fun spaceOut(waypoints: List<Candidate>, ruler: Ruler): List<Candidate> {
         if (waypoints.size <= 2) return waypoints
 
         val kept = mutableListOf(waypoints.first())
         for (candidate in waypoints.subList(1, waypoints.size - 1)) {
-            // A turn has to be marked wherever it falls; anything else is only worth a beacon once
-            // the user has walked far enough to want the next one.
-            val required =
-                if (candidate.essential) MIN_WAYPOINT_SPACING_METRES else MIN_STRAIGHT_SPACING_METRES
-            if (ruler.distance(kept.last().location, candidate.location) >= required) {
+            val gap = ruler.distance(kept.last().location, candidate.location)
+            if (candidate.essential) {
+                val tooClose = gap < MIN_WAYPOINT_SPACING_METRES
+                when {
+                    // Two turns on one spot are two instructions nobody can act on apart, and the
+                    // player would be through both before the first had finished speaking. Replaying
+                    // a walk round Milngavie gave a pair 0m apart. The first stands, as it is where
+                    // the manoeuvre begins.
+                    tooClose && candidate.isTurn && kept.last().isTurn -> {}
+
+                    // Landing on top of something that isn't essential: that is the one to go.
+                    tooClose && kept.size > 1 && !kept.last().essential -> {
+                        kept.removeAt(kept.size - 1)
+                        kept.add(candidate)
+                    }
+
+                    // Otherwise it stays, however close - the end of a ride beside a turn is two
+                    // different things to know, and the stop is the only beacon the ride leaves.
+                    else -> kept.add(candidate)
+                }
+            } else if (gap >= MIN_STRAIGHT_SPACING_METRES) {
                 kept.add(candidate)
             }
         }
 
+        // The destination wins over a landmark sitting almost on top of it - but not over a turn
+        // or the end of a ride, which say something the destination doesn't.
         val last = waypoints.last()
-        while (kept.size > 1 &&
+        while (kept.size > 1 && !kept.last().essential &&
             ruler.distance(kept.last().location, last.location) < MIN_WAYPOINT_SPACING_METRES
         ) {
-            // The destination wins over anything sitting almost on top of it.
             kept.removeAt(kept.size - 1)
         }
         kept.add(last)

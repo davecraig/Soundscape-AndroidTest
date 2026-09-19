@@ -37,7 +37,9 @@ internal class FakeRouteDao : RouteDao {
         markersFlow.value.find { it.markerId == markerId }
 
     override suspend fun getMarkerByLocation(longitude: Double, latitude: Double): MarkerEntity? =
-        markersFlow.value.find { it.longitude == longitude && it.latitude == latitude }
+        markersFlow.value.find {
+            it.longitude == longitude && it.latitude == latitude && it.source == null
+        }
 
     override suspend fun getAllMarkers(): List<MarkerEntity> = markersFlow.value
 
@@ -52,11 +54,16 @@ internal class FakeRouteDao : RouteDao {
     override suspend fun insertRoute(route: RouteEntity): Long {
         val id = if (route.routeId != 0L) route.routeId else nextRouteId++
         val stored = RouteEntity(id, route.name, route.description)
+        // Room's REPLACE is a delete and an insert, and the delete cascades: replacing a route
+        // takes its cross references with it. Editing a route relies on that.
+        if (routesFlow.value.any { it.routeId == id }) crossRefs.removeAll { it.routeId == id }
         routesFlow.value = routesFlow.value.filterNot { it.routeId == id } + stored
         return id
     }
 
     override suspend fun addMarkerToRoute(crossRef: RouteMarkerCrossRef) {
+        // (route, marker) is the primary key, and the insert is a REPLACE.
+        crossRefs.removeAll { it.routeId == crossRef.routeId && it.markerId == crossRef.markerId }
         crossRefs.add(crossRef)
     }
 
@@ -81,6 +88,11 @@ internal class FakeRouteDao : RouteDao {
     override suspend fun removeRoute(routeId: Long) {
         routesFlow.value = routesFlow.value.filterNot { it.routeId == routeId }
         crossRefs.removeAll { it.routeId == routeId }
+    }
+
+    override suspend fun deleteOrphanedJourneyMarkers() {
+        val inUse = crossRefs.map { it.markerId }.toSet()
+        markersFlow.value = markersFlow.value.filter { it.source == null || it.markerId in inUse }
     }
 
     override suspend fun removeMarker(markerId: Long) {
