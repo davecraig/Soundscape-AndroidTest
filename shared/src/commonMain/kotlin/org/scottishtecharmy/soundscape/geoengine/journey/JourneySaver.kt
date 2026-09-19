@@ -4,6 +4,7 @@ import org.scottishtecharmy.soundscape.database.local.dao.RouteDao
 import org.scottishtecharmy.soundscape.database.local.model.RouteEntity
 import org.scottishtecharmy.soundscape.geojsonparser.geojson.LngLatAlt
 import org.scottishtecharmy.soundscape.i18n.LocalizedStrings
+import org.scottishtecharmy.soundscape.i18n.PluralKey
 import org.scottishtecharmy.soundscape.i18n.StringKey
 
 /**
@@ -24,6 +25,21 @@ sealed class JourneySaveResult {
 
     /** Nothing has been travelled since the last long stop, or since the service started. */
     data object NoJourney : JourneySaveResult()
+}
+
+/**
+ * What to tell the user came of it. Said by the drawer item, the audio menu and the assistant
+ * alike, so it is worded once here rather than three times where they would drift apart.
+ */
+fun JourneySaveResult.spokenText(strings: LocalizedStrings): String = when (this) {
+    is JourneySaveResult.Saved -> strings.getPlural(
+        PluralKey.JourneySaved,
+        waypointCount,
+        name,
+        waypointCount.toString(),
+    )
+
+    JourneySaveResult.NoJourney -> strings.get(StringKey.JourneyNothingToSave)
 }
 
 /**
@@ -67,10 +83,10 @@ class JourneySaver(
         val routeName = routeName(endName, journey, dateStamp)
         val route = RouteEntity(
             name = routeName,
-            // The start time, and not decoration: RouteEntity.equals is name-and-description only,
-            // and insertRouteWithNewMarkers hands back the *existing* route when both match. Two
-            // journeys to the same place on one day would otherwise silently become one route.
-            description = "$JOURNEY_DESCRIPTION_PREFIX${journey.first().timestampMillis}",
+            // When it was, in words. This is shown under the route's name, read out by the screen
+            // reader, editable, and exported - so it is for a person. Nothing depends on it being
+            // unique: insertRouteWithJourneyMarkers never merges one route into another.
+            description = dateStamp,
         )
 
         val routeId = routeDao.insertRouteWithJourneyMarkers(route, waypoints)
@@ -99,9 +115,3 @@ class JourneySaver(
         return strings?.get(StringKey.JourneyRouteName, destination) ?: "Journey to $destination"
     }
 }
-
-/**
- * Marks a route as having been recorded rather than built by hand. The timestamp of the journey's
- * first event follows it - see JourneySaver.save.
- */
-const val JOURNEY_DESCRIPTION_PREFIX = "journey:"

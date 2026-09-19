@@ -16,6 +16,13 @@ import org.scottishtecharmy.soundscape.database.local.model.RouteWithMarkers
  * are properly escaped - a `"` or `\` in one of those used to produce
  * invalid, unparseable JSON.
  */
+/**
+ * Keys Soundscape adds to each marker of a shared route, beyond what iOS Soundscape's format has.
+ * A reader that doesn't know them ignores them; see MarkerEntity for what they carry.
+ */
+const val ROUTE_JSON_SOURCE = "source"
+const val ROUTE_JSON_REVERSE_DIRECTION = "reverseDirection"
+
 fun routeToShareJson(route: RouteWithMarkers): String {
     val json = buildJsonObject {
         put("name", route.route.name)
@@ -34,6 +41,11 @@ fun routeToShareJson(route: RouteWithMarkers): String {
                             }
                         }
                         put("estimatedAddress", marker.fullAddress)
+                        // Without these a shared journey arrives as thirty ordinary markers: listed
+                        // among the recipient's own, announced whenever they pass one, each with
+                        // "Turn left" for an address and no instruction in either direction.
+                        marker.source?.let { put(ROUTE_JSON_SOURCE, it) }
+                        marker.reverseDirection?.let { put(ROUTE_JSON_REVERSE_DIRECTION, it) }
                         put("id", marker.markerId.toString())
                     }
                     put("index", index)

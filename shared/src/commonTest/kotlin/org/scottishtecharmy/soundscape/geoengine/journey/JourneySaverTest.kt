@@ -4,6 +4,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.scottishtecharmy.soundscape.database.local.dao.FakeRouteDao
 import org.scottishtecharmy.soundscape.database.local.model.MarkerEntity
+import org.scottishtecharmy.soundscape.database.local.model.RouteEntity
 import org.scottishtecharmy.soundscape.geojsonparser.geojson.LngLatAlt
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -136,6 +137,84 @@ class JourneySaverTest {
 
         assertTrue(first.routeId != second.routeId, "both saved as route ${first.routeId}")
         assertEquals(2, dao.getAllRoutes().size)
+    }
+
+    @Test
+    fun theRouteIsDescribedInWordsAPersonCanRead() = runTest {
+        // The description is shown under the route's name, read out by the screen reader, editable
+        // and exported. It used to be "journey:1758300000000".
+        val dao = FakeRouteDao()
+        val saved = assertIs<JourneySaveResult.Saved>(saver(dao).saveNamed(aJourney()))
+        assertEquals("11 September", dao.getRouteWithMarkers(saved.routeId)!!.route.description)
+    }
+
+    @Test
+    fun deletingARecordedRouteTakesItsWaypointsWithIt() = runTest {
+        // They are kept out of every list of markers, so one left behind could never be seen or
+        // removed again. The user's own marker is theirs and stays.
+        val dao = FakeRouteDao()
+        dao.insertMarker(MarkerEntity(name = "Home", longitude = 0.0, latitude = 0.5))
+        val saved = assertIs<JourneySaveResult.Saved>(saver(dao).saveNamed(aJourney()))
+
+        dao.removeRouteAndItsWaypoints(saved.routeId)
+
+        assertEquals(listOf("Home"), dao.getAllMarkers().map { it.name })
+    }
+
+    @Test
+    fun aRecordedWaypointIsNeverMistakenForTheUsersMarkerAtTheSameSpot() = runTest {
+        // A junction is a junction: the user can have saved a marker on the exact coordinates a
+        // journey turned at. Everything that looks a marker up by location is asking about theirs.
+        val dao = FakeRouteDao()
+        saver(dao).saveNamed(aJourney())
+        val junction = at(400.0)
+        assertEquals(null, dao.getMarkerByLocation(junction.longitude, junction.latitude))
+
+        val mine = dao.insertMarker(
+            MarkerEntity(name = "The corner", longitude = junction.longitude, latitude = junction.latitude)
+        )
+        assertEquals(mine, dao.getMarkerByLocation(junction.longitude, junction.latitude)?.markerId)
+    }
+
+    @Test
+    fun recordedRoutesDoNotShareWaypointsWhenImportedEither() = runTest {
+        // insertRouteWithNewMarkers is the path a restore or an import takes. Two journeys through
+        // one junction, turned different ways, must not end up speaking each other's instruction.
+        val source = FakeRouteDao()
+        val first = assertIs<JourneySaveResult.Saved>(saver(source).saveNamed(aJourney()))
+        val imported = FakeRouteDao()
+        val markers = source.getRouteWithMarkers(first.routeId)!!.markers
+            .map { MarkerEntity(0, it.name, it.longitude, it.latitude, it.fullAddress, it.source, it.reverseDirection) }
+
+        val a = imported.insertRouteWithNewMarkers(RouteEntity(name = "A", description = ""), markers)
+        val b = imported.insertRouteWithNewMarkers(
+            RouteEntity(name = "B", description = ""),
+            markers.map { MarkerEntity(0, it.name + " again", it.longitude, it.latitude, it.fullAddress, it.source, it.reverseDirection) },
+        )
+
+        val idsA = imported.getRouteWithMarkers(a)!!.markers.map { it.markerId }.toSet()
+        val idsB = imported.getRouteWithMarkers(b)!!.markers.map { it.markerId }.toSet()
+        assertTrue(idsA.intersect(idsB).isEmpty(), "routes share markers $idsA / $idsB")
+    }
+
+    @Test
+    fun editingARecordedRouteDoesNotWipeItsInstructions() = runTest {
+        // The editor hands waypoints back by id with only a name and a position. Adding one new
+        // marker sends the whole route down insertRouteWithNewMarkers, which used to re-insert
+        // every waypoint it couldn't find by location - replacing the row and losing the lot.
+        val dao = FakeRouteDao()
+        val saved = assertIs<JourneySaveResult.Saved>(saver(dao).saveNamed(aJourney()))
+        val before = dao.getRouteWithMarkers(saved.routeId)!!
+
+        val handedBack = before.markers.map {
+            MarkerEntity(markerId = it.markerId, name = it.name, longitude = it.longitude, latitude = it.latitude)
+        } + MarkerEntity(name = "New stop", longitude = 0.2, latitude = 0.2)
+        dao.insertRouteWithNewMarkers(before.route, handedBack)
+
+        val turn = dao.getRouteWithMarkers(saved.routeId)!!.markers
+            .single { it.name == "Beech Avenue and Roselea Drive" }
+        assertEquals("Turn left", turn.fullAddress)
+        assertEquals("Turn right", turn.reverseDirection)
     }
 
     @Test

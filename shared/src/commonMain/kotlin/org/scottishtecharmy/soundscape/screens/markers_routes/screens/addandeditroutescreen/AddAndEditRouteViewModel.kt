@@ -167,7 +167,7 @@ open class AddAndEditRouteViewModel(
     fun deleteRoute(objectId: Long) {
         viewModelScope.launch {
             try {
-                routeDao.removeRoute(objectId)
+                routeDao.removeRouteAndItsWaypoints(objectId)
                 SharedAnalytics.logEvent("route", mapOf("op" to "delete"))
                 _uiState.value = _uiState.value.copy(
                     doneActionCompleted = true,
@@ -200,7 +200,7 @@ open class AddAndEditRouteViewModel(
                 description = _uiState.value.description,
             )
             if (_uiState.value.actionType == ActionType.DELETE) {
-                routeDao.removeRoute(_uiState.value.routeObjectId ?: 0L)
+                routeDao.removeRouteAndItsWaypoints(_uiState.value.routeObjectId ?: 0L)
                 return@launch
             }
             val markers = mutableListOf<MarkerEntity>()

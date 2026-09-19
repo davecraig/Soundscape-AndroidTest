@@ -185,6 +185,68 @@ class JourneyToRouteTest {
     }
 
     @Test
+    fun theEndOfARideIsKeptHoweverCloseItFallsToATurnOrTheDestination() {
+        // Off the bus and round the corner twenty metres on; or off the bus and home. Either way
+        // the stop is the only beacon that ride leaves behind.
+        val besideATurn = spine(metres = 3000) +
+            turn(1980.0, 19_000L, 90.0, "Maryhill Road", "Kelvin Drive") +
+            alighting(2000.0, 20_000L, "Queen Margaret Drive")
+        val names = JourneyToRoute.waypoints(besideATurn, strings = null).map { it.name }
+        assertTrue(names.any { it == "Queen Margaret Drive" }, "got $names")
+        assertTrue(names.any { it == "Maryhill Road and Kelvin Drive" }, "got $names")
+
+        val besideTheDestination = spine(metres = 3000) + alighting(2990.0, 29_000L, "Home Stop")
+        val atTheEnd = JourneyToRoute.waypoints(besideTheDestination, strings = null).map { it.name }
+        assertEquals(listOf("Journey start", "Home Stop", "Destination"), atTheEnd)
+    }
+
+    @Test
+    fun twoTurnsOnOneSpotAreOneWaypoint() {
+        // Essential waypoints survive the spacing rule so that the end of a ride can't be lost -
+        // not so that instructions can pile up. Replaying a real walk gave two turns 0m apart.
+        val journey = spine() +
+            turn(500.0, 5_000L, -130.0, "Path to Station Road", "Station Road") +
+            turn(500.0, 5_100L, -84.0, "Station Road", "Buchanan Street")
+
+        val turns = JourneyToRoute.waypoints(journey, strings = null)
+            .filter { it.reverseDirection != null }
+        assertEquals(listOf("Path to Station Road and Station Road"), turns.map { it.name })
+    }
+
+    @Test
+    fun aTurnDisplacesALandmarkItLandsOnTopOf() {
+        // Closer together than the player can use, so one goes - and the instruction is the one
+        // worth hearing.
+        val journey = spine() +
+            landmark(500.0, 5_000L, "Tesco") +
+            turn(560.0, 5_600L, -90.0, "Beech Avenue", "Roselea Drive") +
+            landmark(565.0, 5_700L, "Boots")
+        val names = JourneyToRoute.waypoints(journey, strings = null).map { it.name }
+        assertTrue(names.any { it == "Beech Avenue and Roselea Drive" }, "got $names")
+    }
+
+    @Test
+    fun aPlaceDroppedForCrowdingATurnCanStillAppearFurtherOn() {
+        // Announced first beside a junction, where it is dropped, and again well past it. Using the
+        // name up on the first one meant the place never appeared at all.
+        val journey = spine() +
+            turn(300.0, 3_000L, 90.0, "Beech Avenue", "Roselea Drive") +
+            landmark(310.0, 3_100L, "Tesco") +
+            landmark(600.0, 6_000L, "Tesco")
+        val names = JourneyToRoute.waypoints(journey, strings = null).map { it.name }
+        assertEquals(1, names.count { it == "Tesco" }, "got $names")
+    }
+
+    @Test
+    fun aTurnTheBusTookDoesNotCrowdOutALandmarkWalkedPast() {
+        val journey = spine() +
+            turn(500.0, 5_000L, 90.0, "Renfield Street", "Bath Street").copy(inVehicle = true) +
+            landmark(510.0, 5_100L, "Tesco")
+        val names = JourneyToRoute.waypoints(journey, strings = null).map { it.name }
+        assertTrue(names.any { it == "Tesco" }, "got $names")
+    }
+
+    @Test
     fun anUnnamedStopStillGetsAWaypoint() {
         // A car, or a bus whose stop was never announced. Nameless, but the place the walking
         // starts again is still the one thing that leg is worth marking.
