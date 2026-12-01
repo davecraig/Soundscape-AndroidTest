@@ -13,6 +13,7 @@ import org.scottishtecharmy.soundscape.actions.SoundscapeAction
 import org.scottishtecharmy.soundscape.audio.AudioEngine
 import org.scottishtecharmy.soundscape.audio.AudioTour
 import org.scottishtecharmy.soundscape.audio.AudioTourInstruction
+import org.scottishtecharmy.soundscape.geoengine.journey.RouteEnd
 import org.scottishtecharmy.soundscape.geojsonparser.geojson.Feature
 import org.scottishtecharmy.soundscape.geojsonparser.geojson.LngLatAlt
 import org.scottishtecharmy.soundscape.intents.IncomingIntent
@@ -98,6 +99,8 @@ data class AppCallbacks(
     val onStreetPreviewExit: () -> Unit = {},
     val onEnableStreetPreview: (LngLatAlt) -> Unit = {},
     val onSaveLastJourney: () -> Unit = {},
+    // Moves the start or end of the route playing to where the user is - see RoutePlayer.trimHere
+    val onTrimRoute: (RouteEnd) -> Unit = {},
     val onShareRoute: (routeId: Long) -> Unit = {},
     val onShareLocation: (LocationDescription, message: String) -> Unit = { _, _ -> },
     /**

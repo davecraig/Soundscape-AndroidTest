@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.map
 import org.scottishtecharmy.soundscape.database.local.model.MarkerEntity
 import org.scottishtecharmy.soundscape.database.local.model.RouteEntity
 import org.scottishtecharmy.soundscape.database.local.model.RouteMarkerCrossRef
+import org.scottishtecharmy.soundscape.database.local.model.RouteWayEntity
 
 /**
  * In-memory [RouteDao] for tests that need a database without having one. Shared by the advanced
@@ -18,6 +19,8 @@ internal class FakeRouteDao : RouteDao {
     val markersFlow = MutableStateFlow<List<MarkerEntity>>(emptyList())
     val routesFlow = MutableStateFlow<List<RouteEntity>>(emptyList())
     val crossRefs = mutableListOf<RouteMarkerCrossRef>()
+    val routeWaysFlow = MutableStateFlow<List<RouteWayEntity>>(emptyList())
+    private var nextRouteWayId = 1L
 
     override suspend fun insertMarker(marker: MarkerEntity): Long {
         val id = if (marker.markerId != 0L) marker.markerId else nextMarkerId++
@@ -88,6 +91,22 @@ internal class FakeRouteDao : RouteDao {
     override suspend fun removeRoute(routeId: Long) {
         routesFlow.value = routesFlow.value.filterNot { it.routeId == routeId }
         crossRefs.removeAll { it.routeId == routeId }
+    }
+
+    override suspend fun insertRouteWays(ways: List<RouteWayEntity>) {
+        routeWaysFlow.value = routeWaysFlow.value + ways.map { it.copy(id = nextRouteWayId++) }
+    }
+
+    override suspend fun deleteRouteWays(routeId: Long) {
+        routeWaysFlow.value = routeWaysFlow.value.filterNot { it.routeId == routeId }
+    }
+
+    override suspend fun deleteAllRouteWays() {
+        routeWaysFlow.value = emptyList()
+    }
+
+    override fun getAllRouteWaysFlow(): Flow<List<RouteWayEntity>> = routeWaysFlow.map { ways ->
+        ways.sortedWith(compareBy({ it.routeId }, { it.wayOrder }))
     }
 
     override suspend fun deleteOrphanedJourneyMarkers() {

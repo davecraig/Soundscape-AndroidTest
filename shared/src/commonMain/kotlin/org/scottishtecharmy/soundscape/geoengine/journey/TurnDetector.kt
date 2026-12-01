@@ -7,6 +7,7 @@ import org.scottishtecharmy.soundscape.geoengine.mvttranslation.IntersectionType
 import org.scottishtecharmy.soundscape.geoengine.mvttranslation.Way
 import org.scottishtecharmy.soundscape.geoengine.mvttranslation.WayEnd
 import org.scottishtecharmy.soundscape.geoengine.mvttranslation.WayType
+import org.scottishtecharmy.soundscape.geoengine.mvttranslation.nameIsFromRoute
 import org.scottishtecharmy.soundscape.geoengine.utils.circularDifferenceDegrees
 import org.scottishtecharmy.soundscape.geojsonparser.geojson.LngLatAlt
 import org.scottishtecharmy.soundscape.i18n.LocalizedStrings
@@ -63,8 +64,14 @@ const val TURN_MAX_BRIDGE_WAYS = 3
  * Callers must run this on GridState.treeContext: Way.getName reaches into the grid. The grid is
  * nullable only so that tests can drive a hand-built Way graph with no tiles behind it - getName
  * already treats a null grid as "no name confection available".
+ *
+ * [maxTurnDegrees] is the sharpest turn believed. Live it is [U_TURN_MAX_DEGREES], since anything
+ * sharper is the matcher flipping direction. Walking a path matched with hindsight (see
+ * HindsightJourney) it is 180: every step there is between two different, connected Ways, so a
+ * flip can't happen, and a hairpin - like the West Highland Way doubling back from the top of Red
+ * Brae Road - is a real turn the walker needs to be told about.
  */
-class TurnDetector {
+class TurnDetector(private val maxTurnDegrees: Double = U_TURN_MAX_DEGREES) {
 
     /** The Way turns are currently being measured from - the last one we committed to. */
     private var referenceWay: Way? = null
@@ -78,9 +85,11 @@ class TurnDetector {
         val turnIntersection: Intersection,
         val incomingBearing: Double,
         val fromRoad: String,
+        val fromRoadIsRoute: Boolean,
         var toWay: Way,
         var outgoingBearing: Double,
         var toRoad: String,
+        var toRoadIsRoute: Boolean,
         var tileEdge: Boolean,
         var joiner: Boolean,
         /** Counts the fix that created the candidate, so this is fixes spent on [toWay]. */
@@ -201,9 +210,11 @@ class TurnDetector {
             turnIntersection = shared,
             incomingBearing = (from.heading(shared) + 180.0) % 360.0,
             fromRoad = fromRoad,
+            fromRoadIsRoute = from.nameIsFromRoute,
             toWay = to,
             outgoingBearing = to.heading(shared),
             toRoad = toRoad,
+            toRoadIsRoute = to.nameIsFromRoute,
             tileEdge = shared.intersectionType == IntersectionType.TILE_EDGE,
             joiner = from.wayType == WayType.JOINER || to.wayType == WayType.JOINER,
         )
@@ -226,6 +237,7 @@ class TurnDetector {
         pending.toRoad = next.roadNameForInstruction(
             next.intersections[WayEnd.START.id] === shared, gridState, localizedStrings
         )
+        pending.toRoadIsRoute = next.nameIsFromRoute
         pending.joiner = pending.joiner || next.wayType == WayType.JOINER
         pending.toWay = next
         pending.bridges++
@@ -244,15 +256,19 @@ class TurnDetector {
         val magnitude = abs(signed)
 
         if (magnitude < TURN_ANGLE_MIN_DEGREES) return null
-        if (magnitude >= U_TURN_MAX_DEGREES) return null
+        if (magnitude >= maxTurnDegrees) return null
 
         // Stepping between a road and its own pavement is not a turn, however sharp the stub
         // joining them happens to be.
         if (isPavementOfTheOther(pending.fromWay, pending.toWay)) return null
 
         // Compare the raw OSM names, not the display names: displayName is translated for speech,
-        // and two Ways of one road are only reliably the same road by their original name.
-        val sameRoad = pending.fromWay.name != null && pending.fromWay.name == pending.toWay.name
+        // and two Ways of one road are only reliably the same road by their original name. Not a
+        // name taken from a route, though: every path of the West Highland Way is called that, and
+        // the path it carries on along and the one branching off it are not the same road.
+        val namesIdentify = !pending.fromWay.nameIsFromRoute && !pending.toWay.nameIsFromRoute
+        val sameRoad = namesIdentify &&
+            pending.fromWay.name != null && pending.fromWay.name == pending.toWay.name
         if (sameRoad && magnitude < SAME_ROAD_TURN_ANGLE_MIN_DEGREES) return null
 
         // Two un-named Ways that describe themselves identically are one thing seen twice, not two
@@ -260,7 +276,7 @@ class TurnDetector {
         // A real corner on a real road is caught by the check above instead, so a sharp bend on a
         // named street still counts. Found on a bus route that produced a 90 degree "turn" from
         // "Pavement next to Milngavie Road" onto itself - see MvtTileTest.testJourneys.
-        if (!sameRoad && pending.fromRoad.isNotBlank() && pending.fromRoad == pending.toRoad) {
+        if (namesIdentify && !sameRoad && pending.fromRoad.isNotBlank() && pending.fromRoad == pending.toRoad) {
             return null
         }
 
@@ -270,6 +286,8 @@ class TurnDetector {
             fromRoad = pending.fromRoad,
             toRoad = pending.toRoad,
             signedAngleDegrees = signed,
+            fromRoadIsRoute = pending.fromRoadIsRoute,
+            toRoadIsRoute = pending.toRoadIsRoute,
         )
     }
 

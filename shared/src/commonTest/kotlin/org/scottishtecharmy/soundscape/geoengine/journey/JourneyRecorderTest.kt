@@ -422,4 +422,95 @@ class JourneyRecorderTest {
 
         assertEquals(2, recorder.snapshot().turns().size)
     }
+
+    // --- the path walked, for following a saved journey afterwards ---------------------------
+
+    /** A Way north from the origin, [lengthMetres] long, with an OSM id. */
+    private fun path(osmId: Long, fromNorth: Double, lengthMetres: Double) = Way().apply {
+        this.osmId = osmId
+        featureValue = "path"
+        length = lengthMetres
+        geometry = LineString(LngLatAlt(0.0, metres(fromNorth)), LngLatAlt(0.0, metres(fromNorth + lengthMetres)))
+    }
+
+    /** Walks north along [way] from [fromNorth] to [toNorth] in 5m steps, a second apart. */
+    private fun JourneyRecorder.walk(way: Way, fromNorth: Double, toNorth: Double, startMillis: Long): Long {
+        var millis = startMillis
+        var north = fromNorth
+        while (north <= toNorth) {
+            onLocation(geometry(way, north, millis), null, null)
+            north += 5.0
+            millis += 1000L
+        }
+        return millis
+    }
+
+    private fun List<JourneyEvent>.waysWalked() = filterIsInstance<JourneyEvent.WayWalked>()
+
+    @Test
+    fun recordsEachWayWalkedAlongAsItIsLeft() {
+        val first = path(1, 0.0, 100.0)
+        val second = path(2, 100.0, 100.0)
+        val recorder = JourneyRecorder()
+        val millis = recorder.walk(first, 0.0, 100.0, 0L)
+        recorder.walk(second, 105.0, 200.0, millis)
+
+        // The second is still being walked, and comes as though it had just been left
+        val walked = recorder.snapshot().waysWalked()
+        assertEquals(listOf(1L, 2L), walked.map { it.osmId })
+        assertEquals(2, walked.first().coordinates.size)
+        assertEquals("path", walked.first().wayClass)
+    }
+
+    @Test
+    fun aWayOnlyTouchedForAFewMetresIsNotWalked() {
+        val main = path(1, 0.0, 300.0)
+        val side = path(2, 0.0, 300.0)
+        val recorder = JourneyRecorder()
+        var millis = recorder.walk(main, 0.0, 100.0, 0L)
+        // The matcher wobbles onto a side path for two fixes
+        millis = recorder.walk(side, 105.0, 110.0, millis)
+        recorder.walk(main, 115.0, 200.0, millis)
+
+        val walked = recorder.snapshot().waysWalked()
+        // Back on the main path is the same spell on it, carried on
+        assertEquals(listOf(1L, 2L), walked.map { it.osmId })
+        assertEquals(listOf(1L), walked.filter { it.walkedProperly }.map { it.osmId })
+        assertTrue(walked.first().walkedMetres > 180.0, "${walked.first().walkedMetres}")
+    }
+
+    @Test
+    fun spellsOnAWayBetweenWobblesAddUp() {
+        // Two paths side by side, the matcher flipping between them every 15m. Neither is walked
+        // for 30m at a time, but both are walked along.
+        val left = path(1, 0.0, 150.0)
+        val right = path(2, 0.0, 150.0)
+        val recorder = JourneyRecorder()
+        var millis = 0L
+        for (stretch in 0 until 8) {
+            val way = if (stretch % 2 == 0) left else right
+            millis = recorder.walk(way, stretch * 15.0, stretch * 15.0 + 10.0, millis)
+        }
+        val walked = recorder.snapshot().waysWalked()
+        assertEquals(listOf(1L, 2L), walked.map { it.osmId })
+        assertTrue(walked.all { it.walkedProperly }, walked.map { it.walkedMetres }.toString())
+    }
+
+    @Test
+    fun aShortWayWalkedFromEndToEndIsRecorded() {
+        // A 20m link between two paths: walked along its whole length, though that's under 30m
+        val recorder = JourneyRecorder()
+        var millis = recorder.walk(path(1, 0.0, 100.0), 0.0, 100.0, 0L)
+        millis = recorder.walk(path(2, 100.0, 20.0), 105.0, 120.0, millis)
+        recorder.walk(path(3, 120.0, 100.0), 125.0, 220.0, millis)
+
+        assertEquals(listOf(1L, 2L, 3L), recorder.snapshot().waysWalked().map { it.osmId })
+    }
+
+    @Test
+    fun aWayWithoutAnOsmIdIsNotRecorded() {
+        val recorder = JourneyRecorder()
+        recorder.walk(path(0, 0.0, 100.0), 0.0, 100.0, 0L)
+        assertTrue(recorder.snapshot().waysWalked().isEmpty())
+    }
 }

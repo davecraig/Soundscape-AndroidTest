@@ -12,6 +12,7 @@ import org.scottishtecharmy.soundscape.geoengine.StreetPreviewEnabled
 import org.scottishtecharmy.soundscape.geoengine.StreetPreviewState
 import org.scottishtecharmy.soundscape.geoengine.filters.TrackedCallout
 import org.scottishtecharmy.soundscape.geoengine.journey.JourneySaveResult
+import org.scottishtecharmy.soundscape.geoengine.journey.RouteEnd
 import org.scottishtecharmy.soundscape.geojsonparser.geojson.LngLatAlt
 import org.scottishtecharmy.soundscape.locationprovider.DeviceDirection
 import org.scottishtecharmy.soundscape.locationprovider.HeadHeading
@@ -171,6 +172,12 @@ interface MediaControllableService {
      * implementation without a geo engine doesn't have to provide it.
      */
     suspend fun saveLastJourney(): JourneySaveResult = JourneySaveResult.NoJourney
+
+    /**
+     * Moves the start or end of the route playing to where the user is, and returns what to say
+     * about it - see RoutePlayer.trimHere.
+     */
+    suspend fun trimRouteHere(end: RouteEnd): String = ""
 
     suspend fun searchResult(query: String): List<LocationDescription>?
 

@@ -23,6 +23,7 @@ import org.scottishtecharmy.soundscape.AppCallbacks
 import org.scottishtecharmy.soundscape.AppFlows
 import org.scottishtecharmy.soundscape.audio.AudioEngine
 import org.scottishtecharmy.soundscape.audio.AudioTour
+import org.scottishtecharmy.soundscape.geoengine.journey.RouteEnd
 import org.scottishtecharmy.soundscape.geojsonparser.geojson.LngLatAlt
 import org.scottishtecharmy.soundscape.intents.IncomingIntent
 import org.scottishtecharmy.soundscape.locationprovider.StaticLocationProvider
@@ -530,7 +531,8 @@ fun SharedNavHost(
                 ?: remember { mutableStateOf(HomeState()) }
             val routeDesc = remember(entry.id) { navStateHolder.selectedLocationFor(entry.id) }
             if (routeDesc != null) {
-                val routeWaypoints = remember(routeDesc.databaseId) {
+                // Loaded again when what's playing changes, which is what moving its start or end does
+                val routeWaypoints = remember(routeDesc.databaseId, homeState.currentRouteData.routeData) {
                     callbacks.onLoadRoute(routeDesc.databaseId) ?: emptyList()
                 }
                 val isRoutePlaying =
@@ -553,6 +555,8 @@ fun SharedNavHost(
                         navController.popBackStack(SharedRoutes.HOME, inclusive = false)
                     },
                     onStopRoute = { callbacks.onRouteStop() },
+                    onStartRouteHere = { callbacks.onTrimRoute(RouteEnd.START) },
+                    onEndRouteHere = { callbacks.onTrimRoute(RouteEnd.END) },
                     onEditRoute = {
                         navStateHolder.navigateWithLocation(
                             navController, SharedRoutes.EDIT_ROUTE, routeDesc,

@@ -22,6 +22,7 @@ import org.scottishtecharmy.soundscape.geoengine.mvttranslation.Way
 import org.scottishtecharmy.soundscape.geoengine.mvttranslation.WayEnd
 import org.scottishtecharmy.soundscape.geoengine.mvttranslation.WayType
 import org.scottishtecharmy.soundscape.geoengine.mvttranslation.significantWaterwayClasses
+import org.scottishtecharmy.soundscape.geoengine.utils.PersonalRouteIndex
 import org.scottishtecharmy.soundscape.geoengine.utils.FeatureTree
 import org.scottishtecharmy.soundscape.geoengine.utils.SuperCategoryId
 import org.scottishtecharmy.soundscape.geoengine.utils.multiPolygonContainsCoordinates
@@ -678,6 +679,19 @@ open class GridState(
     var followedRoute: FollowedRoute? = null
         set(value) {
             if (field == value) return
+            field = value
+            centralBoundingBox = BoundingBox()
+        }
+
+    /**
+     * The user's saved journeys, which are attached to the Ways they were walked along as the tiles
+     * are read so that they can be offered and followed like walking route relations - see
+     * PersonalRouteIndex. A new index rebuilds the grid on the next location update, as
+     * [followedRoute] does.
+     */
+    var personalRoutes: PersonalRouteIndex = PersonalRouteIndex.EMPTY
+        set(value) {
+            if ((field === value) || (field.isEmpty && value.isEmpty)) return
             field = value
             centralBoundingBox = BoundingBox()
         }

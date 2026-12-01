@@ -8,6 +8,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.newSingleThreadContext
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -42,6 +43,11 @@ import org.scottishtecharmy.soundscape.geoengine.mvttranslation.MvtFeature
 import org.scottishtecharmy.soundscape.geoengine.mvttranslation.Way
 import org.scottishtecharmy.soundscape.geoengine.mvttranslation.FollowedRoute
 import org.scottishtecharmy.soundscape.geoengine.mvttranslation.nameKeysForLanguage
+import org.scottishtecharmy.soundscape.platform.ioDispatcher
+import org.scottishtecharmy.soundscape.geoengine.journey.refineWithHindsight
+import org.scottishtecharmy.soundscape.geoengine.journey.JourneyEvent
+import org.scottishtecharmy.soundscape.geoengine.utils.PersonalRouteIndex
+import org.scottishtecharmy.soundscape.geoengine.utils.PersonalRouteRepair
 import org.scottishtecharmy.soundscape.geoengine.utils.FeatureTree
 import org.scottishtecharmy.soundscape.geoengine.utils.PoiRankStrategy
 import org.scottishtecharmy.soundscape.geoengine.utils.SuperCategoryId
@@ -87,6 +93,7 @@ import org.scottishtecharmy.soundscape.screens.onboarding.language.supportedLang
 import org.scottishtecharmy.soundscape.utils.Analytics
 import org.scottishtecharmy.soundscape.utils.process
 import kotlin.concurrent.Volatile
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.abs
 import kotlin.time.measureTime
 
@@ -138,6 +145,10 @@ class GeoEngine {
     private var fixGapJob: Job? = null
     private var audioEngineUpdateJob: Job? = null
     private var markerMonitoringJob: Job? = null
+    private var personalRouteMonitoringJob: Job? = null
+    private val personalRouteRepair = PersonalRouteRepair()
+    // Where repaired saved journeys are written - see PersonalRouteRepair
+    private var personalRouteDao: RouteDao? = null
 
     val gridState = ProtomapsGridState()
     val settlementGrid = ProtomapsGridState(zoomLevel = 12, gridSize = 3, gridState.treeContext)
@@ -459,6 +470,8 @@ class GeoEngine {
         }
         gridState.tileClient = tileClient
         settlementGrid.tileClient = tileClient
+        hindsightTileClient = tileClient
+        hindsightExtractPath = offlineExtractPath
         gridState.analytics = analyticsAdapter
         settlementGrid.analytics = analyticsAdapter
         val nameKeys = getNameTranslationKeys()
@@ -542,6 +555,20 @@ class GeoEngine {
                 }
             }
         }
+        // The user's saved journeys, as paths to follow - see PersonalRouteIndex. A route is named
+        // from its row, so a rename comes through as well as a new or deleted journey.
+        personalRouteDao = routeDao
+        personalRouteMonitoringJob?.cancel()
+        personalRouteMonitoringJob = coroutineScope.launch {
+            combine(routeDao.getAllRoutesFlow(), routeDao.getAllRouteWaysFlow()) { routes, ways ->
+                PersonalRouteIndex.from(routes, ways)
+            }.collect { index ->
+                withContext(gridState.treeContext) {
+                    gridState.personalRoutes = index
+                    logger.d { "Personal route segments ${index.segments.size}" }
+                }
+            }
+        }
         started = true
     }
 
@@ -554,6 +581,7 @@ class GeoEngine {
         fixGapJob?.cancel()
         audioEngineUpdateJob?.cancel()
         markerMonitoringJob?.cancel()
+        personalRouteMonitoringJob?.cancel()
 
         settlementGrid.stop()
         gridState.stop()
@@ -785,17 +813,29 @@ class GeoEngine {
                                 // makes a late fix look like a burst of speed - enough to call a
                                 // walk a ride. It is also what the replay harness feeds it, so what
                                 // was tuned is what runs.
-                                journeyRecorder.onLocation(
-                                    createUserGeometry(
-                                        location = location,
-                                        orientation = directionProvider.orientationFlow.value,
-                                        headingMode = UserGeometry.HeadingMode.CourseAuto,
-                                        mapMatchFilter = mapMatchFilter,
-                                        asOfFix = true,
-                                    ),
-                                    gridState,
-                                    localizedStrings
+                                val asOfFix = createUserGeometry(
+                                    location = location,
+                                    orientation = directionProvider.orientationFlow.value,
+                                    headingMode = UserGeometry.HeadingMode.CourseAuto,
+                                    mapMatchFilter = mapMatchFilter,
+                                    asOfFix = true,
                                 )
+                                journeyRecorder.onLocation(asOfFix, gridState, localizedStrings)
+
+                                // A saved journey being followed across a stretch the map no
+                                // longer has - see PersonalRouteRepair
+                                personalRouteRepair.update(
+                                    gridState.followedRoute, asOfFix, gridState
+                                ) { journeyRecorder.snapshot() }?.let { repair ->
+                                    val dao = personalRouteDao ?: return@let
+                                    coroutineScope.launch {
+                                        dao.replaceRouteWays(repair.routeId, repair.ways)
+                                        logger.d {
+                                            "Repaired saved journey ${repair.routeId}: " +
+                                                "${repair.ways.size} stretches"
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
@@ -1190,6 +1230,7 @@ class GeoEngine {
             nameFor = { point -> geocodedName(point) },
             endedAt = here,
             dateStamp = dateStamp,
+            refine = { journey -> withContext(ioDispatcher) { refineJourney(journey) } ?: journey },
         )
         if (result is JourneySaveResult.Saved) {
             // The journey has been saved, so it is no longer the one to save. Someone who missed
@@ -1201,6 +1242,42 @@ class GeoEngine {
     }
 
     private val saveJourneyMutex = Mutex()
+
+    // What the hindsight grid loads its map from - the same as the live grid. See refineJourney.
+    private var hindsightTileClient: VectorTileClient? = null
+    private var hindsightExtractPath = ""
+
+    /**
+     * The tree context of the grid a journey is matched again on when it's saved. Its own, so the
+     * matching never holds up the live grid, and made once: a thread per save would never be freed.
+     */
+    private val hindsightTreeContext by lazy { newSingleThreadContext("HindsightTreeContext") }
+
+    /**
+     * [journey] worked out again with hindsight - see refineWithHindsight - on a grid of its own,
+     * which is moved along the journey to load the map wherever it went. Null if that couldn't be
+     * done, and the journey is saved as recorded.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class, DelicateCoroutinesApi::class)
+    private suspend fun refineJourney(journey: List<JourneyEvent>): List<JourneyEvent>? {
+        val client = hindsightTileClient ?: return null
+        val grid = ProtomapsGridState(passedInTreeContext = hindsightTreeContext)
+        grid.tileClient = client
+        grid.analytics = gridState.analytics
+        grid.nameKeys = gridState.nameKeys
+        grid.start(hindsightExtractPath)
+        return try {
+            refineWithHindsight(journey, grid, localizedStrings, calloutPoiSelection())
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // Saved as recorded rather than not at all
+            logger.e { "Hindsight match failed: $e" }
+            null
+        } finally {
+            grid.stop()
+        }
+    }
 
     /**
      * What the geocoder calls a point - "Postbox on Campsie Road" - or null when it can't place it.

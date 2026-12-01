@@ -11,6 +11,9 @@ import org.scottishtecharmy.soundscape.database.local.dao.RouteDao
 import org.scottishtecharmy.soundscape.database.local.model.MarkerEntity
 import org.scottishtecharmy.soundscape.database.local.model.RouteEntity
 import org.scottishtecharmy.soundscape.database.local.model.RouteMarkerCrossRef
+import org.scottishtecharmy.soundscape.database.local.model.RouteWayEntity
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import org.scottishtecharmy.soundscape.geoengine.GridState
 import org.scottishtecharmy.soundscape.geoengine.filters.TrackedCallout
 import org.scottishtecharmy.soundscape.geojsonparser.geojson.LngLatAlt
@@ -103,6 +106,10 @@ private class FakeRouteDao : RouteDao {
 
     override fun getAllRoutesFlow() = routesFlow
     override suspend fun removeRoute(routeId: Long) {}
+    override suspend fun insertRouteWays(ways: List<RouteWayEntity>) {}
+    override suspend fun deleteRouteWays(routeId: Long) {}
+    override suspend fun deleteAllRouteWays() {}
+    override fun getAllRouteWaysFlow(): Flow<List<RouteWayEntity>> = flowOf(emptyList())
     override suspend fun deleteOrphanedJourneyMarkers(): Unit = Unit
     override suspend fun removeMarker(markerId: Long) {}
     override suspend fun deleteAllRouteMarkerCrossRefs() {}

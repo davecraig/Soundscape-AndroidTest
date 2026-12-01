@@ -3,6 +3,7 @@ package org.scottishtecharmy.soundscape.geoengine.journey
 import org.scottishtecharmy.soundscape.geoengine.UserGeometry
 import org.scottishtecharmy.soundscape.geoengine.mvttranslation.Intersection
 import org.scottishtecharmy.soundscape.geoengine.mvttranslation.IntersectionType
+import org.scottishtecharmy.soundscape.geoengine.mvttranslation.NAME_FROM_ROUTE
 import org.scottishtecharmy.soundscape.geoengine.mvttranslation.Way
 import org.scottishtecharmy.soundscape.geoengine.mvttranslation.WayEnd
 import org.scottishtecharmy.soundscape.geoengine.mvttranslation.WayType
@@ -136,6 +137,35 @@ class TurnDetectorTest {
         detector.travel(road(junction, 180.0, "Milngavie Road"))
         // 40 degrees is past the AHEAD sector, but it is the same named road, so it is a bend.
         assertNull(detector.travel(road(junction, 40.0, "Milngavie Road")))
+    }
+
+    /** Named after the route it is on, as the tiles name an unnamed path - see nameIsFromRoute. */
+    private fun Way.onRoute() = apply { properties = hashMapOf(NAME_FROM_ROUTE to true) }
+
+    @Test
+    fun bearingOffOnePathOfAWalkingRouteOntoAnotherIsATurn() {
+        // Both paths carry the West Highland Way's name, but that only says they're on the route:
+        // the one it bears off along isn't the same path, and the walker needs telling which.
+        val detector = TurnDetector()
+        detector.travel(road(junction, 180.0, "West Highland Way").onRoute())
+        val turn = detector.travel(road(junction, 40.0, "West Highland Way").onRoute())
+        assertNotNull(turn)
+        assertTrue(turn.fromRoadIsRoute && turn.toRoadIsRoute)
+    }
+
+    @Test
+    fun aHairpinIsATurnOnlyOnAPathMatchedWithHindsight() {
+        // Up Red Brae Road, arriving heading 20 degrees, and back down the West Highland Way the
+        // other side of the V, leaving heading 180: a 160 degree turn
+        val live = TurnDetector()
+        live.travel(road(junction, 200.0, "Red Brae Road"))
+        assertNull(live.travel(road(junction, 180.0, "West Highland Way")))
+
+        val hindsight = TurnDetector(maxTurnDegrees = HINDSIGHT_MAX_TURN_DEGREES)
+        hindsight.travel(road(junction, 200.0, "Red Brae Road"))
+        val turn = hindsight.travel(road(junction, 180.0, "West Highland Way"))
+        assertNotNull(turn)
+        assertTrue(abs(turn.signedAngleDegrees) > U_TURN_MAX_DEGREES)
     }
 
     @Test

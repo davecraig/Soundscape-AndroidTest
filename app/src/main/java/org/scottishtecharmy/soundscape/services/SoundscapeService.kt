@@ -79,6 +79,7 @@ import org.scottishtecharmy.soundscape.geoengine.filters.TrackedCallout
 import org.scottishtecharmy.soundscape.geoengine.headtracking.HeadTrackerAnnouncer
 import org.scottishtecharmy.soundscape.geoengine.headtracking.text
 import org.scottishtecharmy.soundscape.geoengine.journey.JourneySaveResult
+import org.scottishtecharmy.soundscape.geoengine.journey.RouteEnd
 import org.scottishtecharmy.soundscape.geoengine.utils.GpxRecorder
 import org.scottishtecharmy.soundscape.locationprovider.AndroidStepProvider
 import org.scottishtecharmy.soundscape.geoengine.utils.geocoders.AndroidGeocoder
@@ -1111,6 +1112,11 @@ class SoundscapeService : MediaSessionService(), GeoEngineListener, MediaControl
         val routeDao = MarkersAndRoutesDatabaseProvider.getInstance(applicationContext).routeDao()
         val dateStamp = DateFormat.getMediumDateFormat(applicationContext).format(Date())
         return geoEngine.saveLastJourney(routeDao, dateStamp)
+    }
+
+    override suspend fun trimRouteHere(end: RouteEnd): String {
+        val here = filteredLocationFlow.value?.let { LngLatAlt(it.longitude, it.latitude) }
+        return routePlayer.trimHere(end, here) { point -> geoEngine.geocodedName(point) }
     }
 
     override fun startBeacon(location: LngLatAlt, name: String) {
