@@ -8,7 +8,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.newSingleThreadContext
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -44,6 +43,7 @@ import org.scottishtecharmy.soundscape.geoengine.mvttranslation.Way
 import org.scottishtecharmy.soundscape.geoengine.mvttranslation.FollowedRoute
 import org.scottishtecharmy.soundscape.geoengine.mvttranslation.nameKeysForLanguage
 import org.scottishtecharmy.soundscape.platform.ioDispatcher
+import org.scottishtecharmy.soundscape.geoengine.journey.newHindsightTreeContext
 import org.scottishtecharmy.soundscape.geoengine.journey.refineWithHindsight
 import org.scottishtecharmy.soundscape.geoengine.journey.JourneyEvent
 import org.scottishtecharmy.soundscape.geoengine.utils.PersonalRouteIndex
@@ -1247,7 +1247,7 @@ class GeoEngine {
      * The tree context of the grid a journey is matched again on when it's saved. Its own, so the
      * matching never holds up the live grid, and made once: a thread per save would never be freed.
      */
-    private val hindsightTreeContext by lazy { newSingleThreadContext("HindsightTreeContext") }
+    private val hindsightTreeContext by lazy { newHindsightTreeContext() }
 
     /**
      * [journey] worked out again with hindsight - see refineWithHindsight - on a grid of its own,
@@ -1266,8 +1266,9 @@ class GeoEngine {
             refineWithHindsight(journey, grid, localizedStrings, calloutPoiSelection())
         } catch (e: CancellationException) {
             throw e
-        } catch (e: Exception) {
-            // Saved as recorded rather than not at all
+        } catch (e: Throwable) {
+            // Saved as recorded rather than not at all - whatever went wrong, an Error included:
+            // a failed assertion in the matching once crashed the app on every save
             logger.e { "Hindsight match failed: $e" }
             null
         } finally {

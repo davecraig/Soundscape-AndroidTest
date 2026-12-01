@@ -1,6 +1,7 @@
 package org.scottishtecharmy.soundscape
 
 import junit.framework.TestCase.assertEquals
+import org.scottishtecharmy.soundscape.geoengine.journey.newHindsightTreeContext
 import org.scottishtecharmy.soundscape.rtree.PerfCounters
 import org.scottishtecharmy.soundscape.geoengine.callouts.CalloutPoiSelection
 import junit.framework.TestCase.assertFalse
@@ -5084,14 +5085,21 @@ class MvtTileTest {
         const val FOOTWAY_TO_THE_STATION = 114783122L
     }
 
-    /** [journey] matched again with hindsight, on a grid of its own as GeoEngine does it. */
+    /**
+     * [journey] matched again with hindsight, on a grid of its own as GeoEngine does it: a plain
+     * ProtomapsGridState on the same kind of tree context, with the check that its trees are only
+     * used on that context left on - unlike FileGridState, which turns it off. That check once
+     * failed on every save in the app and passed here.
+     */
     private fun refinedWithHindsight(journey: List<JourneyEvent>, extractPath: String): List<JourneyEvent>? {
-        val grid = FileGridState()
+        val context = newHindsightTreeContext()
+        val grid = ProtomapsGridState(passedInTreeContext = context)
         grid.start(extractPath)
         return try {
             runBlocking { refineWithHindsight(journey, grid, null, CalloutPoiSelection.EVERYTHING) }
         } finally {
             grid.stop()
+            context.close()
         }
     }
 
