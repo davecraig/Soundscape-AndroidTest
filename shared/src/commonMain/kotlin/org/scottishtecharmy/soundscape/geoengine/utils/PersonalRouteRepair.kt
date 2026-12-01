@@ -6,9 +6,12 @@ import org.scottishtecharmy.soundscape.geoengine.GridState
 import org.scottishtecharmy.soundscape.geoengine.TreeId
 import org.scottishtecharmy.soundscape.geoengine.UserGeometry
 import org.scottishtecharmy.soundscape.geoengine.callouts.FollowedRouteTracker
+import org.scottishtecharmy.soundscape.geoengine.journey.HindsightMatcher
 import org.scottishtecharmy.soundscape.geoengine.journey.JourneyEvent
+import org.scottishtecharmy.soundscape.geoengine.journey.asWayWalked
 import org.scottishtecharmy.soundscape.geoengine.mvttranslation.FollowedRoute
 import org.scottishtecharmy.soundscape.geoengine.mvttranslation.Way
+import org.scottishtecharmy.soundscape.geoengine.utils.rulers.CheapRuler
 import org.scottishtecharmy.soundscape.geoengine.utils.rulers.Ruler
 import org.scottishtecharmy.soundscape.geojsonparser.geojson.LineString
 import org.scottishtecharmy.soundscape.geojsonparser.geojson.LngLatAlt
@@ -32,6 +35,11 @@ data class RouteWaysRepair(val routeId: Long, val ways: List<RouteWayEntity>)
  * every saved stretch between where they left and where they came back matches nothing in the map
  * now, the Ways they walked in between take the place of those stretches. A detour they chose
  * changes nothing, because the stretches it went round are still there.
+ *
+ * Which Ways they walked in between is worked out with hindsight, from the track points the journey
+ * recorder holds, as saving a journey does (see [detourWays]) - not taken from the live map match,
+ * which is exactly what goes wrong where a footway runs beside a road, and would write the road
+ * into the saved path.
  *
  * Runs on the tree context with every location update, as JourneyRecorder does. It only works out
  * the repair; writing it to the database is the caller's.
@@ -89,14 +97,18 @@ class PersonalRouteRepair {
                 val from = leftFrom
                 leftFrom = null
                 if (from != null && offRouteMetres <= PERSONAL_ROUTE_REPAIR_MAX_METRES) {
-                    val walked = recorded()
-                        .filterIsInstance<JourneyEvent.WayWalked>()
-                        .filter {
-                            !it.inVehicle && it.walkedProperly &&
-                                it.timestampMillis > from.first && it.timestampMillis <= now
-                        }
-                    val routeId = -followed.key
+                    if (onRoute) lastOnRoute = now to location.clone()
+                    val track = recorded()
+                        .filterIsInstance<JourneyEvent.TrackPoint>()
+                        .filter { !it.inVehicle && it.timestampMillis > from.first && it.timestampMillis <= now }
+                        .map { it.location }
                     val ruler = gridState.ruler
+                    val walked = detourWays(
+                        listOf(from.second) + track + location,
+                        gridState.getFeatureTree(TreeId.ROADS_AND_PATHS),
+                        ruler,
+                    ) ?: return null
+                    val routeId = -followed.key
                     val ways = planPersonalRouteRepair(
                         segments = gridState.personalRoutes.segmentsOf(routeId),
                         from = from.second,
@@ -105,7 +117,6 @@ class PersonalRouteRepair {
                         walked = walked,
                         ruler = ruler,
                     )
-                    if (onRoute) lastOnRoute = now to location.clone()
                     return ways?.let { RouteWaysRepair(routeId, it) }
                 }
             }
@@ -125,6 +136,17 @@ class PersonalRouteRepair {
             .features.mapNotNull { it as? Way }
         return gridState.personalRoutes.isMatchedIn(segment, ways, ruler)
     }
+}
+
+/**
+ * The Ways a walk along [points] went along, matched with hindsight against the Ways in [tree] (see
+ * HindsightMatcher), or null when the match doesn't join up from end to end - in which case there's
+ * no knowing what was walked, and nothing to repair with.
+ */
+fun detourWays(points: List<LngLatAlt>, tree: FeatureTree, ruler: CheapRuler): List<JourneyEvent.WayWalked>? {
+    if (points.size < 2) return null
+    val run = HindsightMatcher(tree, ruler).match(points).singleOrNull() ?: return null
+    return run.mapNotNull { (way, _) -> way.asWayWalked(0L) }.takeIf { it.isNotEmpty() }
 }
 
 /**

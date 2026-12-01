@@ -4,6 +4,7 @@ import org.scottishtecharmy.soundscape.geoengine.mvttranslation.Intersection
 import org.scottishtecharmy.soundscape.geoengine.mvttranslation.Way
 import org.scottishtecharmy.soundscape.geoengine.mvttranslation.WayEnd
 import org.scottishtecharmy.soundscape.geoengine.utils.FeatureTree
+import org.scottishtecharmy.soundscape.geoengine.utils.detourWays
 import org.scottishtecharmy.soundscape.geoengine.utils.rulers.CheapRuler
 import org.scottishtecharmy.soundscape.geojsonparser.geojson.FeatureCollection
 import org.scottishtecharmy.soundscape.geojsonparser.geojson.LineString
@@ -120,5 +121,29 @@ class HindsightMatcherTest {
         way("island path", island, Intersection().apply { location = at(400.0, 450.0) }, 9)
         val points = listOf(at(0.0, 60.0), at(0.0, 40.0), at(400.0, 410.0), at(400.0, 430.0))
         assertEquals(listOf(listOf("Buchanan Street"), listOf("island path")), names(points))
+    }
+
+    @Test
+    fun aRepairIsMadeFromWhatWasWalkedNotWhatTheGpsWasNearest() {
+        // The walk round a lost stretch of a saved journey, as PersonalRouteRepair has it: the
+        // track between the road and the footway, then down the path only the footway leads to
+        val down = (50..150 step 10).map { at(-110.0 - it / 30.0, -it.toDouble()) }
+        val walked = detourWays(
+            track(100.0, down),
+            FeatureTree(FeatureCollection().apply { ways.forEach { addFeature(it) } }),
+            ruler,
+        )
+        assertEquals(listOf(1L, 3L, 4L), walked?.map { it.osmId })
+    }
+
+    @Test
+    fun aDetourThatDoesntJoinUpRepairsNothing() {
+        val island = Intersection().apply { location = at(400.0, 400.0) }
+        way("island path", island, Intersection().apply { location = at(400.0, 450.0) }, 9)
+        val points = listOf(at(0.0, 60.0), at(0.0, 40.0), at(400.0, 410.0), at(400.0, 430.0))
+        assertEquals(
+            null,
+            detourWays(points, FeatureTree(FeatureCollection().apply { ways.forEach { addFeature(it) } }), ruler),
+        )
     }
 }

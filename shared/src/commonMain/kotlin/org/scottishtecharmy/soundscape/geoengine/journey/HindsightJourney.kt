@@ -158,17 +158,15 @@ private suspend fun matchRun(
         }
         var end = start
         while (end < run.size && grid.isLocationWithinGrid(run[end].location)) end++
-        if (end <= previousEnd) {
-            // The grid didn't move far enough to get any further: go on from where the last one
-            // ended rather than overlapping, which loads the grid there
-            start = previousEnd
-            carryOn = null
-            continue
-        }
-        previousEnd = end
+        // The grid didn't move far enough to get any further than last time: overlapping again
+        // would get nowhere, so this chunk is settled all the way to its end, and the next starts
+        // beyond it, where the grid has to move. Skipping the overlap instead would leave the
+        // points in it matched by neither.
+        val stuck = end <= previousEnd
+        previousEnd = maxOf(previousEnd, end)
 
         val last = end >= run.size
-        val cut = if (last) end - start else maxOf(1, end - start - HINDSIGHT_OVERLAP_POINTS)
+        val cut = if (last || stuck) end - start else maxOf(1, end - start - HINDSIGHT_OVERLAP_POINTS)
         val chunk = run.subList(start, end)
         val key = carryOn
         val nextCarryOn = withContext(grid.treeContext) {
@@ -252,18 +250,27 @@ private fun rewalk(
             }
         }
 
-        if (way.osmId == 0L) continue
-        path.add(
-            JourneyEvent.WayWalked(
-                location = line.coordinates.first().clone(),
-                timestampMillis = startMillis,
-                osmId = way.osmId,
-                coordinates = line.coordinates.map { it.clone() },
-                wayClass = way.featureValue,
-                wayName = way.name?.takeIf { name -> way.routes.none { it.personal && it.name == name } },
-                walkedMetres = way.length,
-                wayLength = way.length,
-            )
-        )
+        way.asWayWalked(startMillis)?.let { path.add(it) }
     }
+}
+
+/**
+ * This Way as a stretch of a saved path, walked along all its length - which is how a hindsight
+ * match has it. Null for one with no OSM id: the zero-length Way that stitches tiles together.
+ */
+internal fun Way.asWayWalked(timestampMillis: Long): JourneyEvent.WayWalked? {
+    if (osmId == 0L) return null
+    val line = geometry as? LineString ?: return null
+    if (line.coordinates.size < 2) return null
+    return JourneyEvent.WayWalked(
+        location = line.coordinates.first().clone(),
+        timestampMillis = timestampMillis,
+        osmId = osmId,
+        coordinates = line.coordinates.map { it.clone() },
+        wayClass = featureValue,
+        // Not a name it has only from one of the user's own saved journeys - see JourneyRecorder
+        wayName = name?.takeIf { name -> routes.none { it.personal && it.name == name } },
+        walkedMetres = length,
+        wayLength = length,
+    )
 }

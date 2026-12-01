@@ -110,27 +110,30 @@ class PersonalRouteIndex(val segments: List<PersonalRouteSegment>) {
     fun matches(way: Way, ruler: Ruler): List<Pair<PersonalRouteSegment, PersonalRouteMatch>> {
         val line = way.geometry as? LineString ?: return emptyList()
         if (line.coordinates.size < 2) return emptyList()
-        val samples = samplesAlong(line, ruler)
-        val result = mutableListOf<Pair<PersonalRouteSegment, PersonalRouteMatch>>()
 
-        if (way.osmId != 0L) {
-            for ((_, group) in byOsmId[way.osmId].orEmpty().groupBy { it.routeId }) {
-                val touched = covered(group, samples, PERSONAL_ROUTE_ID_TOLERANCE_METRES, PERSONAL_ROUTE_ID_COVERAGE, ruler)
-                touched.forEach { result.add(it to PersonalRouteMatch.BY_ID) }
-            }
-        }
-
+        // Which saved stretches could possibly be on this Way, before measuring anything: this runs
+        // on every Way of every tile once any journey has been saved, and almost none are near one
+        val byId = if (way.osmId != 0L) byOsmId[way.osmId].orEmpty() else emptyList()
         val name = way.name
-        val candidates = cellsCovering(line.coordinates)
+        val nearby = cellsCovering(line.coordinates)
             .flatMap { byCell[it].orEmpty() }
             .distinct()
             .filter { segment ->
                 (segment.osmId != way.osmId) &&
-                    result.none { it.first.routeId == segment.routeId } &&
                     (segment.wayClass == way.featureValue) &&
                     (segment.wayName == null || name == null || segment.wayName == name)
             }
-        for ((_, group) in candidates.groupBy { it.routeId }) {
+        if (byId.isEmpty() && nearby.isEmpty()) return emptyList()
+
+        val samples = samplesAlong(line, ruler)
+        val result = mutableListOf<Pair<PersonalRouteSegment, PersonalRouteMatch>>()
+        for ((_, group) in byId.groupBy { it.routeId }) {
+            val touched = covered(group, samples, PERSONAL_ROUTE_ID_TOLERANCE_METRES, PERSONAL_ROUTE_ID_COVERAGE, ruler)
+            touched.forEach { result.add(it to PersonalRouteMatch.BY_ID) }
+        }
+        // By geometry only for a route the id didn't already find on this Way
+        val byGeometry = nearby.filter { segment -> result.none { it.first.routeId == segment.routeId } }
+        for ((_, group) in byGeometry.groupBy { it.routeId }) {
             val touched = covered(
                 group, samples, PERSONAL_ROUTE_GEOMETRY_TOLERANCE_METRES, PERSONAL_ROUTE_GEOMETRY_COVERAGE, ruler
             )
