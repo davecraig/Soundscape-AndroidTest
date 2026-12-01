@@ -1,5 +1,9 @@
 package org.scottishtecharmy.soundscape.geoengine.journey
 
+import kotlinx.coroutines.CloseableCoroutineDispatcher
+import kotlinx.coroutines.DelicateCoroutinesApi
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.newSingleThreadContext
 import kotlinx.coroutines.withContext
 import org.scottishtecharmy.soundscape.geoengine.GridState
 import org.scottishtecharmy.soundscape.geoengine.TreeId
@@ -13,6 +17,14 @@ import org.scottishtecharmy.soundscape.i18n.LocalizedStrings
 import org.scottishtecharmy.soundscape.logging.AppLog
 
 private val logger = AppLog.tag("HindsightJourney")
+
+/**
+ * A tree context for the grid a journey is matched again on - see [refineWithHindsight]. Named so
+ * that GridState's check that its trees are only used on a tree context passes: on Android that
+ * check is the thread's name, which has to start "TreeContext".
+ */
+@OptIn(ExperimentalCoroutinesApi::class, DelicateCoroutinesApi::class)
+fun newHindsightTreeContext(): CloseableCoroutineDispatcher = newSingleThreadContext("TreeContextHindsight")
 
 /**
  * How many track points either side of where the grid moves are matched twice, so that the match
