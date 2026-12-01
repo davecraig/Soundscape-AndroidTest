@@ -16,6 +16,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -29,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -45,6 +47,12 @@ import me.zhanghai.compose.preference.sliderPreference
 import me.zhanghai.compose.preference.switchPreference
 import org.jetbrains.compose.resources.stringResource
 import org.scottishtecharmy.soundscape.screens.onboarding.audiobeacons.getBeaconResourceId
+import org.scottishtecharmy.soundscape.screens.onboarding.language.Language
+import org.scottishtecharmy.soundscape.screens.onboarding.language.LanguageDropDownList
+import org.scottishtecharmy.soundscape.screens.onboarding.language.getAppLocale
+import org.scottishtecharmy.soundscape.screens.onboarding.language.getSystemLocale
+import org.scottishtecharmy.soundscape.screens.onboarding.language.indexOfBestLanguageMatch
+import org.scottishtecharmy.soundscape.screens.onboarding.language.supportedLanguages as appSupportedLanguages
 import org.scottishtecharmy.soundscape.geoengine.utils.PoiRankStrategy
 import org.scottishtecharmy.soundscape.platform.isDebugBuild
 import org.scottishtecharmy.soundscape.preferences.PreferenceDefaults
@@ -116,11 +124,16 @@ import org.scottishtecharmy.soundscape.resources.settings_section_media_controls
 import org.scottishtecharmy.soundscape.resources.settings_section_media_controls_description
 import org.scottishtecharmy.soundscape.resources.settings_section_search_network
 import org.scottishtecharmy.soundscape.resources.settings_section_search_network_description
+import org.scottishtecharmy.soundscape.resources.first_launch_change_language
+import org.scottishtecharmy.soundscape.resources.no_language_selected
 import org.scottishtecharmy.soundscape.resources.settings_section_units
 import org.scottishtecharmy.soundscape.resources.settings_section_units_description
 import org.scottishtecharmy.soundscape.resources.settings_show_map
 import org.scottishtecharmy.soundscape.resources.settings_theme_auto
+import org.scottishtecharmy.soundscape.resources.settings_remember_journeys
+import org.scottishtecharmy.soundscape.resources.settings_remember_journeys_description
 import org.scottishtecharmy.soundscape.resources.settings_travel_recording
+import org.scottishtecharmy.soundscape.resources.settings_travel_recording_description
 import org.scottishtecharmy.soundscape.resources.settings_units_imperial
 import org.scottishtecharmy.soundscape.resources.settings_units_metric
 import org.scottishtecharmy.soundscape.resources.ui_back_button_title
@@ -153,6 +166,11 @@ fun SharedSettingsScreen(
      * the app (Android relaunches the activity, iOS exits via `exit(0)`).
      */
     onResetSettings: (() -> Unit)? = null,
+    /**
+     * Persists the user's per-app language choice. When non-null, the Locale
+     * section renders a [LanguageDropDownMenu] reflecting the current locale.
+     */
+    onSetApplicationLocale: ((String?) -> Unit)? = null,
     /**
      * Beacon style audio preview. When all three are non-null the beacon style
      * row opens a dialog that asks the platform to play a temporary beacon at
@@ -638,6 +656,25 @@ fun SharedSettingsScreen(
                     },
                 )
 
+                if (onSetApplicationLocale != null) {
+                    item(key = "language_picker") {
+                        // Re-derive on each show, and when the language changes
+                        // under it (iOS switches in place rather than restarting),
+                        // so the picker reflects the current choice.
+                        val selectedIndex = remember(expandedSection.value, LocalLocale.current) {
+                            indexOfBestLanguageMatch(getAppLocale() ?: getSystemLocale())
+                        }
+                        LanguagePreference(
+                            selectedLanguageIndex = selectedIndex,
+                            modifier = expandedSectionModifier,
+                            textColor = textColor,
+                            onLanguageSelected = { language ->
+                                onSetApplicationLocale("${language.code}-${language.region}")
+                            },
+                        )
+                    }
+                }
+
                 platformLanguageContent?.invoke(this)
             }
 
@@ -737,9 +774,10 @@ fun SharedSettingsScreen(
                         )
                     },
                     title = {
-                        Text(
-                            text = stringResource(Res.string.settings_travel_recording),
-                            color = textColor
+                        SettingDetails(
+                            Res.string.settings_travel_recording,
+                            Res.string.settings_travel_recording_description,
+                            textColor,
                         )
                     },
                 )
@@ -777,6 +815,25 @@ fun SharedSettingsScreen(
                         },
                     )
                 }
+
+                switchPreference(
+                    key = PreferenceKeys.REMEMBER_JOURNEYS,
+                    defaultValue = PreferenceDefaults.REMEMBER_JOURNEYS,
+                    modifier = expandedSectionModifier.testTag("settingsRememberJourneys"),
+                    rememberState = {
+                        rememberCoercedBooleanPreferenceState(
+                            PreferenceKeys.REMEMBER_JOURNEYS,
+                            PreferenceDefaults.REMEMBER_JOURNEYS,
+                        )
+                    },
+                    title = {
+                        SettingDetails(
+                            Res.string.settings_remember_journeys,
+                            Res.string.settings_remember_journeys_description,
+                            textColor,
+                        )
+                    },
+                )
 
                 if (onNavigateToAdvancedMarkersAndRoutes != null) {
                     item(key = "advanced_markers_and_routes") {
@@ -849,6 +906,48 @@ fun SharedSettingsScreen(
 private fun beaconStyleLabel(beaconType: String): String {
     val resource = runCatching { getBeaconResourceId(beaconType) }.getOrNull()
     return if (resource != null) stringResource(resource) else beaconType
+}
+
+/**
+ * The app language row: title and current language in one clickable element,
+ * like the library listPreference rows above it (Units), so TalkBack reads
+ * them together. Tapping opens the language list as a dropdown.
+ */
+@Composable
+private fun LanguagePreference(
+    selectedLanguageIndex: Int,
+    modifier: Modifier,
+    textColor: androidx.compose.ui.graphics.Color,
+    onLanguageSelected: (Language) -> Unit,
+) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val theme = LocalPreferenceTheme.current
+    Box(modifier = modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(role = Role.Button) { expanded = true }
+                .padding(theme.padding)
+                .testTag("languageDropDownMenuToggleButton"),
+        ) {
+            SettingTitle(Res.string.first_launch_change_language, textColor)
+            ClickableOption(
+                appSupportedLanguages.getOrNull(selectedLanguageIndex)?.name
+                    ?: stringResource(Res.string.no_language_selected),
+                textColor,
+            )
+        }
+        LanguageDropDownList(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            allLanguages = appSupportedLanguages,
+            selectedLanguageIndex = selectedLanguageIndex,
+            onLanguageSelected = {
+                expanded = false
+                onLanguageSelected(it)
+            },
+        )
+    }
 }
 
 @Composable
@@ -1003,8 +1102,19 @@ private fun CalloutVerbositySlider(
             // each level does is in the setting's own description above, read with the title.
             Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    // Follows the setting rather than holding a position of its own, so it
+                    // moves when the level is changed elsewhere (Siri, the headphone button)
+                    val sliderState = remember {
+                        SliderState(
+                            value = index.toFloat(),
+                            // One stop per level, so there is nothing in between to land on
+                            steps = CalloutVerbosity.entries.size - 2,
+                            trackRange = 0f..(CalloutVerbosity.entries.size - 1).toFloat(),
+                        )
+                    }
+                    sliderState.value = index.toFloat()
                     Slider(
-                        value = index.toFloat(),
+                        state = sliderState,
                         onValueChange = { position ->
                             val level = CalloutVerbosity.entries[position.levelIndex()]
                             if (level.preferenceValue != stored) stored = level.preferenceValue
@@ -1013,9 +1123,6 @@ private fun CalloutVerbositySlider(
                             contentDescription = title
                             stateDescription = names[index]
                         },
-                        valueRange = 0f..(CalloutVerbosity.entries.size - 1).toFloat(),
-                        // One stop per level, so there is nothing in between to land on
-                        steps = CalloutVerbosity.entries.size - 2,
                     )
                     Box(modifier = Modifier.padding(start = theme.horizontalSpacing)) {
                         Text(text = names[index], color = textColor)

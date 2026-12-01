@@ -426,13 +426,25 @@ class Way : MvtFeature() {
         // A mountain bike trail is a cycleway but nobody's pavement, and is called out as itself
         if (isMountainBikeTrail) return false
         val footway = properties?.get("footway")
-        val bicycle = properties?.get("bicycle")
         return ((footway == "sidewalk") ||
                 // An untagged path found running alongside a road - see markUntaggedPavements
                 (properties?.get(INFERRED_PAVEMENT) != null) ||
                 (footway == "crossing") ||
-                (bicycle == "designated") ||
-                ((featureType == "highway") && (featureValue == "cycleway")))
+                isCycleOnlyPath())
+    }
+
+    /**
+     * A path built for bicycles which pedestrians aren't meant to use. Bears Way is one, running
+     * beside Milngavie Road, and described as a path of its own it made for very confusing
+     * directions, so these are treated as the road's pavement. A shared-use path - foot=designated
+     * as well - is somewhere to walk, such as the Forth and Clyde Canal towpath or the tracks
+     * through Finnieston, and is a path like any other: one beside a road is still found to be its
+     * pavement by markUntaggedPavements.
+     */
+    fun isCycleOnlyPath(): Boolean {
+        if (properties?.get("foot") == "designated") return false
+        return (properties?.get("bicycle") == "designated") ||
+            ((featureType == "highway") && (featureValue == "cycleway"))
     }
 
     /**
@@ -497,10 +509,20 @@ class Way : MvtFeature() {
         return reachesOwnPavement
     }
 
+    /**
+     * Follows this Way away from [fromIntersection] and on through every node where it simply
+     * carries on, adding each Way and the direction it was walked to [ways].
+     *
+     * With [throughPavements], a node where nothing but pavements and crossings join is walked
+     * through too, when exactly one other Way carries on from it: a driveway off Milngavie Road at
+     * Hillfoot crosses Bears Way, the cycle path that is the road's pavement, 4m in, and it's
+     * where the driveway goes beyond that which names it.
+     */
     fun followWays(
         fromIntersection: Intersection,
         ways: MutableList<Pair<Boolean, Way>>,
         depth: Int = 0,
+        throughPavements: Boolean = false,
         optionalEarlyPredicate: ((Way, Way?) -> Boolean)? = null
     ) {
 
@@ -539,8 +561,19 @@ class Way : MvtFeature() {
             // We have a next intersection and it's only got 2 ways, so follow it onwards
             for (way in nextIntersection.members) {
                 if (way != this) {
-                    way.followWays(nextIntersection, ways, depth + 1, optionalEarlyPredicate)
+                    way.followWays(
+                        nextIntersection, ways, depth + 1, throughPavements, optionalEarlyPredicate
+                    )
                 }
+            }
+        } else if (throughPavements && (nextIntersection != null) && !isSidewalkOrCrossing()) {
+            val onward = nextIntersection.members.filter { way ->
+                (way !== this) && (way.wayType != WayType.JOINER) && !way.isSidewalkOrCrossing()
+            }
+            if ((onward.size == 1) && (onward.size < nextIntersection.members.size - 1)) {
+                onward.single().followWays(
+                    nextIntersection, ways, depth + 1, throughPavements, optionalEarlyPredicate
+                )
             }
         }
     }

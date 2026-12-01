@@ -59,7 +59,7 @@ fun HomeScreen(
     viewModel: HomeViewModel = koinViewModel(),
     audioTour: AudioTour,
     rateSoundscape: () -> Unit,
-    contactSupport: () -> Unit,
+    contactSupport: (includeRecording: Boolean) -> Unit,
     permissionsRequired: Boolean,
 ) {
     val context = LocalContext.current
@@ -69,7 +69,7 @@ fun HomeScreen(
     val routeDao: org.scottishtecharmy.soundscape.database.local.dao.RouteDao = koinInject()
     val markersAndRoutesIo: org.scottishtecharmy.soundscape.utils.MarkersAndRoutesIo = koinInject()
     val prefsProvider: PreferencesProvider = koinInject()
-    val offlineMaps: org.scottishtecharmy.soundscape.utils.AndroidOfflineMapsManager = koinInject()
+    val offlineMaps: org.scottishtecharmy.soundscape.network.OfflineMapManager = koinInject()
 
     val audioTourRunningFlow = remember(audioTour) { MutableStateFlow(audioTour.isRunning()) }
     LaunchedEffect(audioTour) {
@@ -103,8 +103,10 @@ fun HomeScreen(
         }
     }
 
-    val permissionsRequiredFlow =
-        remember(permissionsRequired) { MutableStateFlow(permissionsRequired) }
+    // One flow for the screen's lifetime, updated in place: keying it on the value would rebuild
+    // AppFlows whenever the permission changed.
+    val permissionsRequiredFlow = remember { MutableStateFlow(permissionsRequired) }
+    LaunchedEffect(permissionsRequired) { permissionsRequiredFlow.value = permissionsRequired }
     val locationFlow: StateFlow<org.scottishtecharmy.soundscape.locationprovider.SoundscapeLocation?> =
         remember(viewModel) {
             viewModel.state
@@ -196,7 +198,7 @@ fun HomeScreen(
                 org.scottishtecharmy.soundscape.services.SoundscapeService.runningInstance
                     ?.snoozing == true
             },
-            onShareRecording = { activity.shareRecording() },
+            onSaveLastJourney = { viewModel.saveLastJourney() },
             onRateApp = rateSoundscape,
             onContactSupport = contactSupport,
             onToggleAudioTour = { audioTour.toggleState() },
@@ -224,6 +226,19 @@ fun HomeScreen(
                     ),
                     false,
                 )
+            },
+            onSetApplicationLocale = { tag ->
+                if (tag != null) {
+                    androidx.appcompat.app.AppCompatDelegate.setApplicationLocales(
+                        androidx.core.os.LocaleListCompat.forLanguageTags(tag),
+                    )
+                }
+                // Stop the service so it picks up the new locale on next start. The activity
+                // will be recreated by setApplicationLocales(...); its onResume() will detect
+                // the stopped service and restart it from a freshly-registered
+                // ActivityResultLauncher. Holding a MainActivity reference across recreate
+                // would crash when launch() is invoked on the destroyed activity's launcher.
+                activity.setServiceState(false, stopReason = "app language changed")
             },
             onGetLanguageMismatch = { getLanguageMismatch() },
             // Not started: the sleep screen starts it only for wake on leave, so that plain sleep
@@ -314,11 +329,10 @@ fun HomeScreen(
                     org.scottishtecharmy.soundscape.utils.shareRoute(context, route)
                 }
             },
-            // Offline-maps surface: routes through AndroidOfflineMapsManager so the
-            // shared OFFLINE_MAPS composable behaves identically to iOS.
+            // Offline maps: the same shared OfflineMapManager as iOS.
             onOfflineMapsRefresh = { offlineMaps.refresh() },
             onOfflineMapsGetExtracts = { location -> offlineMaps.getExtractsContaining(location) },
-            onOfflineMapsDownload = { name, feature -> offlineMaps.startDownload(name, feature) },
+            onOfflineMapsDownload = { _, feature -> offlineMaps.startDownload(feature) },
             onOfflineMapsDelete = { feature -> offlineMaps.deleteExtractByFeature(feature) },
             onOfflineMapsCancelDownload = { offlineMaps.cancelDownload() },
             onResetSettings = {
@@ -333,7 +347,7 @@ fun HomeScreen(
                 // so it auto-restarts the old service instance - with its already-running
                 // GeoEngine/AutoCallout speaking a stale location callout - independent of
                 // the freshly relaunched activity. Same fix as onSetApplicationLocale above.
-                activity.setServiceState(false)
+                activity.setServiceState(false, stopReason = "settings reset")
                 val launch = activity.packageManager.getLaunchIntentForPackage(activity.packageName)
                 if (launch != null) {
                     launch.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
@@ -367,6 +381,9 @@ fun HomeScreen(
                 selectedStorageIndex = uiState.selectedStorageIndex,
                 headTrackerState = headTrackerState,
                 onResetSettings = callbacks.onResetSettings,
+                onSetApplicationLocale = callbacks.onSetApplicationLocale,
+                onVoicePreview = { name -> settingsViewModel.previewVoice(name) },
+                onVoicePreviewCancel = { settingsViewModel.restoreVoice() },
                 onBeaconPreviewStart = { type -> settingsViewModel.startBeaconPreview(type) },
                 onBeaconPreviewUpdate = { type -> settingsViewModel.updateBeaconPreviewType(type) },
                 onBeaconPreviewStop = { commit, chosen ->

@@ -39,6 +39,7 @@
     <string name="voice_settings_speaking_rate">ਬੋਲਣ ਦੀ ਰਫ਼ਤਾਰ</string>
     <string name="voice_engine">ਟੈਕਸਟ-ਟੂ-ਸਪੀਚ ਇੰਜਣ</string>
     <string name="voice_voices">ਆਵਾਜ਼ਾਂ</string>
+    <string name="voice_other_voices">ਹੋਰ ਆਵਾਜ਼ਾਂ</string>
     <string name="beacon_settings_style">ਆਡੀਓ ਬੀਕਨ ਦੀਆਂ ਸ਼ੈਲੀਆਂ</string>
     <string name="beacon_settings_style_description">ਉਹ ਆਡੀਓ ਬੀਕਨ ਸ਼ੈਲੀ ਚੁਣੋ ਜੋ ਤੁਸੀਂ ਵਰਤਣਾ ਚਾਹੁੰਦੇ ਹੋ</string>
     <string name="beacon_styles_current">ਮੌਜੂਦਾ</string>
@@ -256,8 +257,8 @@
     <string name="directions_away_from_settlement">%1$s ਤੋਂ ਦੂਰ, %2$s ਤੁਹਾਡੇ ਪਿੱਛੇ</string>
     <string name="directions_near_settlement_inline">%1$s ਦੇ ਨੇੜੇ</string>
     <string name="directions_close_to_settlement_inline">%1$s ਦੇ ਕੋਲ</string>
-    <string name="directions_generic_train">ਰੇਲਗੱਡੀ</string>
-    <string name="directions_generic_tram">ਟਰਾਮ</string>
+    <string name="directions_generic_train">ਰੇਲ ਲਾਈਨ</string>
+    <string name="directions_generic_tram">ਟਰਾਮ ਲਾਈਨ</string>
     <string name="directions_crossing_waterway">%1$s ਦੇ ਉੱਤੋਂ ਲੰਘਦੇ ਹੋਏ</string>
     <string name="directions_crossing_railway_generic">ਰੇਲਵੇ ਲਾਈਨ ਦੇ ਉੱਤੋਂ ਲੰਘਦੇ ਹੋਏ</string>
     <string name="directions_going_under_railway">%1$s ਦੇ ਹੇਠੋਂ ਲੰਘਦੇ ਹੋਏ</string>
@@ -425,6 +426,10 @@
     <string name="menu_help">ਮਦਦ</string>
     <string name="menu_rate">ਰੇਟ ਕਰੋ</string>
     <string name="menu_contact_support">ਸਹਾਇਤਾ ਨਾਲ ਸੰਪਰਕ ਕਰੋ</string>
+    <string name="contact_support_recording_title">ਕੀ ਆਪਣੀ ਸਫ਼ਰ ਦੀ ਰਿਕਾਰਡਿੰਗ ਸ਼ਾਮਲ ਕਰਨੀ ਹੈ?</string>
+    <string name="contact_support_recording_message">ਸਫ਼ਰ ਦੀ ਰਿਕਾਰਡਿੰਗ ਦਿਖਾਉਂਦੀ ਹੈ ਕਿ ਪਿਛਲੇ ਇੱਕ ਘੰਟੇ ਵਿੱਚ ਤੁਸੀਂ ਕਿੱਥੇ-ਕਿੱਥੇ ਰਹੇ। ਇਸ ਨੂੰ ਆਪਣੀ ਈਮੇਲ ਵਿੱਚ ਸ਼ਾਮਲ ਕਰਨ ਨਾਲ ਸਾਨੂੰ ਸਮੱਸਿਆ ਸਮਝਣ ਵਿੱਚ ਮਦਦ ਮਿਲਦੀ ਹੈ।</string>
+    <string name="contact_support_recording_include">ਰਿਕਾਰਡਿੰਗ ਸ਼ਾਮਲ ਕਰੋ</string>
+    <string name="contact_support_recording_exclude">ਸ਼ਾਮਲ ਨਾ ਕਰੋ</string>
     <string name="menu_advanced_markers_and_routes">ਉੱਨਤ ਮਾਰਕਰ ਅਤੇ ਰੂਟ</string>
     <string name="advanced_markers_and_routes_description">ਇਸ ਸਕ੍ਰੀਨ 'ਤੇ ਤੁਸੀਂ ਮਾਰਕਰ ਅਤੇ ਰੂਟ ਐਕਸਪੋਰਟ ਜਾਂ ਇੰਪੋਰਟ ਕਰ ਸਕਦੇ ਹੋ, ਅਤੇ ਸਾਰੇ ਮੌਜੂਦਾ ਮਾਰਕਰ ਅਤੇ ਰੂਟ ਮਿਟਾ ਸਕਦੇ ਹੋ।</string>
     <string name="ui_back_button_title">ਪਿੱਛੇ</string>
@@ -490,6 +495,9 @@
     <string name="first_launch_permissions_required">ਇਹ ਇਜਾਜ਼ਤ ਲੋੜੀਂਦੀ ਹੈ</string>
     <string name="first_launch_permissions_granted">ਇਜਾਜ਼ਤ ਦਿੱਤੀ ਗਈ</string>
     <string name="first_launch_permissions_not_granted">ਹਾਲੇ ਨਹੀਂ ਦਿੱਤੀ ਗਈ</string>
+    <string name="first_launch_permissions_denied">ਇਨਕਾਰ ਕੀਤੀ ਗਈ। ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਇਜਾਜ਼ਤ ਦੇਣ ਲਈ ਟੈਪ ਕਰੋ।</string>
+    <string name="first_launch_permissions_location_always">ਜਦੋਂ iOS ਤੁਹਾਡੇ ਟਿਕਾਣੇ ਬਾਰੇ ਪੁੱਛੇ, ਤਾਂ “ਐਪ ਦੀ ਵਰਤੋਂ ਕਰਨ ਵੇਲੇ ਆਗਿਆ ਦਿਓ” ਚੁਣੋ। ਬਾਅਦ ਵਿੱਚ iOS ਪੁੱਛੇਗਾ ਕਿ ਕੀ Soundscape ਉਦੋਂ ਵੀ ਤੁਹਾਡੇ ਟਿਕਾਣੇ ਦੀ ਵਰਤੋਂ ਕਰ ਸਕਦਾ ਹੈ ਜਦੋਂ ਤੁਸੀਂ ਐਪ ਨਹੀਂ ਵਰਤ ਰਹੇ ਹੁੰਦੇ। ਤਦ ‘“ਹਮੇਸ਼ਾਂ ਆਗਿਆ ਦਿਓ” ’ਤੇ ਬਦਲੋ’ ਚੁਣੋ, ਨਹੀਂ ਤਾਂ ਫ਼ੋਨ ਲਾਕ ਹੋਣ 'ਤੇ Soundscape ਕੰਮ ਕਰਨਾ ਬੰਦ ਕਰ ਦੇਵੇਗਾ।</string>
+    <string name="first_launch_permissions_location_denied">“ਹਮੇਸ਼ਾਂ” 'ਤੇ ਸੈੱਟ ਨਹੀਂ ਹੈ। ਸੈਟਿੰਗਾਂ ਖੋਲ੍ਹਣ ਲਈ ਟੈਪ ਕਰੋ, ਫਿਰ “ਟਿਕਾਣਾ” ਚੁਣੋ, “ਹਮੇਸ਼ਾਂ” ਚੁਣੋ ਅਤੇ “ਸਟੀਕ ਟਿਕਾਣਾ” ਚਾਲੂ ਕਰੋ।</string>
     <string name="permissions_required">ਐਪ ਨੂੰ ਚੱਲਣ ਲਈ ਟਿਕਾਣੇ ਦੀਆਂ ਇਜਾਜ਼ਤਾਂ ਦੀ ਲੋੜ ਹੈ।</string>
     <string name="permissions_button">ਐਪ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਇਜਾਜ਼ਤਾਂ ਬਦਲੋ</string>
     <string name="first_launch_beacon_title">ਇੱਕ ਆਡੀਓ ਬੀਕਨ ਚੁਣੋ</string>
@@ -606,6 +614,8 @@
     <string name="first_launch_permissions_notification">ਸੂਚਨਾਵਾਂ</string>
     <string name="first_launch_permissions_record_audio">ਆਡੀਓ ਰਿਕਾਰਡ ਕਰੋ</string>
     <string name="first_launch_permissions_required_for_voice_control">ਇਹ ਇਜਾਜ਼ਤ ਚੋਣਵੀਂ ਹੈ, ਪਰ ਜੇ ਤੁਸੀਂ ਐਪ ਨੂੰ ਆਵਾਜ਼ੀ ਹੁਕਮਾਂ ਨਾਲ ਕੰਟਰੋਲ ਕਰਨਾ ਚਾਹੁੰਦੇ ਹੋ ਤਾਂ ਲੋੜੀਂਦੀ ਹੈ</string>
+    <string name="first_launch_permissions_physical_activity">ਸਰੀਰਕ ਗਤੀਵਿਧੀ</string>
+    <string name="first_launch_permissions_physical_activity_disclosure">ਲੋੜੀਂਦੀ। Soundscape ਇਹ ਜਾਣਨ ਲਈ ਤੁਹਾਡੇ ਫ਼ੋਨ ਦੇ ਸਟੈਪ ਕਾਊਂਟਰ ਦੀ ਵਰਤੋਂ ਕਰਦਾ ਹੈ ਕਿ ਤੁਸੀਂ ਕਦੋਂ ਤੁਰ ਰਹੇ ਹੋ, ਜਿਵੇਂ ਜਦੋਂ ਤੁਸੀਂ ਕਿਸੇ ਵਾਹਨ ਤੋਂ ਉਤਰੇ ਹੋ ਜਾਂ ਰੁਕ ਗਏ ਹੋ। ਤੁਹਾਡੇ ਕਦਮਾਂ ਦਾ ਡਾਟਾ ਤੁਹਾਡੇ ਫ਼ੋਨ ’ਤੇ ਹੀ ਰਹਿੰਦਾ ਹੈ।</string>
     <string name="battery_optimization_title">ਪਿਛੋਕੜ ਵਿੱਚ ਬੈਟਰੀ ਦੀ ਵਰਤੋਂ</string>
     <string name="battery_optimization_message">ਫ਼ੋਨ ਲਾਕ ਹੋਣ 'ਤੇ ਵੀ ਆਵਾਜ਼ੀ ਨੈਵੀਗੇਸ਼ਨ ਦਿੰਦੇ ਰਹਿਣ ਲਈ Soundscape ਨੂੰ ਬੈਟਰੀ ਦੀ ਬਿਨਾਂ ਰੋਕ ਵਰਤੋਂ ਦੀ ਲੋੜ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਅਗਲੇ ਡਾਇਲਾਗ ਵਿੱਚ ਬੈਟਰੀ ਦੀ ਬਿਨਾਂ ਰੋਕ ਵਰਤੋਂ ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ। ਜੇ ਤੁਸੀਂ Soundscape ਬੰਦ ਕਰਦੇ ਹੋ, ਤਾਂ ਸਾਰੀਆਂ ਸੇਵਾਵਾਂ ਰੁਕ ਜਾਣਗੀਆਂ ਅਤੇ ਐਪ ਬੈਟਰੀ ਨਹੀਂ ਵਰਤੇਗੀ।</string>
     <string name="notification_text">Soundscape ਦੀ ਟਿਕਾਣਾ ਸੇਵਾ ਫ਼ੋਨ ਲਾਕ ਹੋਣ 'ਤੇ ਵੀ ਚੱਲਦੀ ਹੈ।</string>
@@ -637,6 +647,7 @@
     <string name="settings_use_value">ਵਰਤਣ ਲਈ</string>
     <string name="street_preview_exit">ਟਿਕਾਣੇ ਦੀ ਨਕਲ ਤੋਂ ਬਾਹਰ ਆਓ</string>
     <string name="settings_travel_recording">ਸਫ਼ਰ ਦੀ ਰਿਕਾਰਡਿੰਗ ਚਾਲੂ ਕਰੋ</string>
+    <string name="settings_travel_recording_description">ਪਿਛਲੇ ਇੱਕ ਘੰਟੇ ਵਿੱਚ ਤੁਸੀਂ ਕਿੱਥੇ-ਕਿੱਥੇ ਰਹੇ, ਇਸ ਦਾ ਰਿਕਾਰਡ ਰੱਖਦਾ ਹੈ, ਤਾਂ ਜੋ ਸਾਨੂੰ ਸਮੱਸਿਆਵਾਂ ਦੀ ਜਾਂਚ ਵਿੱਚ ਮਦਦ ਮਿਲੇ। ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਸਹਾਇਤਾ ਨਾਲ ਸੰਪਰਕ ਕਰਦੇ ਸਮੇਂ ਇਸ ਨੂੰ ਸ਼ਾਮਲ ਕਰਨਾ ਨਹੀਂ ਚੁਣਦੇ, ਇਹ ਤੁਹਾਡੇ ਫ਼ੋਨ 'ਤੇ ਹੀ ਰਹਿੰਦਾ ਹੈ।</string>
     <string name="settings_alpha_features">ਅਲਫ਼ਾ ਟੈਸਟ ਵਾਲੀਆਂ ਸਹੂਲਤਾਂ ਚਾਲੂ ਕਰੋ</string>
     <string name="settings_alpha_features_description">ਉਹਨਾਂ ਸਹੂਲਤਾਂ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਦਿਖਾਓ ਜਿਨ੍ਹਾਂ ਦੀ ਅਜੇ ਜਾਂਚ ਹੋ ਰਹੀ ਹੈ। ਇਹ ਅਧੂਰੀਆਂ ਜਾਂ ਭਰੋਸੇਯੋਗ ਨਾ ਹੋਣ ਵਾਲੀਆਂ ਹੋ ਸਕਦੀਆਂ ਹਨ।</string>
     <string name="settings_record_head_tracker_input">ਸਿਰ ਟਰੈਕਰ ਦਾ ਡਾਟਾ ਰਿਕਾਰਡ ਕਰੋ</string>
@@ -658,7 +669,6 @@
     <string name="settings_debug_heading">ਡੀਬੱਗ ਵਿਕਲਪ</string>
     <string name="settings_search_results_language">ਖੋਜ ਦੀ ਭਾਸ਼ਾ</string>
     <string name="settings_search_results_language_description">ਤੁਸੀਂ ਆਨਲਾਈਨ ਖੋਜ ਨੂੰ ਨਤੀਜੇ ਦੀ ਸਥਾਨਕ ਭਾਸ਼ਾ ਵਰਤਣ ਦੇ ਸਕਦੇ ਹੋ, ਜਾਂ ਉਸਨੂੰ ਅੰਗਰੇਜ਼ੀ, ਫ਼ਰਾਂਸੀਸੀ ਜਾਂ ਜਰਮਨ ਵਿੱਚ ਨਤੀਜੇ ਦੇਣ ਲਈ ਮਜਬੂਰ ਕਰ ਸਕਦੇ ਹੋ।</string>
-    <string name="menu_share_recorded_route">ਸਫ਼ਰ ਦੀ ਰਿਕਾਰਡਿੰਗ ਸਾਂਝੀ ਕਰੋ</string>
     <string name="confect_name_to_via">%1$s, %2$s ਵੱਲ, %3$s ਰਾਹੀਂ</string>
     <string name="confect_name_to">%1$s, %2$s ਵੱਲ</string>
     <string name="confect_name_joins">%1$s, %2$s ਅਤੇ %3$s ਵਿਚਕਾਰ</string>
@@ -741,6 +751,7 @@
     <string name="new_version_info_completed">ਨਵੀਂ ਰਿਲੀਜ਼ ਵਾਲਾ ਡਾਇਲਾਗ ਬੰਦ ਕਰੋ</string>
     <string name="new_version_info_release_notes">ਪੂਰੇ ਰਿਲੀਜ਼ ਨੋਟ</string>
     <string name="menu_open_source_licenses">ਓਪਨ ਸੋਰਸ ਲਾਇਸੈਂਸ</string>
+    <string name="menu_privacy_policy">ਪਰਦੇਦਾਰੀ ਨੀਤੀ</string>
     <string name="new_version_info_details">
 ਇਹ Soundscape ਦੀ ਇੱਕ ਵੱਡੀ ਬੀਟਾ ਰਿਲੀਜ਼ ਹੈ, ਜਿਸ ਵਿੱਚ ਬਹੁਤ ਸਾਰੇ ਸੁਧਾਰ ਅਤੇ ਬਦਲਾਅ ਸ਼ਾਮਲ ਹਨ।
 
@@ -1669,7 +1680,7 @@
     <string name="action_no_route_active">ਕੋਈ ਰੂਟ ਨਹੀਂ ਚੱਲ ਰਿਹਾ</string>
     <string name="ios_permission_location_when_in_use">ਆਵਾਜ਼ੀ ਨੈਵੀਗੇਸ਼ਨ ਦੇਣ ਅਤੇ ਤੁਹਾਡੇ ਆਲੇ-ਦੁਆਲੇ ਦਾ ਵਰਣਨ ਕਰਨ ਲਈ Soundscape ਨੂੰ ਤੁਹਾਡੇ ਟਿਕਾਣੇ ਦੀ ਲੋੜ ਹੈ।</string>
     <string name="ios_permission_location_always">ਐਪ ਪਿਛੋਕੜ ਵਿੱਚ ਹੋਣ 'ਤੇ ਵੀ ਆਵਾਜ਼ੀ ਨੈਵੀਗੇਸ਼ਨ ਦੇਣ ਲਈ Soundscape ਨੂੰ ਤੁਹਾਡੇ ਟਿਕਾਣੇ ਦੀ ਲੋੜ ਹੈ।</string>
-    <string name="ios_permission_motion">Soundscape ਹਰਕਤ ਡਾਟਾ ਵਰਤ ਕੇ ਪਤਾ ਕਰਦਾ ਹੈ ਕਿ ਤੁਹਾਡਾ ਮੂੰਹ ਕਿਸ ਦਿਸ਼ਾ ਵੱਲ ਹੈ, ਅਤੇ ਘੋਸ਼ਣਾਵਾਂ ਨੂੰ ਤੁਹਾਡੇ ਆਲੇ-ਦੁਆਲੇ ਮੁਤਾਬਕ ਦਿਸ਼ਾ ਦਿੰਦਾ ਹੈ।</string>
+    <string name="ios_permission_motion">Soundscape ਹਰਕਤ ਡਾਟਾ ਵਰਤ ਕੇ ਪਤਾ ਕਰਦਾ ਹੈ ਕਿ ਤੁਹਾਡਾ ਮੂੰਹ ਕਿਸ ਦਿਸ਼ਾ ਵੱਲ ਹੈ ਅਤੇ ਤੁਸੀਂ ਕਦੋਂ ਤੁਰ ਰਹੇ ਹੋ, ਅਤੇ ਘੋਸ਼ਣਾਵਾਂ ਨੂੰ ਤੁਹਾਡੇ ਆਲੇ-ਦੁਆਲੇ ਮੁਤਾਬਕ ਦਿਸ਼ਾ ਦਿੰਦਾ ਹੈ।</string>
     <string name="ios_permission_bluetooth">Soundscape ਸਿਰ ਦੀ ਟਰੈਕਿੰਗ ਵਾਲੇ ਹੈੱਡਫ਼ੋਨ ਅਤੇ ਹੋਰ ਆਡੀਓ ਡਿਵਾਈਸਾਂ ਲੱਭਣ ਅਤੇ ਉਨ੍ਹਾਂ ਨਾਲ ਜੁੜਨ ਲਈ ਬਲੂਟੁੱਥ ਵਰਤਦਾ ਹੈ।</string>
     <string name="siri_type_callout">ਘੋਸ਼ਣਾ</string>
     <string name="siri_type_route_command">ਰੂਟ ਹੁਕਮ</string>

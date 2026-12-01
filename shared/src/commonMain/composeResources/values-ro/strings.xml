@@ -25,6 +25,7 @@
     <string name="voice_settings_speaking_rate">Viteza vorbirii</string>
     <string name="voice_engine">Motor de sinteză vocală</string>
     <string name="voice_voices">Voci</string>
+    <string name="voice_other_voices">Alte voci</string>
     <string name="beacon_settings_style">Stiluri de baliză audio</string>
     <string name="beacon_settings_style_description">Alege stilul de baliză audio pe care vrei să îl folosești</string>
     <string name="beacon_styles_current">Actual</string>
@@ -262,6 +263,10 @@
     <string name="menu_help">Ajutor</string>
     <string name="menu_rate">Evaluează</string>
     <string name="menu_contact_support">Contactează asistența</string>
+    <string name="contact_support_recording_title">Incluzi înregistrarea deplasării?</string>
+    <string name="contact_support_recording_message">Înregistrarea deplasării arată pe unde ai fost în ultima oră. Dacă o incluzi în e-mail, ne ajuți să înțelegem problema.</string>
+    <string name="contact_support_recording_include">Include înregistrarea</string>
+    <string name="contact_support_recording_exclude">Nu include</string>
     <string name="menu_advanced_markers_and_routes">Marcaje și rute avansate</string>
     <string name="advanced_markers_and_routes_description">Acest ecran îți permite să exporți sau să imporți marcaje și rute și să ștergi toate marcajele și rutele existente.</string>
     <string name="ui_back_button_title">Înapoi</string>
@@ -446,6 +451,7 @@
     <string name="settings_use_value">folosește</string>
     <string name="street_preview_exit">Ieși din simularea locației</string>
     <string name="settings_travel_recording">Activează înregistrarea deplasării</string>
+    <string name="settings_travel_recording_description">Păstrează o evidență a locurilor pe unde ai fost în ultima oră, ca să ne ajute să investigăm problemele. Rămâne pe telefonul tău, cu excepția cazului în care alegi să o incluzi când contactezi asistența.</string>
     <string name="settings_alpha_features">Activează funcțiile de testare alfa</string>
     <string name="settings_alpha_features_description">Afișează setările pentru funcțiile care sunt încă în testare. Acestea pot fi incomplete sau nesigure.</string>
     <string name="settings_record_head_tracker_input">Înregistrează datele senzorului de urmărire a capului</string>
@@ -454,7 +460,6 @@
     <string name="settings_debug_heading">Opțiuni de depanare</string>
     <string name="settings_search_results_language">Limba de căutare</string>
     <string name="settings_search_results_language_description">Poți lăsa căutarea online să folosească limba locală a rezultatului sau o poți forța să returneze rezultate în engleză, franceză sau germană.</string>
-    <string name="menu_share_recorded_route">Partajează înregistrarea deplasării</string>
     <string name="confect_name_to_via">%1$s spre %2$s prin %3$s</string>
     <string name="confect_name_to">%1$s spre %2$s</string>
     <string name="confect_name_joins">%1$s care leagă %2$s și %3$s</string>
@@ -521,6 +526,7 @@
     <string name="new_version_info_text">Informații despre noua versiune</string>
     <string name="new_version_info_completed">Închide dialogul noii versiuni</string>
     <string name="menu_open_source_licenses">Licențe open source</string>
+    <string name="menu_privacy_policy">Politica de confidențialitate</string>
     <string name="new_version_info_details">
 Aceasta este o versiune beta importantă a Soundscape, cu multe îmbunătățiri și modificări.
 
@@ -1374,6 +1380,8 @@ Te rugăm să continui să ne raportezi orice problemă, oricât de mică, prin 
     <string name="menu_main_menu">Meniu principal</string>
     <string name="first_launch_permissions_record_audio">Înregistrare audio</string>
     <string name="first_launch_permissions_required_for_voice_control">Această permisiune este opțională, dar este necesară dacă dorești să folosești comenzi vocale pentru a controla aplicația</string>
+    <string name="first_launch_permissions_physical_activity">Activitate fizică</string>
+    <string name="first_launch_permissions_physical_activity_disclosure">Necesară. Soundscape folosește contorul de pași al telefonului pentru a ști când mergi pe jos, de exemplu când ai coborât dintr-un vehicul sau te-ai oprit. Datele despre pașii tăi rămân pe telefon.</string>
     <string name="menu_media_controls">Controale media</string>
     <string name="settings_section_media_controls">Modul controalelor media</string>
     <string name="settings_section_media_controls_description">Această setare stabilește cum funcționează butoanele de control media de pe căști sau de pe telecomandă.</string>
@@ -1562,7 +1570,7 @@ Te rugăm să continui să ne raportezi orice problemă, oricât de mică, prin 
     <string name="directions_away_from_settlement">îndepărtându-te de %1$s, la %2$s în urma ta</string>
     <string name="directions_near_settlement_inline">lângă %1$s</string>
     <string name="directions_close_to_settlement_inline">aproape de %1$s</string>
-    <string name="directions_generic_train">tren</string>
+    <string name="directions_generic_train">calea ferată</string>
     <string name="directions_crossing_waterway">Trecere peste %1$s</string>
     <string name="directions_crossing_railway_generic">Trecere pe deasupra căii ferate</string>
     <string name="directions_going_under_railway">Trecere pe sub %1$s</string>
@@ -1577,6 +1585,9 @@ Te rugăm să continui să ne raportezi orice problemă, oricât de mică, prin 
     <string name="directions_cardinal_north_west_bound">Spre nord-vest</string>
     <string name="first_launch_permissions_granted">Permisiune acordată</string>
     <string name="first_launch_permissions_not_granted">Încă neacordată</string>
+    <string name="first_launch_permissions_denied">Refuzată. Atinge pentru a o permite în Configurări.</string>
+    <string name="first_launch_permissions_location_always">Când iOS te întreabă despre locația ta, alege „Permiteți în timpul utilizării aplicației”. Mai târziu, iOS te va întreba dacă Soundscape poate folosi locația ta și atunci când nu folosești aplicația. Alege „Schimbați la permisiune permanentă”, altfel Soundscape nu mai funcționează când telefonul este blocat.</string>
+    <string name="first_launch_permissions_location_denied">Nu este setată la „Întotdeauna”. Atinge pentru a deschide Configurări, apoi alege „Localizare”, selectează „Întotdeauna” și activează „Localizare precisă”.</string>
     <string name="talkback_double_tap_template">Atinge de două ori pentru %1$s</string>
     <string name="menu_manage_locale">Limbă și regiune</string>
     <string name="callouts_audio_beacon_distance">Baliza se află momentan la %1$s</string>
@@ -1645,10 +1656,10 @@ Te rugăm să continui să ne raportezi orice problemă, oricât de mică, prin 
     <string name="callouts_bus_and_tram_stops">Stații de autobuz și de tramvai</string>
     <string name="callouts_bus_and_tram_stops_description">Anunță stațiile de autobuz și de tramvai pe măsură ce treci pe lângă ele</string>
     <string name="directions_approaching_name">Apropiere de %1$s</string>
-    <string name="directions_generic_tram">tramvai</string>
+    <string name="directions_generic_tram">linia de tramvai</string>
     <string name="ios_permission_location_when_in_use">Soundscape are nevoie de locația ta pentru a oferi navigare audio și a descrie împrejurimile tale.</string>
     <string name="ios_permission_location_always">Soundscape are nevoie de locația ta pentru a oferi navigare audio chiar și atunci când aplicația este în fundal.</string>
-    <string name="ios_permission_motion">Soundscape folosește date de mișcare pentru a detecta direcția în care ești orientat și pentru a orienta anunțurile audio în raport cu împrejurimile tale.</string>
+    <string name="ios_permission_motion">Soundscape folosește date de mișcare pentru a detecta direcția în care ești orientat, pentru a ști când mergi pe jos și pentru a orienta anunțurile audio în raport cu împrejurimile tale.</string>
     <string name="ios_permission_bluetooth">Soundscape folosește Bluetooth pentru a detecta căștile cu urmărirea capului și alte dispozitive audio și pentru a se conecta la ele.</string>
     <string name="route_detail_edit_remove_waypoint_hint">a elimina acest punct de traseu din rută</string>
     <string name="route_detail_edit_remove_waypoint_alert_message">Punctul de traseu %1$s va fi eliminat din această rută. Marcajul în sine nu va fi șters. Vrei să continui?</string>

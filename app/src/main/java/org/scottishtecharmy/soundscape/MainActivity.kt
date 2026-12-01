@@ -2,13 +2,16 @@ package org.scottishtecharmy.soundscape
 
 import android.Manifest
 import android.accessibilityservice.AccessibilityServiceInfo
+import android.app.ActivityManager
 import android.app.ForegroundServiceStartNotAllowedException
 import android.content.ActivityNotFoundException
+import android.content.ClipData
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
-import android.media.AudioDeviceInfo
+import android.content.pm.PackageManager
+import android.location.LocationManager
 import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
@@ -16,9 +19,9 @@ import android.os.Bundle
 import android.os.Environment
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.os.StrictMode
 import android.provider.Settings
-import android.text.Html
 import android.view.View
 import android.view.accessibility.AccessibilityManager
 import android.widget.Toast
@@ -29,7 +32,10 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.os.LocaleListCompat
 import androidx.core.content.FileProvider
@@ -54,15 +60,22 @@ import org.scottishtecharmy.soundscape.actions.ActionResult
 import org.scottishtecharmy.soundscape.actions.SoundscapeAction
 import org.scottishtecharmy.soundscape.actions.executeForDeepLink
 import org.scottishtecharmy.soundscape.audio.AudioTour
+import org.scottishtecharmy.soundscape.audio.deviceTypeName
+import org.scottishtecharmy.soundscape.audio.mediaVolumeDescription
 import org.scottishtecharmy.soundscape.database.local.model.RouteEntity
 import org.scottishtecharmy.soundscape.geoengine.utils.ResourceMapper
 import org.scottishtecharmy.soundscape.geoengine.utils.geocoders.AndroidGeocoder
+import org.scottishtecharmy.soundscape.locationprovider.AndroidStepProvider
 import org.scottishtecharmy.soundscape.logging.AppLog
 import org.scottishtecharmy.soundscape.navigation.SharedRoutes
 import org.scottishtecharmy.soundscape.preferences.PreferenceDefaults
 import org.scottishtecharmy.soundscape.preferences.PreferenceKeys
 import org.scottishtecharmy.soundscape.resources.Res
+import org.scottishtecharmy.soundscape.resources.first_launch_permissions_physical_activity
+import org.scottishtecharmy.soundscape.resources.first_launch_permissions_physical_activity_disclosure
+import org.scottishtecharmy.soundscape.resources.general_alert_cancel
 import org.scottishtecharmy.soundscape.resources.permissions_required
+import org.scottishtecharmy.soundscape.resources.ui_continue
 import org.scottishtecharmy.soundscape.screens.home.HomeScreen
 import org.scottishtecharmy.soundscape.screens.home.Navigator
 import org.scottishtecharmy.soundscape.screens.onboarding.battery.requestBatteryOptimizationExemption
@@ -71,6 +84,7 @@ import org.scottishtecharmy.soundscape.ui.theme.SoundscapeTheme
 import org.scottishtecharmy.soundscape.utils.AnalyticsProvider
 import org.scottishtecharmy.soundscape.utils.AndroidMarkersAndRoutesIo
 import org.scottishtecharmy.soundscape.utils.LogcatHelper
+import org.scottishtecharmy.soundscape.utils.ProcessExitLogger
 import org.scottishtecharmy.soundscape.utils.findExtracts
 import org.scottishtecharmy.soundscape.utils.getOfflineMapStorage
 import java.io.File
@@ -117,6 +131,12 @@ class MainActivity : AppCompatActivity() {
             soundscapeServiceConnection.soundscapeService?.applyHeadTrackingEnabled()
         }
 
+    // The step sensors. Onboarding requires this on any phone with step hardware, so this is for
+    // users who onboarded before it was on that list. AndroidStepProvider checks the permission
+    // again on every recorded fix, so the answer needs no handling here.
+    private val activityRecognitionPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
+
     // we need location permission to be able to start the service
     private val locationPermissionRequest = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -124,7 +144,9 @@ class MainActivity : AppCompatActivity() {
         when {
             permissions.getOrDefault(Manifest.permission.ACCESS_FINE_LOCATION, false) -> {
                 // Precise location access granted, service can run
+                permissionsRequired = false
                 startSoundscapeService()
+                requestActivityRecognitionOnce()
             }
 
             else -> {
@@ -229,13 +251,17 @@ class MainActivity : AppCompatActivity() {
             Manifest.permission.BLUETOOTH_CONNECT,
         ).filter {
             ContextCompat.checkSelfPermission(this, it) !=
-                android.content.pm.PackageManager.PERMISSION_GRANTED
+                PackageManager.PERMISSION_GRANTED
         }
         if (needed.isNotEmpty()) bluetoothPermissionLauncher.launch(needed.toTypedArray())
     }
 
     private var locationPermissionGranted = -1
     private var notificationPermissionGranted = -1
+
+    // Drives the home screen's "requires location permissions" message. Compose state so that the
+    // message goes away when the user grants location in Settings and comes back to the app.
+    private var permissionsRequired by mutableStateOf(false)
 
     /**
      * Moves anyone still set to Egyptian Arabic onto Arabic, on the first launch after upgrading.
@@ -284,7 +310,7 @@ class MainActivity : AppCompatActivity() {
             Manifest.permission.ACCESS_FINE_LOCATION
         )
         ) {
-            android.content.pm.PackageManager.PERMISSION_GRANTED -> 1
+            PackageManager.PERMISSION_GRANTED -> 1
             else -> 0
         }
 
@@ -294,11 +320,13 @@ class MainActivity : AppCompatActivity() {
                 Manifest.permission.POST_NOTIFICATIONS
             )
             ) {
-                android.content.pm.PackageManager.PERMISSION_GRANTED -> 1
+                PackageManager.PERMISSION_GRANTED -> 1
                 else -> 0
             }
         } else
             1
+
+        permissionsRequired = locationPermission != 1
 
         var change = false
         if (locationPermissionGranted == -1)
@@ -319,7 +347,7 @@ class MainActivity : AppCompatActivity() {
                 "Permissions have changed $locationPermission -> $locationPermissionGranted and $notificationPermission -> $notificationPermissionGranted"
             }
             when (locationPermissionGranted) {
-                0 -> setServiceState(false)
+                0 -> setServiceState(false, stopReason = "location permission removed")
                 1 -> setServiceState(true)
             }
         } else {
@@ -644,13 +672,13 @@ class MainActivity : AppCompatActivity() {
                     rateSoundscape = {
                         this.rateSoundscape()
                     },
-                    contactSupport = {
+                    contactSupport = { includeRecording ->
                         val thisActivity = this
                         lifecycleScope.launch {
-                            thisActivity.contactSupport()
+                            thisActivity.contactSupport(includeRecording)
                         }
                     },
-                    permissionsRequired = remember { locationPermissionGranted != 1 }
+                    permissionsRequired = permissionsRequired
                 )
             }
         }
@@ -752,19 +780,19 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    fun tableRow(key: String, value: String): String {
-        return "$key:\t\t$value<br/>"
+    fun reportLine(key: String, value: String): String {
+        return "$key: $value\n"
     }
 
     fun talkBackDescription(builder: StringBuilder, context: Context) {
         val am = context.getSystemService(ACCESSIBILITY_SERVICE) as AccessibilityManager
         if (!am.isEnabled) {
-            builder.append(tableRow("Talkback", "Off"))
+            builder.append(reportLine("Talkback", "Off"))
             return
         }
 
         builder.append(
-            tableRow(
+            reportLine(
                 "TouchExploration Enabled",
                 am.isTouchExplorationEnabled.toString()
             )
@@ -773,50 +801,84 @@ class MainActivity : AppCompatActivity() {
         val enabledServices =
             am.getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_SPOKEN)
         for (serviceInfo in enabledServices) {
-            builder.append(tableRow("AccessibilityService:", serviceInfo.id))
+            builder.append(reportLine("AccessibilityService", serviceInfo.id))
         }
     }
 
-    @Suppress("NewApi") // Inlined int constants, safe on all API levels
+    /**
+     * What the user has actually granted, for the Contact Support email and log. Soundscape runs
+     * from a location foreground service and never asks for ACCESS_BACKGROUND_LOCATION, so on
+     * Android there is no "Allow all the time" to look for: what matters is whether location is
+     * granted at all and whether it's precise, plus the things that stop the foreground service
+     * running with the screen off (notifications, battery optimisation, background restriction).
+     * "Only this time" reads back as granted and can't be told apart from "While using the app".
+     */
+    fun permissionsDescription(context: Context): List<Pair<String, String>> {
+        fun granted(permission: String) =
+            ContextCompat.checkSelfPermission(context, permission) ==
+                PackageManager.PERMISSION_GRANTED
+        fun grantedText(permission: String) = if (granted(permission)) "Granted" else "Not granted"
+
+        val result = mutableListOf<Pair<String, String>>()
+        val location = when {
+            granted(Manifest.permission.ACCESS_FINE_LOCATION) -> "Precise (while using the app)"
+            granted(Manifest.permission.ACCESS_COARSE_LOCATION) -> "Approximate only (while using the app)"
+            else -> "Not granted"
+        }
+        result += "Permission: Location" to location
+        val locationManager =
+            context.getSystemService(LOCATION_SERVICE) as LocationManager
+        result += "Location services" to if (locationManager.isLocationEnabled) "On" else "Off"
+        val notifications =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+                grantedText(Manifest.permission.POST_NOTIFICATIONS)
+            else
+                "Not needed (Android < 13)"
+        val notificationsEnabled =
+            NotificationManagerCompat.from(context).areNotificationsEnabled()
+        result += "Permission: Notifications" to
+            "$notifications, ${if (notificationsEnabled) "enabled" else "disabled"} in settings"
+        result += "Permission: Physical activity" to
+            grantedText(Manifest.permission.ACTIVITY_RECOGNITION)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            result += "Permission: Nearby devices" to
+                "scan ${grantedText(Manifest.permission.BLUETOOTH_SCAN)}, " +
+                "connect ${grantedText(Manifest.permission.BLUETOOTH_CONNECT)}"
+        }
+        val powerManager = context.getSystemService(POWER_SERVICE) as PowerManager
+        result += "Battery optimisation" to
+            if (powerManager.isIgnoringBatteryOptimizations(context.packageName)) "Exempt"
+            else "Optimised"
+        val activityManager =
+            context.getSystemService(ACTIVITY_SERVICE) as ActivityManager
+        result += "Background restricted" to activityManager.isBackgroundRestricted.toString()
+        result += "Battery saver" to powerManager.isPowerSaveMode.toString()
+        return result
+    }
+
     fun audioDeviceDescription(builder: StringBuilder, context: Context) {
         val audioManager = context.getSystemService(AUDIO_SERVICE) as AudioManager
-        val typeNames = mapOf(
-            AudioDeviceInfo.TYPE_BUILTIN_EARPIECE to "Built-in Earpiece",
-            AudioDeviceInfo.TYPE_BUILTIN_SPEAKER to "Built-in Speaker",
-            AudioDeviceInfo.TYPE_WIRED_HEADSET to "Wired Headset",
-            AudioDeviceInfo.TYPE_WIRED_HEADPHONES to "Wired Headphones",
-            AudioDeviceInfo.TYPE_BLUETOOTH_SCO to "Bluetooth SCO",
-            AudioDeviceInfo.TYPE_BLUETOOTH_A2DP to "Bluetooth A2DP",
-            AudioDeviceInfo.TYPE_USB_DEVICE to "USB Device",
-            AudioDeviceInfo.TYPE_USB_ACCESSORY to "USB Accessory",
-            AudioDeviceInfo.TYPE_USB_HEADSET to "USB Headset",
-            AudioDeviceInfo.TYPE_HEARING_AID to "Hearing Aid",
-            AudioDeviceInfo.TYPE_BLE_HEADSET to "BLE Headset",
-            AudioDeviceInfo.TYPE_BLE_SPEAKER to "BLE Speaker",
-            AudioDeviceInfo.TYPE_BLE_BROADCAST to "BLE Broadcast",
-            AudioDeviceInfo.TYPE_TELEPHONY to "Telephony",
-            AudioDeviceInfo.TYPE_BUILTIN_MIC to "Built-in Mic",
-            AudioDeviceInfo.TYPE_BUILTIN_EARPIECE to "Built-in Earpiece",
-        )
-
-        fun deviceTypeName(type: Int) = typeNames[type] ?: "Unknown($type)"
-
         val outputs = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
         for (device in outputs) {
             val name = device.productName
             val type = deviceTypeName(device.type)
-            builder.append(tableRow("Audio Output", "$name ($type)"))
+            builder.append(reportLine("Audio Output", "$name ($type)"))
         }
 
         val inputs = audioManager.getDevices(AudioManager.GET_DEVICES_INPUTS)
         for (device in inputs) {
             val name = device.productName
             val type = deviceTypeName(device.type)
-            builder.append(tableRow("Audio Input", "$name ($type)"))
+            builder.append(reportLine("Audio Input", "$name ($type)"))
         }
     }
 
-    suspend fun contactSupport() {
+    /**
+     * Opens the user's email app with a support email. The log is always attached; the travel
+     * recording too when [includeRecording], which the user is asked about first (see
+     * ContactSupportRecordingDialog) because it holds their recent locations.
+     */
+    suspend fun contactSupport(includeRecording: Boolean = false) {
         // Get information from the phone that we'd like to pass on to support
         val appVersion = BuildConfig.VERSION_NAME
         val androidVersion = Build.VERSION.RELEASE
@@ -829,16 +891,29 @@ class MainActivity : AppCompatActivity() {
             "Soundscape Feedback (Android $androidVersion, $brand $model, $language, $appVersion)"
         val preferences = sharedPreferences.all
 
-        val bodyText = StringBuilder()
+        val report = StringBuilder()
 
-        bodyText.append("-----------------------------<br/>")
-        bodyText.append(tableRow("Summary", subjectText))
-        bodyText.append(tableRow("Product", product))
-        bodyText.append(tableRow("Manufacturer", manufacturer))
-        talkBackDescription(bodyText, applicationContext)
-        audioDeviceDescription(bodyText, applicationContext)
+        report.append("Contact Support report\n")
+        report.append(reportLine("Summary", subjectText))
+        report.append(reportLine("Product", product))
+        report.append(reportLine("Manufacturer", manufacturer))
+        talkBackDescription(report, applicationContext)
+        audioDeviceDescription(report, applicationContext)
+        report.append(reportLine("Media volume", mediaVolumeDescription(applicationContext)))
+        val permissions = permissionsDescription(applicationContext)
+        permissions.forEach { (key, value) -> report.append(reportLine(key, value)) }
 
-        bodyText.append(tableRow("AndroidGeocoder", AndroidGeocoder.enabled.toString()))
+        report.append(reportLine("AndroidGeocoder", AndroidGeocoder.enabled.toString()))
+
+        // Things otherwise only logged when they happen, which a long session can scroll out of
+        // the log buffer before the user gets here
+        val audioRows = soundscapeServiceConnection.soundscapeService?.audioEngine
+            ?.describeForSupport()
+            ?: listOf("Audio stream" to "service not running")
+        audioRows.forEach { (key, value) -> report.append(reportLine(key, value)) }
+        ProcessExitLogger.describePreviousExits(applicationContext)?.forEach {
+            report.append(reportLine("Previous exit", it))
+        }
 
         val extractPath =
             sharedPreferences.getString(SELECTED_STORAGE_KEY, SELECTED_STORAGE_DEFAULT)
@@ -847,8 +922,8 @@ class MainActivity : AppCompatActivity() {
             findExtracts(File(extractPath, Environment.DIRECTORY_DOWNLOADS).path)
         if (extractCollection != null) {
             for (extract in extractCollection.features) {
-                bodyText.append(
-                    tableRow
+                report.append(
+                    reportLine
                         (
                         "Offline extract",
                         "${extract.properties?.get("name")}, ${extract.properties?.get("filename")}"
@@ -856,22 +931,24 @@ class MainActivity : AppCompatActivity() {
                 )
             }
         }
-        preferences.forEach { pref -> bodyText.append(tableRow(pref.key, pref.value.toString())) }
-        bodyText.append("-----------------------------<br/><br/>")
-
-        bodyText.append("Untranslated OSM keys:<br/>")
+        preferences.forEach { pref -> report.append(reportLine(pref.key, pref.value.toString())) }
         val unknownOsmKeys = ResourceMapper.getUnfoundKeys()
-        unknownOsmKeys.forEach { bodyText.append("\t$it<br/>") }
-        bodyText.append("-----------------------------<br/><br/>")
+        unknownOsmKeys.forEach { report.append(reportLine("Untranslated OSM key", it)) }
 
-        val supportEmail = "soundscapeAndroid@scottishtecharmy.support"
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "message/rfc822"
-            putExtra(Intent.EXTRA_EMAIL, arrayOf(supportEmail))
+            putExtra(Intent.EXTRA_EMAIL, arrayOf(SUPPORT_EMAIL))
             putExtra(Intent.EXTRA_SUBJECT, subjectText)
-            putExtra(Intent.EXTRA_TEXT, Html.fromHtml(bodyText.toString(), 0))
         }
 
+        // The device details go only in the attached log, not the email body, where they
+        // confused users. Logged a row at a time (logcat truncates long entries) and before
+        // the log is saved so that they're in it.
+        report.lines().filter { it.isNotBlank() }.forEach { line ->
+            logger.i { line }
+        }
+
+        val attachments = ArrayList<Uri>()
         // Attach the log file if it was created successfully
         val logPath = LogcatHelper.saveLogcatToFile(this)
 
@@ -880,18 +957,40 @@ class MainActivity : AppCompatActivity() {
             if (logFile.exists()) {
                 logger.d { "Attach log file from $logPath with authority ${packageName}.provider" }
                 // Get a content URI for the file using FileProvider
-                val logUri = FileProvider.getUriForFile(
-                    this@MainActivity,
-                    "${packageName}.provider",
-                    logFile
+                attachments.add(
+                    FileProvider.getUriForFile(
+                        this@MainActivity,
+                        "${packageName}.provider",
+                        logFile
+                    )
                 )
-                intent.putExtra(Intent.EXTRA_STREAM, logUri)
-                // Grant read permission to the receiving app
-                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
         }
-
-        logger.e { Html.fromHtml(bodyText.toString(), 0).toString() }
+        if (includeRecording) {
+            val recordingUri =
+                soundscapeServiceConnection.soundscapeService?.getRecordingShareUri(applicationContext)
+            if (recordingUri != null) {
+                logger.d { "Attach travel recording" }
+                attachments.add(recordingUri)
+            } else {
+                logger.w { "Travel recording asked for, but there is no recorder" }
+            }
+        }
+        if (attachments.size > 1) {
+            // Several files need SEND_MULTIPLE. The ClipData is what the read grant below covers
+            // for every one of them - EXTRA_STREAM alone only reliably carries the first.
+            intent.action = Intent.ACTION_SEND_MULTIPLE
+            intent.putParcelableArrayListExtra(Intent.EXTRA_STREAM, attachments)
+            intent.clipData = ClipData.newRawUri(null, attachments[0]).apply {
+                attachments.drop(1).forEach { addItem(ClipData.Item(it)) }
+            }
+        } else if (attachments.isNotEmpty()) {
+            intent.putExtra(Intent.EXTRA_STREAM, attachments[0])
+        }
+        if (attachments.isNotEmpty()) {
+            // Grant read permission to the receiving app
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
 
         // Send straight to the user's email app (no chooser) with the recipient,
         // subject, body and log attachment all pre-filled. A selector or a plain
@@ -929,26 +1028,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun exitApp() {
-        soundscapeServiceConnection.stopService()
+        soundscapeServiceConnection.stopService(reason = "user exited the app")
         finishAndRemoveTask()
-    }
-
-    fun shareRecording() {
-        val shareUri =
-            soundscapeServiceConnection.soundscapeService?.getRecordingShareUri(applicationContext)
-        if (shareUri != null) {
-            val sendIntent: Intent =
-                Intent().apply {
-                    action = Intent.ACTION_SEND
-                    putExtra(Intent.EXTRA_TITLE, "Recorded GPX")
-                    putExtra(Intent.EXTRA_STREAM, shareUri)
-                    type = "text/plain"
-                    flags += Intent.FLAG_GRANT_READ_URI_PERMISSION
-                }
-
-            val shareIntent = Intent.createChooser(sendIntent, null)
-            startActivity(shareIntent)
-        }
     }
 
     /**
@@ -1021,7 +1102,7 @@ class MainActivity : AppCompatActivity() {
                 this,
                 Manifest.permission.POST_NOTIFICATIONS
             )) {
-                android.content.pm.PackageManager.PERMISSION_GRANTED -> {
+                PackageManager.PERMISSION_GRANTED -> {
                     checkAndRequestLocationPermissions()
                 }
 
@@ -1036,14 +1117,48 @@ class MainActivity : AppCompatActivity() {
 
     }
 
+    /**
+     * Asks for ACTIVITY_RECOGNITION once, after location has been dealt with, so the two system
+     * dialogs aren't stacked. Only once: somebody who says no isn't asked again on every launch.
+     *
+     * Google Play requires an in-app disclosure of what the data is and how it's used immediately
+     * before the system prompt, with the user accepting it, so the prompt only follows Continue.
+     * Onboarding shows the same text on the permission's row, which has to be tapped.
+     */
+    private fun requestActivityRecognitionOnce() {
+        if (sharedPreferences.getBoolean(ACTIVITY_RECOGNITION_ASKED_KEY, false)) return
+        if (!AndroidStepProvider.hasStepSensor(this)) return
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACTIVITY_RECOGNITION) ==
+            PackageManager.PERMISSION_GRANTED
+        ) return
+        sharedPreferences.edit { putBoolean(ACTIVITY_RECOGNITION_ASKED_KEY, true) }
+        val (title, message, accept, decline) = kotlinx.coroutines.runBlocking {
+            listOf(
+                getString(Res.string.first_launch_permissions_physical_activity),
+                getString(Res.string.first_launch_permissions_physical_activity_disclosure),
+                getString(Res.string.ui_continue),
+                getString(Res.string.general_alert_cancel),
+            )
+        }
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(title)
+            .setMessage(message)
+            .setPositiveButton(accept) { _, _ ->
+                activityRecognitionPermissionLauncher.launch(Manifest.permission.ACTIVITY_RECOGNITION)
+            }
+            .setNegativeButton(decline, null)
+            .show()
+    }
+
     private fun checkAndRequestLocationPermissions() {
         when (ContextCompat.checkSelfPermission(
             this,
             Manifest.permission.ACCESS_FINE_LOCATION
         )) {
-            android.content.pm.PackageManager.PERMISSION_GRANTED -> {
+            PackageManager.PERMISSION_GRANTED -> {
                 // permission already granted
                 startSoundscapeService()
+                requestActivityRecognitionOnce()
             }
 
             else -> {
@@ -1066,7 +1181,12 @@ class MainActivity : AppCompatActivity() {
     // Set on waking from sleep until the service start that the wake leads to has happened,
     // which may be deferred behind a permission request or to onResume
     private var resumeSleepPlaybackOnStart = false
-    fun setServiceState(newServiceState: Boolean, sleeping: Boolean? = null) {
+    /** @param stopReason why the service is being turned off, for the support log */
+    fun setServiceState(
+        newServiceState: Boolean,
+        sleeping: Boolean? = null,
+        stopReason: String = "service turned off",
+    ) {
         logger.d {
             "setServiceState $newServiceState, sleeping = $sleeping, serviceSleeping = $serviceSleeping"
         }
@@ -1081,7 +1201,10 @@ class MainActivity : AppCompatActivity() {
                 if (sleeping == true) {
                     AnalyticsProvider.getInstance().logEvent("sleepEnter", null)
                 }
-                soundscapeServiceConnection.stopService(forSleep = sleeping == true)
+                soundscapeServiceConnection.stopService(
+                    forSleep = sleeping == true,
+                    reason = if (sleeping == true) "user put the app to sleep" else stopReason
+                )
             } else {
                 val snoozingService = SoundscapeService.runningInstance?.takeIf { it.snoozing }
                 if (snoozingService != null) {
@@ -1219,6 +1342,7 @@ class MainActivity : AppCompatActivity() {
         const val RELATIVE_DIRECTION_KEY = "RelativeDirectionMode"
 
         const val FIRST_LAUNCH_KEY = "FirstLaunch"
+        const val ACTIVITY_RECOGNITION_ASKED_KEY = "ActivityRecognitionAsked"
         const val AUDIO_TOUR_SHOWN_KEY = "AudioTourShown"
     }
 }

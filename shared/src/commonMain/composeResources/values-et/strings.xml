@@ -13,6 +13,7 @@
     <string name="voice_settings_speaking_rate">Rääkimise kiirus</string>
     <string name="voice_engine">Kõnesünteesimootor</string>
     <string name="voice_voices">Hääled</string>
+    <string name="voice_other_voices">Muud hääled</string>
     <string name="beacon_settings_style">Helimajaka stiilid</string>
     <string name="beacon_styles_current">Praegune</string>
     <string name="beacon_styles_original">Algne</string>
@@ -457,6 +458,8 @@
     <string name="first_launch_permissions_notification">Teavitused</string>
     <string name="first_launch_permissions_record_audio">Heli salvestamine</string>
     <string name="first_launch_permissions_required_for_voice_control">See luba on valikuline, kuid on vajalik, kui soovid rakendust juhtida häälkäskluste abil</string>
+    <string name="first_launch_permissions_physical_activity">Kehaline aktiivsus</string>
+    <string name="first_launch_permissions_physical_activity_disclosure">Nõutav. Soundscape kasutab teie telefoni sammuloendurit, et teada saada, millal te kõnnite, näiteks kui olete sõidukist väljunud või peatunud. Teie sammuandmed jäävad teie telefoni.</string>
     <string name="battery_optimization_title">Aku kasutamine taustal</string>
     <string name="battery_optimization_message">Soundscape vajab piiramatut akukasutust, et pakkuda helinavigatsiooni ka siis, kui telefon on lukustatud. Palun luba järgmises dialoogis piiramatu akukasutus. Kui sulged Soundscape'i, peatuvad kõik teenused ja rakendus ei kasuta enam akut.</string>
     <string name="notification_text">Soundscape'i asukohateenus töötab ka siis, kui telefon on lukus.</string>
@@ -487,6 +490,7 @@
     <string name="settings_use_value">kasutada</string>
     <string name="street_preview_exit">Välju asukoha simulatsioonist</string>
     <string name="settings_travel_recording">Luba reisi salvestamine</string>
+    <string name="settings_travel_recording_description">Salvestab, kus sa oled viimase tunni jooksul olnud, et aidata meil probleeme uurida. Salvestis jääb sinu telefoni, kui sa ei otsusta seda toega ühendust võttes lisada.</string>
     <string name="settings_alpha_features">Luba alfatestimise funktsioonid</string>
     <string name="settings_alpha_features_description">Näitab seadeid funktsioonidele, mida alles testitakse. Need võivad olla poolikud või ebausaldusväärsed.</string>
     <string name="settings_record_head_tracker_input">Salvesta pea jälgimise anduri andmed</string>
@@ -508,7 +512,6 @@
     <string name="settings_debug_heading">Silumisvalikud</string>
     <string name="settings_search_results_language">Otsingukeel</string>
     <string name="settings_search_results_language_description">Võid lasta võrguotsingul kasutada tulemuse kohalikku keelt või sundida seda tagastama tulemusi inglise, prantsuse või saksa keeles.</string>
-    <string name="menu_share_recorded_route">Jaga reisi salvestust</string>
     <string name="confect_name_to_via">%1$s kuni %2$s (%3$s kaudu)</string>
     <string name="confect_name_to">%1$s kuni %2$s</string>
     <string name="confect_name_joins">%1$s, mis ühendab %2$s ja %3$s</string>
@@ -581,6 +584,7 @@
     <string name="new_version_info_text">Uue versiooni teave</string>
     <string name="new_version_info_completed">Sulge uue versiooni dialoog</string>
     <string name="menu_open_source_licenses">Avatud lähtekoodi litsentsid</string>
+    <string name="menu_privacy_policy">Privaatsuspoliitika</string>
     <string name="new_version_info_details">
 See on Soundscape'i suur beetaversioon, mis sisaldab palju täiustusi ja muudatusi.
 
@@ -1122,7 +1126,7 @@ Palun anna edaspidigi kõigist probleemidest teada, olgu need kui tahes väikese
     <string name="directions_away_from_settlement">asulast %1$s eemale, %2$s selja taga</string>
     <string name="directions_near_settlement_inline">%1$s lähedal</string>
     <string name="directions_close_to_settlement_inline">%1$s läheduses</string>
-    <string name="directions_generic_train">rongis</string>
+    <string name="directions_generic_train">raudtee</string>
     <string name="directions_crossing_waterway">Läheb %1$s pealt üle</string>
     <string name="directions_crossing_railway_generic">Läheb raudtee pealt üle</string>
     <string name="directions_going_under_railway">Läheb %1$s alt läbi</string>
@@ -1137,6 +1141,9 @@ Palun anna edaspidigi kõigist probleemidest teada, olgu need kui tahes väikese
     <string name="directions_cardinal_north_west_bound">Loode suunas</string>
     <string name="first_launch_permissions_granted">Luba antud</string>
     <string name="first_launch_permissions_not_granted">Veel andmata</string>
+    <string name="first_launch_permissions_denied">Keelatud. Puudutage, et lubada see seadetes.</string>
+    <string name="first_launch_permissions_location_always">Kui iOS küsib teie asukoha kohta, valige „Allow While Using App“. Hiljem küsib iOS, kas Soundscape võib teie asukohta kasutada ka siis, kui te rakendust ei kasuta. Valige „Change to Always Allow“, vastasel juhul lõpetab Soundscape töötamise, kui telefon on lukustatud.</string>
+    <string name="first_launch_permissions_location_denied">Pole seatud valikule „Always“. Puudutage, et avada seaded, seejärel valige „Location“, valige „Always“ ja lülitage sisse „Precise Location“.</string>
     <string name="menu_manage_locale">Piirkond</string>
     <string name="osm_motorway">Kiirtee</string>
     <string name="osm_trunk">Peamaantee</string>
@@ -1396,6 +1403,10 @@ Palun anna edaspidigi kõigist probleemidest teada, olgu need kui tahes väikese
     <string name="menu_help">Abi</string>
     <string name="menu_rate">Hinda</string>
     <string name="menu_contact_support">Võta ühendust toega</string>
+    <string name="contact_support_recording_title">Kas lisada reisisalvestis?</string>
+    <string name="contact_support_recording_message">Reisisalvestis näitab, kus sa oled viimase tunni jooksul olnud. Kui lisad selle oma e-kirjale, aitab see meil probleemist aru saada.</string>
+    <string name="contact_support_recording_include">Lisa salvestis</string>
+    <string name="contact_support_recording_exclude">Ära lisa</string>
     <string name="menu_advanced_markers_and_routes">Täpsemad markerid ja marsruudid</string>
     <string name="advanced_markers_and_routes_description">See ekraan võimaldab eksportida või importida markereid ja marsruute ning kustutada kõik olemasolevad markerid ja marsruudid.</string>
     <string name="ui_back_button_title">Tagasi</string>
@@ -1629,10 +1640,10 @@ Palun anna edaspidigi kõigist probleemidest teada, olgu need kui tahes väikese
     <string name="callouts_bus_and_tram_stops">Bussi- ja trammipeatused</string>
     <string name="callouts_bus_and_tram_stops_description">Teavita bussi- ja trammipeatustest, kui neist möödud</string>
     <string name="directions_approaching_name">Lähenemas: %1$s</string>
-    <string name="directions_generic_tram">trammis</string>
+    <string name="directions_generic_tram">trammitee</string>
     <string name="ios_permission_location_when_in_use">Soundscape vajab teie asukohta, et pakkuda helinavigatsiooni ja kirjeldada teie ümbrust.</string>
     <string name="ios_permission_location_always">Soundscape vajab teie asukohta, et pakkuda helinavigatsiooni ka siis, kui rakendus töötab taustal.</string>
-    <string name="ios_permission_motion">Soundscape kasutab liikumisandmeid, et tuvastada suund, kuhu te näoga olete, ja suunata häälteated vastavalt teie ümbrusele.</string>
+    <string name="ios_permission_motion">Soundscape kasutab liikumisandmeid, et tuvastada suund, kuhu te näoga olete, teada saada, millal te kõnnite, ja suunata häälteated vastavalt teie ümbrusele.</string>
     <string name="ios_permission_bluetooth">Soundscape kasutab Bluetoothi, et leida pea jälgimisega kõrvaklappe ja muid heliseadmeid ning nendega ühenduda.</string>
     <string name="route_detail_edit_remove_waypoint_hint">eemaldada see teekonnapunkt marsruudilt</string>
     <string name="route_detail_edit_remove_waypoint_alert_message">%1$s eemaldatakse sellelt marsruudilt. Markerit ennast ei kustutata. Kas soovid jätkata?</string>

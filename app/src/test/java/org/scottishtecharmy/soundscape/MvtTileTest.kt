@@ -10,6 +10,7 @@ import junit.framework.TestCase.assertNull
 import junit.framework.TestCase.assertTrue
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.runBlocking
+import org.junit.Assume
 import org.junit.Test
 import org.junit.experimental.categories.Category
 import org.scottishtecharmy.soundscape.geoengine.GRID_SIZE
@@ -23,6 +24,11 @@ import org.scottishtecharmy.soundscape.geoengine.callouts.CalloutVerbosity
 import org.scottishtecharmy.soundscape.geoengine.callouts.PlacesToCallOut
 import org.scottishtecharmy.soundscape.geoengine.callouts.toPreference
 import org.scottishtecharmy.soundscape.geoengine.callouts.junctionSearchTrace
+import org.scottishtecharmy.soundscape.database.local.model.MarkerEntity
+import org.scottishtecharmy.soundscape.geoengine.journey.JourneyEvent
+import org.scottishtecharmy.soundscape.geoengine.journey.JourneyRecorder
+import org.scottishtecharmy.soundscape.geoengine.journey.JourneySegmenter
+import org.scottishtecharmy.soundscape.geoengine.journey.JourneyToRoute
 import org.scottishtecharmy.soundscape.geoengine.LastStationTracker
 import org.scottishtecharmy.soundscape.geoengine.NotableVehicleEventTracker
 import org.scottishtecharmy.soundscape.geoengine.describeReverseGeocode
@@ -31,6 +37,8 @@ import org.scottishtecharmy.soundscape.geoengine.filters.RailMatchArbiter
 import org.scottishtecharmy.soundscape.geoengine.filters.HeadingHold
 import org.scottishtecharmy.soundscape.geoengine.filters.OnFootDetector
 import org.scottishtecharmy.soundscape.geoengine.filters.StationaryDetector
+import org.scottishtecharmy.soundscape.geoengine.filters.StepTracker
+import org.scottishtecharmy.soundscape.locationprovider.StepSnapshot
 import org.scottishtecharmy.soundscape.geoengine.filters.TravelHeadingEstimator
 import org.scottishtecharmy.soundscape.geoengine.mvttranslation.AlongWayFeature
 import org.scottishtecharmy.soundscape.geoengine.mvttranslation.BARRIER_END
@@ -71,6 +79,7 @@ import org.scottishtecharmy.soundscape.geoengine.utils.getLatLonTileWithOffset
 import org.scottishtecharmy.soundscape.geoengine.utils.gpx.parseGpx
 import org.scottishtecharmy.soundscape.locationprovider.GpxReplayLocationProvider
 import org.scottishtecharmy.soundscape.locationprovider.toSoundscapeLocation
+import org.scottishtecharmy.soundscape.platform.formatGpxTimestamp
 import org.scottishtecharmy.soundscape.platform.parseGpxTimestamp
 import org.scottishtecharmy.soundscape.geoengine.utils.rulers.CheapRuler
 import org.scottishtecharmy.soundscape.geoengine.utils.rulers.Ruler
@@ -231,6 +240,7 @@ internal fun parseGpxFromFile(filename: String): FeatureCollection {
                     // tell the two apart.
                     tp.bearingAccuracyDegrees?.let { set("bearingAccuracy", it.toDouble()) }
                     parseGpxTimestamp(tp.time)?.let { set("time", it.toDouble()) }
+                    tp.steps?.let { set("steps", it) }
                     set(FILTERED_LON, filtered.longitude)
                     set(FILTERED_LAT, filtered.latitude)
                 }
@@ -995,12 +1005,15 @@ class MvtTileTest {
 
     /**
      * The path and steps down from Milngavie Road to Hillfoot station stop about 25m short of the
-     * station node, with nothing mapped onwards to the platforms - so the path was "Path to dead
-     * end via steps". A path that just stops beside a station is the way to the station.
+     * station node, with no path mapped onwards - so the path was "Path to dead end via steps",
+     * and then, as a path that just stops beside a station, "Path to Hillfoot Train Station via
+     * steps". The bottom of the steps is on the platform, which is mapped as an area, so it's the
+     * way to the platform. The tests have no translations, which is why the platform is "OSM
+     * Feature path platform" here, where the app says "Platform".
      * https://www.openstreetmap.org/way/135920625
      */
     @Test
-    fun testDeadEndPathBesideAStationIsNamedForIt() {
+    fun testPathDownToHillfootStationLeadsToThePlatform() {
         val junction = LngLatAlt(-4.3202210, 55.9205377)
         val gridState = getGridStateForLocation(junction, MAX_ZOOM_LEVEL, 2)
         traverseIntersectionsConfectingNames(gridState.gridIntersections)
@@ -1025,7 +1038,31 @@ class MvtTileTest {
                 else -> null
             }
         }
-        assertEquals(listOf("Path to Hillfoot Train Station via steps"), names)
+        assertEquals(listOf("Path to OSM Feature path platform via steps"), names)
+    }
+
+    /**
+     * Bears Way is a cycle path beside Milngavie Road, treated as the road's pavement. The
+     * driveways off the road at Hillfoot cross it a few metres in, and were each announced as
+     * "Service to Bears Way". A pavement is never where a way leads: the driveway is named for
+     * where it goes beyond the cycle path.
+     */
+    @Test
+    fun testDrivewayAcrossBearsWayIsNotNamedForIt() {
+        val gridState = getGridStateForLocation(LngLatAlt(-4.318386, 55.922937), MAX_ZOOM_LEVEL, 2)
+        traverseIntersectionsConfectingNames(gridState.gridIntersections)
+        val names = mutableListOf<String>()
+        for (junction in listOf(LngLatAlt(-4.318386, 55.922937), LngLatAlt(-4.318434, 55.922835))) {
+            val intersection = gridState.getFeatureTree(TreeId.INTERSECTIONS)
+                .getNearestFeature(junction, gridState.ruler, 2.0) as Intersection
+            for (way in intersection.members) {
+                if (way.featureValue != "service") continue
+                names.add(way.getName(way.intersections[WayEnd.START.id] === intersection, gridState, null))
+            }
+        }
+        println("Driveways off Milngavie Road at Hillfoot: $names")
+        assertTrue("Expected the driveways off Milngavie Road", names.isNotEmpty())
+        assertTrue(names.toString(), names.none { it.contains("Bears Way") })
     }
 
     /**
@@ -4556,15 +4593,21 @@ class MvtTileTest {
         startIndex: Int = 0,
         endIndex: Int = Int.MAX_VALUE,
         junctionTracer: JunctionTracer? = null,
+        // False replays as if the phone had no pedometer, for comparing against the steps
+        useSteps: Boolean = true,
+        // Directory of .pmtiles extracts to replay against - see replayExternalGpx
+        extractPath: String = offlineExtractPath,
+        // Root for the journey's own two outputs: "<root>.txt" to read and "<root>.geojson" to look at
+        journeyFileRoot: String? = null,
         // The route the replayed walk follows - see GridState.followedRoute
         followedRoute: FollowedRoute? = null,
     ): Int {
 
         val gridState = FileGridState()
         gridState.followedRoute = followedRoute
-        gridState.start(offlineExtractPath)
+        gridState.start(extractPath)
         val settlementGrid = FileGridState(12, 3)
-        settlementGrid.start(offlineExtractPath)
+        settlementGrid.start(extractPath)
         val mapMatchFilter = MapMatchFilter()
         val railMapMatchFilter = MapMatchFilter(networkTree = TreeId.TRANSIT)
         // Mirror GeoEngine exactly - the whole point of this harness is that it behaves like
@@ -4573,6 +4616,7 @@ class MvtTileTest {
         val railMatchArbiter = RailMatchArbiter()
         val stationaryDetector = StationaryDetector()
         val onFootDetector = OnFootDetector()
+        val stepTracker = StepTracker()
         val headingHold = HeadingHold()
         val gps = parseGpxFromFile(gpxFilename)
         // See recordedTravelHeading
@@ -4580,9 +4624,18 @@ class MvtTileTest {
         val travelHeadingEstimator = TravelHeadingEstimator()
         val collection = FeatureCollection()
         val autoCallout = AutoCallout(null, preferences)
+        // The journey recorder is driven from the same loop so that what it sees is exactly what
+        // the app would see on this route: the same fixes, past the same accuracy gate, with the
+        // same matched Way. Landmarks reach it through AutoCallout, as they do in production.
+        val journeyRecorder = JourneyRecorder()
+        autoCallout.journeyRecorder = journeyRecorder
         val callOutText = FileOutputStream(testOutputFile(calloutFilename))
         var calloutCount = 0
 
+
+        // The fixes the recorder was given, in order - the track the waypoints below came out of.
+        // Only the ones that got past the accuracy gate, since those are the ones it saw.
+        val journeyTrack = arrayListOf<LngLatAlt>()
 
         val markers = FeatureCollection()
         val marker = MvtFeature()
@@ -4613,6 +4666,7 @@ class MvtTileTest {
         // Previous values of the two states the markers below report on when they change.
         var lastStationary = false
         var lastOnTrain: Way? = null
+        var lastOnFoot = false
         gps.features.filterIndexed { index, _ ->
             (index > startIndex) and (index < endIndex)
         }.forEachIndexed { index, position ->
@@ -4712,13 +4766,20 @@ class MvtTileTest {
                 val courseIsTrustworthy = (position.properties?.get("heading") != null) &&
                     (bearingAccuracy != null) &&
                     (bearingAccuracy < MAXIMUM_TRUSTED_COURSE_ACCURACY_DEGREES)
+                // From the recording's own pedometer, where it has one - see StepTracker. A
+                // recording without steps leaves both detectors exactly as they were.
+                val stepping = stepTracker.update(
+                    (position.properties?.get("steps") as? StepSnapshot?)?.takeIf { useSteps },
+                    timestamp
+                )
                 val stationary = stationaryDetector.update(
                     LngLatAlt(rawLocation.longitude, rawLocation.latitude),
                     accuracy,
                     courseIsTrustworthy,
-                    timestamp
+                    timestamp,
+                    stepping,
                 )
-                onFootDetector.update(speed, courseIsTrustworthy, timestamp)
+                onFootDetector.update(speed, courseIsTrustworthy, timestamp, stepping)
 
                 // Update the nearest road filter with our new location
                 val mapMatchedResult = mapMatchFilter.filter(
@@ -4767,6 +4828,7 @@ class MvtTileTest {
                 // Add raw GPS too
                 position.properties?.set("index", index + startIndex)
                 collection.addFeature(position)
+                journeyTrack.add(LngLatAlt(location.longitude, location.latitude))
 
                 // We can replay GPX files exported from apps like RideWithGPS. This is useful for
                 // mocking up GPX where we don't have a live recording, however some information will
@@ -4781,7 +4843,7 @@ class MvtTileTest {
                     mapMatchedWay = mapMatchFilter.matchedWay,
                     mapMatchedLocation = mapMatchFilter.matchedLocation,
                     mapMatchedRailway = railMatchArbiter.update(
-                        mapMatchFilter, railMapMatchFilter, speed, stationary
+                        mapMatchFilter, railMapMatchFilter, speed, stationary, stepping
                     ),
                     timestampMilliseconds = timestamp,
                     heldHeading = headingHold.heading(
@@ -4792,7 +4854,8 @@ class MvtTileTest {
                     unobservedMillis = unobservedMillis,
                     stationary = stationary,
                     stationaryMillis = stationaryDetector.stationaryMillis,
-                    onFootAfterVehicle = onFootDetector.isOnFoot
+                    onFootAfterVehicle = onFootDetector.isOnFoot,
+                    stepping = stepping,
                 )
                 // Fed once per fix from the geometry the callouts use, as GeoEngine does.
                 val holdCourse = (position.properties?.get("heading") as? Double?)?.takeIf {
@@ -4824,6 +4887,20 @@ class MvtTileTest {
                     )
                 }
                 lastOnTrain = onTrain
+                if (onFootDetector.isOnFoot != lastOnFoot) {
+                    callOutText.write(
+                        ((if (junctionTracer != null) "\n[${index + startIndex}]" else "") +
+                            "\nOn foot after vehicle: ${onFootDetector.isOnFoot}" +
+                            // The time too, since how soon this comes is the point of it
+                            (if (gpxHasClock) " at ${formatGpxTimestamp(timestamp).substring(11, 19)}" else "") +
+                            "\n").toByteArray()
+                    )
+                    lastOnFoot = onFootDetector.isOnFoot
+                }
+
+                // Ahead of the callout, as in GeoEngine: recording is a data-capture concern
+                // and must not depend on whether anything is being spoken.
+                journeyRecorder.onLocation(userGeometry, gridState, null)
 
                 junctionTracer?.update(index + startIndex, userGeometry, gridState)
                 val callout = autoCallout.updateLocation(
@@ -4860,11 +4937,162 @@ class MvtTileTest {
         }
         callOutText.close()
 
+        journeyFileRoot?.let { writeJourneyReport(it, journeyRecorder, journeyTrack) }
+
         val adapter = GeoJsonObjectMoshiAdapter()
         val mapMatchingOutput = FileOutputStream(testOutputFile(geojsonFilename))
         mapMatchingOutput.write(adapter.toJson(collection).toByteArray())
         mapMatchingOutput.close()
         return calloutCount
+    }
+
+    /**
+     * Writes what the journey recorder made of a replayed GPX: "<root>.txt" to read, and
+     * "<root>.geojson" to open on geojson.io - the track that was travelled, with a large labelled
+     * marker on each waypoint the route ended up with.
+     *
+     * This is the tuning harness for every threshold in the journey package. The numbers in
+     * TurnDetector and JourneyToRoute are guesses until they have been read against real journeys,
+     * so the report is written to be read by a person rather than asserted on: what matters is
+     * whether the list of instructions is one you could actually follow, and whether the markers
+     * land where you would want a beacon.
+     */
+    private fun writeJourneyReport(
+        fileRoot: String,
+        recorder: JourneyRecorder,
+        track: ArrayList<LngLatAlt>,
+    ) {
+        val events = recorder.snapshot()
+        val journey = JourneySegmenter.lastJourney(events)
+        val report = StringBuilder()
+
+        val turns = events.filterIsInstance<JourneyEvent.Turn>()
+        val landmarks = events.filterIsInstance<JourneyEvent.Landmark>()
+        val anchors = events.filterIsInstance<JourneyEvent.Anchor>()
+        report.append("Recorded: ${anchors.size} anchors, ${turns.size} turns, ")
+        report.append("${landmarks.size} landmarks\n")
+        report.append("Travelled: ${JourneySegmenter.travelledMetres(events).toInt()}m\n")
+
+        val map = FeatureCollection()
+        addTrack(map, track)
+
+        if (journey == null) {
+            report.append("\nNo journey worth saving.\n")
+            writeJourneyFiles(fileRoot, report, map)
+            return
+        }
+
+        report.append("Last journey: ${journey.size} events, ")
+        report.append("${JourneySegmenter.travelledMetres(journey).toInt()}m\n")
+
+        report.append("\nTurns detected\n")
+        for (turn in journey.filterIsInstance<JourneyEvent.Turn>()) {
+            report.append(
+                "\t${turn.signedAngleDegrees.toInt()}deg  ${turn.fromRoad} -> ${turn.toRoad}\n"
+            )
+        }
+
+        val waypoints = JourneyToRoute.waypoints(journey, strings = null)
+        report.append("\nRoute (${waypoints.size} waypoints)\n")
+        val ruler = waypoints.firstOrNull()?.getLngLatAlt()?.createCheapRuler()
+        var previous: LngLatAlt? = null
+        for ((index, waypoint) in waypoints.withIndex()) {
+            val here = waypoint.getLngLatAlt()
+            val gap = previous?.let { ruler?.distance(it, here)?.toInt() }
+            previous = here
+
+            report.append("\t${index + 1}. ${waypoint.name}")
+            if (waypoint.fullAddress.isNotBlank()) report.append(" - ${waypoint.fullAddress}")
+            if (gap != null) report.append("   (+${gap}m)")
+            waypoint.reverseDirection?.let { report.append("   [reverse: $it]") }
+            report.append("\n")
+
+            addWaypoint(map, waypoint, index, waypoints.size, gap)
+        }
+
+        writeJourneyFiles(fileRoot, report, map)
+    }
+
+    /**
+     * The fixes the recorder saw, as one line, so the waypoints can be read against the path.
+     *
+     * The whole replay, while the markers are only the last journey - so where the line runs on
+     * past the first marker, that is the segmenter deciding an earlier journey ended there, which
+     * is worth being able to see.
+     */
+    private fun addTrack(map: FeatureCollection, track: ArrayList<LngLatAlt>) {
+        if (track.size < 2) return
+        val line = Feature()
+        line.geometry = LineString(track)
+        line.properties = HashMap<String, Any?>().apply {
+            set("title", "Travelled")
+            set("stroke", "#555555")
+            set("stroke-width", 3)
+            set("stroke-opacity", 0.7)
+        }
+        map.addFeature(line)
+    }
+
+    /**
+     * One waypoint as a large labelled marker, carrying the text RoutePlayer would speak.
+     *
+     * simplestyle-spec properties, which is what geojson.io renders: marker-size/marker-color put
+     * a big coloured pin on the map, and title/description fill the popup. Coloured by what the
+     * waypoint is, so a route's shape - where the turns are, how far apart the landmarks fall -
+     * reads off the map without opening anything.
+     */
+    private fun addWaypoint(
+        map: FeatureCollection,
+        waypoint: MarkerEntity,
+        index: Int,
+        total: Int,
+        gapFromPreviousMetres: Int?,
+    ) {
+        val number = index + 1
+        val spoken =
+            if (waypoint.fullAddress.isBlank()) waypoint.name
+            else "${waypoint.name}, ${waypoint.fullAddress}"
+
+        val colour = when {
+            index == 0 -> "#2e7d32"                          // start
+            index == total - 1 -> "#c62828"                  // destination
+            waypoint.reverseDirection != null -> "#ef6c00"   // a turn
+            else -> "#1565c0"                                // a landmark passed
+        }
+
+        val detail = StringBuilder("$number of $total")
+        gapFromPreviousMetres?.let { detail.append("  ·  +${it}m") }
+        waypoint.reverseDirection?.let { detail.append("  ·  reversed: $it") }
+
+        val feature = Feature()
+        feature.geometry = Point(waypoint.getLngLatAlt())
+        feature.properties = HashMap<String, Any?>().apply {
+            set("title", "$number. $spoken")
+            set("description", detail.toString())
+            set("marker-size", "large")
+            set("marker-color", colour)
+            // geojson.io only draws a symbol for a single digit, so the rest go unmarked rather
+            // than mislabelled.
+            if (number <= 9) set("marker-symbol", number.toString())
+            set("waypoint", number)
+            set("name", waypoint.name)
+            set("direction", waypoint.fullAddress)
+        }
+        map.addFeature(feature)
+    }
+
+    private fun writeJourneyFiles(
+        fileRoot: String,
+        report: StringBuilder,
+        map: FeatureCollection,
+    ) {
+        FileOutputStream(testOutputFile("$fileRoot.txt")).use {
+            it.write(report.toString().toByteArray())
+        }
+        val adapter = GeoJsonObjectMoshiAdapter()
+        FileOutputStream(testOutputFile("$fileRoot.geojson")).use {
+            it.write(adapter.toJson(map).toByteArray())
+        }
     }
 
     /**
@@ -5002,6 +5230,60 @@ class MvtTileTest {
     }
 
     /**
+     * Off the train on 2026-11-15, recorded on a Pixel and an iPhone at once: at Partick, at
+     * Westerton (changing for Milngavie) and at Milngavie. Walking up the platform at Partick
+     * the Pixel's fixes stayed 1-12m from the track, so the rail lock held for over three
+     * minutes and the first walking callout came 208s after the walk was seen; the iPhone, off
+     * the lock sooner, still waited out the whole train window because the railway and the
+     * Subway both run within 30m of Merkland Street. The pedometer was counting throughout, and with it neither the lock nor
+     * the window has to wait for the walk to get away from the track.
+     *
+     * Each exit is timed from [walkFrom], the fix at which the recording's own pedometer shows
+     * the walk off the train (4 steps in 5s, at walking pace - see StepTracker), rather than from
+     * OnFootDetector: into Milngavie the iPhone's speed lagged the Pixel's, still giving 1.0-1.6
+     * m/s with a steady course for 30s after the train had stopped, which the detector took for a
+     * walk 40s before anyone stepped off. Each time, the passenger stood up and went to the
+     * door before the train had stopped, and those steps don't count either: it's stepping
+     * off that the callouts wait for.
+     */
+    @Test
+    fun testStepsOffTheTrainStartTheWalkingCallouts() {
+        class Exit(val name: String, val gpx: String, val start: Int, val end: Int, val walkFrom: Int)
+        val exits = listOf(
+            Exit("partick-pixel", "pixel-merged", 2500, 3100, 2739),
+            Exit("partick-ios", "ios-merged", 1750, 2100, 1971),
+            // Not 7689-7694: those are standing up and going to the door while the train was
+            // still slowing at 1-4 m/s. Stepping off came after the doors opened, at 7707.
+            Exit("westerton-pixel", "pixel-merged", 7500, 7850, 7707),
+            Exit("westerton-ios", "ios-merged", 5550, 5850, 5735),
+            Exit("milngavie-pixel", "pixel-merged", 8850, 9093, 9026),
+            Exit("milngavie-ios", "ios-merged", 6600, 6879, 6824),
+        )
+        val delays = exits.associate { exit ->
+            val output = "gpxFiles/clips/trainoff-${exit.name}.txt"
+            testMovingGrid(
+                "src/test/res/org/scottishtecharmy/soundscape/gpxFiles/${exit.gpx}.gpx",
+                output,
+                "gpxFiles/clips/trainoff-${exit.name}.geojson",
+                startIndex = exit.start,
+                endIndex = exit.end,
+                // Only for the GPX point numbers it has the trace write against each callout
+                junctionTracer = JunctionTracer(),
+            )
+            val text = testOutputFile(output).readText()
+            val firstCallout = Regex("""\[(\d+)]\nCallout""").findAll(text)
+                .map { it.groupValues[1].toInt() }
+                .firstOrNull { it >= exit.walkFrom }
+            assertNotNull("Expected a callout on the walk away at ${exit.name}", firstCallout)
+            exit.name to (firstCallout!! - exit.walkFrom)
+        }
+        println("Fixes from the first steps to the first callout: $delays")
+        for ((name, delay) in delays) {
+            assertTrue("First walking callout at $name came $delay fixes after the walk", delay <= 15)
+        }
+    }
+
+    /**
      * Short stretches of the recorded walks through the places junction callouts find hardest:
      * the Moor Road / Strathblane Road junction, Milngavie's pedestrian precinct, and Craigdhu
      * Road with its pavements mapped as separate ways. Each starts far enough back for the map
@@ -5128,7 +5410,107 @@ class MvtTileTest {
         // Along two forest tracks by Aberfoyle Bike Park, where mountain bike trails go off them
         JunctionClip("aberfoyle-biketrails-a", "AberfoyleBikeTrailsA-synthetic", 0, Int.MAX_VALUE),
         JunctionClip("aberfoyle-biketrails-b", "AberfoyleBikeTrailsB-synthetic", 0, Int.MAX_VALUE),
+        // 2026-11-15: from Station Road past the station entrances, through the cluster of
+        // paths beside the Kwik Fit and down to Fulton Road.
+        JunctionClip("stationpaths-pixel", "pixel-merged", 1100, 1260),
+        JunctionClip("stationpaths-ios", "ios-merged", 420, 520),
+        // 2026-11-15: a walk round the paths at Westerton station, down to the canal towpath and
+        // back.
+        JunctionClip("westerton-pixel", "pixel-merged", 7700, 8480),
+        JunctionClip("westerton-ios", "ios-merged", 5720, 6290),
+        // Milngavie Road at Hillfoot, past two entrances to the service road beside Bears Way, the
+        // second of them also where the bridge to West End Outdoors leaves.
+        JunctionClip("bearsway-pixel", "pixel", 2960, 3060),
     )
+
+    /**
+     * Replays the recordings that carry pedometer data twice, with the steps and as if the phone
+     * had none, writing gpxFiles/<name>-steps.txt and <name>-nosteps.txt to compare - see
+     * StepTracker. shops-steps is a drive to Tesco and Waitrose in Milngavie, walking round both.
+     */
+    /**
+     * Replays a GPX from anywhere, e.g. a recording a user has emailed in, against whichever
+     * extracts are in REPLAY_EXTRACTS. Skipped unless REPLAY_GPX is set; scripts/replay-gpx.py
+     * picks and downloads the extracts, runs this, and opens the output on a map.
+     * REPLAY_START / REPLAY_END optionally limit it to a range of GPX points.
+     */
+    @Test
+    fun replayExternalGpx() {
+        val gpx = System.getenv("REPLAY_GPX")
+        Assume.assumeTrue("REPLAY_GPX not set", !gpx.isNullOrEmpty())
+        val extracts = System.getenv("REPLAY_EXTRACTS") ?: offlineExtractPath
+        val name = File(gpx!!).nameWithoutExtension
+        val count = testMovingGrid(
+            gpx,
+            "replay/$name.txt",
+            "replay/$name.geojson",
+            startIndex = System.getenv("REPLAY_START")?.toIntOrNull() ?: 0,
+            endIndex = System.getenv("REPLAY_END")?.toIntOrNull() ?: Int.MAX_VALUE,
+            extractPath = extracts,
+        )
+        println("replayExternalGpx: $count callouts from $gpx")
+    }
+
+    @Test
+    fun testStepsReplay() {
+        for (name in listOf("shops-steps")) {
+            for (useSteps in listOf(true, false)) {
+                val suffix = if (useSteps) "steps" else "nosteps"
+                testMovingGrid(
+                    "src/test/res/org/scottishtecharmy/soundscape/gpxFiles/$name.gpx",
+                    "gpxFiles/$name-$suffix.txt",
+                    "gpxFiles/$name-$suffix.geojson",
+                    useSteps = useSteps,
+                )
+            }
+        }
+    }
+
+    /**
+     * Replays one recording and reports what a route made from it would look like. The file to look
+     * at is build/test-output/gpxFiles/<name>.journey.txt - read it as the instructions a person
+     * would be given.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun testJourneySingleTest() {
+        val testFile = "BackFromTown"
+        testMovingGrid(
+            "src/test/res/org/scottishtecharmy/soundscape/gpxFiles/$testFile.gpx",
+            "gpxFiles/$testFile.txt",
+            "gpxFiles/$testFile.geojson",
+            journeyFileRoot = "gpxFiles/$testFile.journey",
+        )
+    }
+
+    /**
+     * Replays the recordings worth judging journey recording against and writes a report for each.
+     *
+     * The mix is deliberate: walking routes with real turns, a bus trip whose stops have to survive
+     * segmentation, a recording made with poor GPS, one recorded specifically because the matcher
+     * flapped between a road and its pavement, and the trains and motorways which must produce no
+     * turns at all.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Category(NightlyOnlyTest::class)
+    @Test
+    fun testJourneys() {
+        val recordings = listOf(
+            "BackFromTown", "ToTown", "ToPartick", "PartickToCentral", "CentralToBuchananStreet",
+            "FromAllander", "ToAllander", "BearsWay", "tesco", "pc-world",
+            "BusTripToMilngavie", "GiffnockToCentral", "CentralToGiffnock-poorGPS",
+            "KerslandDriveSideSwitching", "train-1", "Motorway",
+        )
+
+        for (name in recordings) {
+            testMovingGrid(
+                "src/test/res/org/scottishtecharmy/soundscape/gpxFiles/$name.gpx",
+                "gpxFiles/$name.txt",
+                "gpxFiles/$name.geojson",
+                journeyFileRoot = "gpxFiles/$name.journey",
+            )
+        }
+    }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     @Category(NightlyOnlyTest::class)

@@ -4,10 +4,13 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.scottishtecharmy.soundscape.database.local.dao.RouteDao
@@ -15,6 +18,8 @@ import org.scottishtecharmy.soundscape.geoengine.callouts.AutoCallout
 import org.scottishtecharmy.soundscape.geoengine.callouts.CalloutPoiSelection
 import org.scottishtecharmy.soundscape.geoengine.callouts.CalloutVerbosity
 import org.scottishtecharmy.soundscape.geoengine.callouts.PlacesToCallOut
+import org.scottishtecharmy.soundscape.geoengine.callouts.toPreference
+import org.scottishtecharmy.soundscape.geoengine.callouts.readCalloutVerbosity
 import org.scottishtecharmy.soundscape.geoengine.callouts.buildAheadOfMeCallout
 import org.scottishtecharmy.soundscape.geoengine.callouts.buildBeaconCallout
 import org.scottishtecharmy.soundscape.geoengine.callouts.buildBeaconMoreInfoCallout
@@ -27,8 +32,12 @@ import org.scottishtecharmy.soundscape.geoengine.filters.RailMatchArbiter
 import org.scottishtecharmy.soundscape.geoengine.filters.HeadingHold
 import org.scottishtecharmy.soundscape.geoengine.filters.OnFootDetector
 import org.scottishtecharmy.soundscape.geoengine.filters.StationaryDetector
+import org.scottishtecharmy.soundscape.geoengine.filters.StepTracker
 import org.scottishtecharmy.soundscape.geoengine.filters.TravelHeadingEstimator
 import org.scottishtecharmy.soundscape.geoengine.filters.TrackedCallout
+import org.scottishtecharmy.soundscape.geoengine.journey.JourneyRecorder
+import org.scottishtecharmy.soundscape.geoengine.journey.JourneySaveResult
+import org.scottishtecharmy.soundscape.geoengine.journey.JourneySaver
 import org.scottishtecharmy.soundscape.geoengine.mvttranslation.MvtFeature
 import org.scottishtecharmy.soundscape.geoengine.mvttranslation.Way
 import org.scottishtecharmy.soundscape.geoengine.mvttranslation.FollowedRoute
@@ -53,6 +62,7 @@ import org.scottishtecharmy.soundscape.i18n.LocalizedStrings
 import org.scottishtecharmy.soundscape.i18n.StringKey
 import org.scottishtecharmy.soundscape.locationprovider.DeviceDirection
 import org.scottishtecharmy.soundscape.locationprovider.DirectionProvider
+import org.scottishtecharmy.soundscape.locationprovider.StepProvider
 import org.scottishtecharmy.soundscape.locationprovider.HeadHeading
 import org.scottishtecharmy.soundscape.locationprovider.HeadTrackingProvider
 import org.scottishtecharmy.soundscape.locationprovider.LocationProvider
@@ -124,6 +134,8 @@ class GeoEngine {
     private val coroutineScope = CoroutineScope(Job())
 
     private var locationMonitoringJob: Job? = null
+    // Warns in the support log when location fixes stop arriving - see CalloutActivityLog
+    private var fixGapJob: Job? = null
     private var audioEngineUpdateJob: Job? = null
     private var markerMonitoringJob: Job? = null
 
@@ -147,6 +159,9 @@ class GeoEngine {
     // Whether the user has walked away from a vehicle - see OnFootDetector. Driven alongside
     // stationaryDetector, from the same stream and the same course flag.
     private var onFootDetector = OnFootDetector()
+    // Whether the pedometer has counted steps in the last few seconds - see StepTracker. Read
+    // ahead of both detectors above, which take it as evidence.
+    private val stepTracker = StepTracker()
     // The last trusted travel heading, kept through a pause - see HeadingHold. Updated once per
     // location update below, read by every UserGeometry built.
     private var headingHold = HeadingHold()
@@ -160,6 +175,22 @@ class GeoEngine {
     private var unobservedMillis = 0L
     private var lastUsableFixMillis: Long? = null
     private var blindSinceLastUsableFix = false
+
+    // Support-log lines saying why the automatic callouts did or didn't speak - see
+    // CalloutActivityLog.
+    private val calloutActivityLog = CalloutActivityLog(
+        log = { line -> logger.i { line } },
+        warn = { line -> logger.w { line } },
+        describeSettings = {
+            if (::preferencesProvider.isInitialized) {
+                "${readCalloutVerbosity(preferencesProvider).preferenceValue}; places " +
+                    PlacesToCallOut.read(preferencesProvider).toPreference()
+            } else ""
+        },
+    )
+
+    private fun rawAccuracyMetres(location: SoundscapeLocation): Double? =
+        if (location.hasAccuracy) location.accuracy.toDouble() else null
 
     fun setHeadTrackingProvider(provider: HeadTrackingProvider?) {
         headTrackingProvider = provider
@@ -188,6 +219,14 @@ class GeoEngine {
     private lateinit var autoCallout: AutoCallout
 
     private val streetPreview = StreetPreview()
+
+    /**
+     * The rolling account of the journey the user is on, which they can afterwards turn into a
+     * Route. Owned here rather than injected by the platform (as locationRecorder is) because it
+     * needs nothing platform-specific, and because the grid and the localized strings it records
+     * with are both already here.
+     */
+    val journeyRecorder = JourneyRecorder()
 
     var phoneHeldFlat = false
     var lastPhoneHeading: Double? = null
@@ -224,6 +263,13 @@ class GeoEngine {
         headingMode: UserGeometry.HeadingMode,
         mapMatchFilter: MapMatchFilter? = null,
         headHeading: Double? = null,
+        /**
+         * Describe the fix as it was taken rather than where the user is reckoned to have got to
+         * since: its own position, and its own timestamp. The audio engine wants the projection, so
+         * that a beacon doesn't snap round as each fix lands. Anything measuring how far and how
+         * fast the user has travelled wants the opposite - see JourneyRecorder.
+         */
+        asOfFix: Boolean = false,
     ): UserGeometry {
 
         var latLng = LngLatAlt(0.0, 0.0)
@@ -264,11 +310,17 @@ class GeoEngine {
 
         // See extrapolatePositionForward - keeps spatialized audio from snapping to a new azimuth
         // every time a fresh fix lands, by projecting this fix forward using its speed/heading.
-        if (location != null) {
+        if (location != null && !asOfFix) {
             latLng = extrapolatePositionForward(
                 latLng, ruler, speed, travelHeading, location.timestampMilliseconds, currentTimeMillis()
             )
         }
+
+        // A fix that never had a time of its own (0 - see SoundscapeLocation) has to take the
+        // clock's.
+        val timestamp = location?.timestampMilliseconds
+            ?.takeIf { asOfFix && it != 0L }
+            ?: currentTimeMillis()
 
         return UserGeometry(
             location = latLng,
@@ -288,7 +340,7 @@ class GeoEngine {
             mapMatchedRailway = arbitratedRailway,
             currentBeacon = beaconLocation,
             inStreetPreview = streetPreview.running,
-            timestampMilliseconds = currentTimeMillis(),
+            timestampMilliseconds = timestamp,
             heldHeading = headingHold.heading(latLng, ruler, currentTimeMillis()),
             unobservedMillis = unobservedMillis,
             // Also decided when the filters ran, and for the same reason: a UserGeometry is one
@@ -296,7 +348,8 @@ class GeoEngine {
             // minute of them. See StationaryDetector.
             stationary = userStationary,
             stationaryMillis = stationaryDetector.stationaryMillis,
-            onFootAfterVehicle = onFootDetector.isOnFoot
+            onFootAfterVehicle = onFootDetector.isOnFoot,
+            stepping = stepTracker.isStepping,
         )
     }
 
@@ -313,6 +366,12 @@ class GeoEngine {
 
     private var recordTravel = false
     var locationRecorder: LocationRecorder? = null
+
+    /**
+     * The phone's pedometer, read once per location update. Null, or a provider with nothing to
+     * report, leaves everything as it was without steps - see StepTracker.
+     */
+    var stepProvider: StepProvider? = null
 
     // Whether any location has yet made it past the accuracy gate in startMonitoringLocation - see
     // isAccuracyUsable for why the first fix is let through however inaccurate it is.
@@ -362,14 +421,25 @@ class GeoEngine {
             PreferenceKeys.RECORD_TRAVEL,
             PreferenceDefaults.RECORD_TRAVEL
         )
+        journeyRecorder.enabled = preferencesProvider.getBoolean(
+            PreferenceKeys.REMEMBER_JOURNEYS,
+            PreferenceDefaults.REMEMBER_JOURNEYS
+        )
         updateMeasurementUnits(preferencesProvider)
 
         preferencesListener = PreferencesListener { key ->
+            logSettingChanged(key, preferencesProvider)
             if (key == PreferenceKeys.RECORD_TRAVEL) {
                 logger.d { "RECORD_TRAVEL changed" }
                 recordTravel = preferencesProvider.getBoolean(
                     PreferenceKeys.RECORD_TRAVEL,
                     PreferenceDefaults.RECORD_TRAVEL
+                )
+            } else if (key == PreferenceKeys.REMEMBER_JOURNEYS) {
+                // Turning it off drops whatever is held, which is the point of the switch.
+                journeyRecorder.enabled = preferencesProvider.getBoolean(
+                    PreferenceKeys.REMEMBER_JOURNEYS,
+                    PreferenceDefaults.REMEMBER_JOURNEYS
                 )
             } else if (key == PreferenceKeys.MEASUREMENT_UNITS) {
                 updateMeasurementUnits(preferencesProvider)
@@ -405,6 +475,7 @@ class GeoEngine {
         tileSearch = TileSearch(offlineExtractPath, gridState, settlementGrid)
 
         autoCallout = AutoCallout(localizedStrings, preferencesProvider)
+        autoCallout.journeyRecorder = journeyRecorder
 
         val photonGeocoder = PhotonGeocoder(
             photonSearch = photonSearch,
@@ -450,7 +521,7 @@ class GeoEngine {
 
         markerMonitoringJob?.cancel()
         markerMonitoringJob = coroutineScope.launch {
-            routeDao.getAllMarkersFlow().collect { markers ->
+            routeDao.getUserMarkersFlow().collect { markers ->
                 val featureCollection = FeatureCollection()
                 for (marker in markers) {
                     val geoFeature = MvtFeature()
@@ -480,6 +551,7 @@ class GeoEngine {
         streetPreview.stop()
 
         locationMonitoringJob?.cancel()
+        fixGapJob?.cancel()
         audioEngineUpdateJob?.cancel()
         markerMonitoringJob?.cancel()
 
@@ -516,6 +588,17 @@ class GeoEngine {
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun startMonitoringLocation() {
         logger.d { "startTileGridService" }
+        calloutActivityLog.reset(currentTimeMillis())
+        fixGapJob?.cancel()
+        fixGapJob = coroutineScope.launch {
+            while (true) {
+                delay(5_000L)
+                if (streetPreview.running)
+                    calloutActivityLog.holdGapCheck(currentTimeMillis())
+                else
+                    calloutActivityLog.checkForGap(currentTimeMillis())
+            }
+        }
         locationMonitoringJob?.cancel()
         locationMonitoringJob = coroutineScope.launch {
             locationProvider.filteredLocationFlow.collect { newLocation ->
@@ -561,6 +644,10 @@ class GeoEngine {
                         // Not evidence of anything, but a minute of these has to end a stationary
                         // verdict - a train losing GPS as it pulls out of a station.
                         userStationary = stationaryDetector.noteUnusableFix(currentTimeMillis())
+                        calloutActivityLog.unusableFix(
+                            currentTimeMillis(),
+                            rawAccuracyMetres(locationProvider.locationFlow.value ?: location)
+                        )
                         return@let
                     }
                     haveUsableLocation = true
@@ -623,6 +710,10 @@ class GeoEngine {
                                     unfilteredLocation.hasBearingAccuracy &&
                                     (unfilteredLocation.bearingAccuracyDegrees <
                                         MAXIMUM_TRUSTED_COURSE_ACCURACY_DEGREES)
+                                val stepping = stepTracker.update(
+                                    stepProvider?.snapshot(),
+                                    nowMillis
+                                )
                                 userStationary = stationaryDetector.update(
                                     LngLatAlt(
                                         unfilteredLocation.longitude,
@@ -633,12 +724,14 @@ class GeoEngine {
                                     else
                                         null,
                                     courseIsTrustworthy,
-                                    nowMillis
+                                    nowMillis,
+                                    stepping,
                                 )
                                 onFootDetector.update(
                                     unfilteredSpeed,
                                     courseIsTrustworthy,
-                                    nowMillis
+                                    nowMillis,
+                                    stepping,
                                 )
 
                                 val mapMatchTime = measureTime {
@@ -674,7 +767,34 @@ class GeoEngine {
                                 // to be got off at.
                                 arbitratedRailway = railMatchArbiter.update(
                                     mapMatchFilter, railMapMatchFilter, unfilteredSpeed,
-                                    userStationary
+                                    userStationary, stepping
+                                )
+
+                                // Recording the journey happens here, and not down beside the
+                                // auto callout below, for three reasons: it's after the accuracy
+                                // gate, so fixes too poor to place never produce phantom turns;
+                                // it's outside the isAudioEngineBusy/menuActive guard, so a turn
+                                // taken while a callout is playing or the audio menu is open is
+                                // still recorded; and the map matchers have just run, so the
+                                // geometry carries this fix's matched Way. It also needs the tree
+                                // context it's already inside - see JourneyRecorder.onLocation.
+                                //
+                                // As of the fix, not projected forward from it. The recorder works
+                                // out pace from how far apart fixes are in space and time, and a
+                                // position pushed ahead by speed x age, stamped with the wall clock,
+                                // makes a late fix look like a burst of speed - enough to call a
+                                // walk a ride. It is also what the replay harness feeds it, so what
+                                // was tuned is what runs.
+                                journeyRecorder.onLocation(
+                                    createUserGeometry(
+                                        location = location,
+                                        orientation = directionProvider.orientationFlow.value,
+                                        headingMode = UserGeometry.HeadingMode.CourseAuto,
+                                        mapMatchFilter = mapMatchFilter,
+                                        asOfFix = true,
+                                    ),
+                                    gridState,
+                                    localizedStrings
                                 )
                             }
                         }
@@ -698,7 +818,19 @@ class GeoEngine {
                         }?.bearing?.toDouble()
                     )
 
-                    if ((!listener.isAudioEngineBusy() || streetPreview.running) && !listener.menuActive) {
+                    calloutActivityLog.fix(
+                        currentTimeMillis(),
+                        userStationary,
+                        calloutGeometry.inVehicle(),
+                        // False until the detector has any evidence - see StationaryDetector
+                        stationaryDecided = stationaryDetector.hasVerdict,
+                        // The raw fix's, as the detector judges that one
+                        accuracyMetres = rawAccuracyMetres(
+                            locationProvider.locationFlow.value ?: location
+                        ),
+                    )
+                    val audioEngineBusy = listener.isAudioEngineBusy() && !streetPreview.running
+                    if (!audioEngineBusy && !listener.menuActive) {
                         val callout =
                             autoCallout.updateLocation(
                                 calloutGeometry,
@@ -706,8 +838,11 @@ class GeoEngine {
                                 settlementGrid
                             )
                         if (callout != null) {
+                            calloutActivityLog.callout()
                             listener.speakCallout(callout, false)
                         }
+                    } else {
+                        calloutActivityLog.skipped(audioEngineBusy)
                     }
                 }
             }
@@ -780,19 +915,49 @@ class GeoEngine {
         started && multiGeocoder.searchesOffline() &&
             !tileSearch.hasOfflineMapAt(getCurrentUserGeometry(UserGeometry.HeadingMode.CourseAuto).location)
 
+    /**
+     * Logs a change to one of the user-facing settings, from wherever it was made - the Settings
+     * screen, the headphone buttons, the audio menu or an assistant. Internal state that also
+     * lives in preferences (first launch, sort orders, sleep, ...) isn't on the list.
+     */
+    private fun logSettingChanged(key: String, preferencesProvider: PreferencesProvider) {
+        val value = when (key) {
+            in BOOLEAN_SETTINGS -> preferencesProvider.getBoolean(key, false).toString()
+            in STRING_SETTINGS -> preferencesProvider.getString(key, "")
+            else -> return
+        }
+        logger.i { "Setting changed: $key = $value" }
+        analytics.logEvent("settingChanged", mapOf("setting" to key, "value" to value))
+    }
+
     suspend fun searchResult(searchString: String): List<LocationDescription>? {
         if (!started) return null
         return withContext(org.scottishtecharmy.soundscape.platform.ioDispatcher) {
             val userLocation = getCurrentUserGeometry(UserGeometry.HeadingMode.CourseAuto).location
             val coordinates = parseCoordinateSearch(searchString, userLocation)
-            if (coordinates.isNotEmpty())
-                return@withContext coordinates.map { coordinateSearchResult(it) }
+            if (coordinates.isNotEmpty()) {
+                val results = coordinates.map { coordinateSearchResult(it) }
+                analytics.logEvent(
+                    "search",
+                    mapOf("type" to "coordinate", "results" to results.size)
+                )
+                return@withContext results
+            }
 
-            return@withContext geocoder.getAddressFromLocationName(
+            val results = geocoder.getAddressFromLocationName(
                 searchString,
                 userLocation,
                 localizedStrings
             )
+            analytics.logEvent(
+                "search",
+                mapOf(
+                    "type" to "text",
+                    "offline" to multiGeocoder.searchesOffline().toString(),
+                    "results" to (results?.size ?: 0),
+                )
+            )
+            return@withContext results
         }
     }
 
@@ -951,6 +1116,7 @@ class GeoEngine {
                 }
             }
             userGeometry.phoneHeading = heading
+            analytics.logEvent("streetPreviewGo", null)
             streetPreview.go(userGeometry, gridState, locationProvider, localizedStrings)
         }
     }
@@ -960,6 +1126,7 @@ class GeoEngine {
         val results = runBlocking {
             withContext(gridState.treeContext) {
                 val userGeometry = getCurrentUserGeometry(UserGeometry.HeadingMode.Phone)
+                analytics.logEvent("streetPreviewGo", null)
                 val newLocation = streetPreview.go(userGeometry, gridState, locationProvider, localizedStrings)
                 if (newLocation != null) {
                     streetPreview.getDirectionChoices(gridState, newLocation, localizedStrings)
@@ -994,6 +1161,58 @@ class GeoEngine {
                 ignoreHouseNumbers = false
             )
         }
+    }
+
+    /**
+     * Turn the journey the user has just travelled into a saved Route.
+     *
+     * The snapshot has to be taken on the tree context, which is where the recorder is written
+     * from. Naming the two ends is the only work left: everything along the way was named as the
+     * journey happened, because the Ways those names came from are long out of the grid by now.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    suspend fun saveLastJourney(
+        routeDao: RouteDao,
+        dateStamp: String,
+    ): JourneySaveResult = saveJourneyMutex.withLock {
+        // One at a time. Saving takes a snapshot, geocodes both ends and only then clears the
+        // record, so a double tap - or the menu and a voice command together - would otherwise
+        // both get in before either had cleared it, and save the same journey twice.
+        val events = withContext(gridState.treeContext) { journeyRecorder.snapshot() }
+        val here = locationProvider.filteredLocationFlow.value
+            ?.let { LngLatAlt(it.longitude, it.latitude) }
+        val result = JourneySaver(routeDao, localizedStrings).save(
+            events,
+            nameFor = { point -> geocodedName(point) },
+            endedAt = here,
+            dateStamp = dateStamp,
+        )
+        if (result is JourneySaveResult.Saved) {
+            // The journey has been saved, so it is no longer the one to save. Someone who missed
+            // the spoken confirmation - headphones out, speech interrupted - would otherwise ask
+            // again and get a second identical route, and a second full set of markers with it.
+            withContext(gridState.treeContext) { journeyRecorder.clear() }
+        }
+        result
+    }
+
+    private val saveJourneyMutex = Mutex()
+
+    /**
+     * What the geocoder calls a point - "Postbox on Campsie Road" - or null when it can't place it.
+     *
+     * The same answer the "Use current location" button gets, which is what a waypoint the user is
+     * standing on should be called. Null rather than a guess when the nearest thing the grid knows
+     * about is too far off to be describing this spot, or when the point is outside the loaded grid
+     * altogether - which is the usual case for somewhere a journey started miles back.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    suspend fun geocodedName(location: LngLatAlt): String? {
+        val geocode = withContext(gridState.treeContext) {
+            geocoder.getAddressFromLngLat(UserGeometry(location), localizedStrings, false)
+        } ?: return null
+        if (ruler.distance(geocode.location, location) >= 50.0) return null
+        return geocode.name.takeIf { it.isNotBlank() }
     }
 
     /**
@@ -1047,3 +1266,24 @@ fun updateMeasurementUnits(preferencesProvider: PreferencesProvider) {
     } else
         metric = (unitsString == "Metric")
 }
+
+private val BOOLEAN_SETTINGS = setOf(
+    PreferenceKeys.STREETS_AND_JUNCTIONS,
+    PreferenceKeys.DISTANCE_TO_BEACON,
+    PreferenceKeys.DISTANCE_TO_INTERSECTION,
+    PreferenceKeys.POSITION_INCLUDES_HEADING_AND_DISTANCE,
+    PreferenceKeys.MIX_AUDIO,
+    PreferenceKeys.HEAD_TRACKING_ENABLED,
+    PreferenceKeys.RECORD_TRAVEL,
+)
+
+private val STRING_SETTINGS = setOf(
+    PreferenceKeys.CALLOUT_VERBOSITY,
+    PreferenceKeys.PLACES_TO_CALL_OUT,
+    PreferenceKeys.RELATIVE_DIRECTION,
+    PreferenceKeys.BEACON_TYPE,
+    PreferenceKeys.MEASUREMENT_UNITS,
+    PreferenceKeys.SEARCH_LANGUAGE,
+    PreferenceKeys.GEOCODER_MODE,
+    PreferenceKeys.MEDIA_CONTROLS_MODE,
+)

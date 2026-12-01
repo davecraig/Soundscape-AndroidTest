@@ -93,7 +93,7 @@ data class AppCallbacks(
     val onStreetPreviewGo: () -> Unit = {},
     val onStreetPreviewExit: () -> Unit = {},
     val onEnableStreetPreview: (LngLatAlt) -> Unit = {},
-    val onShareRecording: () -> Unit = {},
+    val onSaveLastJourney: () -> Unit = {},
     val onShareRoute: (routeId: Long) -> Unit = {},
     val onShareLocation: (LocationDescription, message: String) -> Unit = { _, _ -> },
     /**
@@ -103,7 +103,7 @@ data class AppCallbacks(
     val onGetMapApps: (() -> List<MapApp>)? = null,
     val onOpenInMapApp: (MapApp, LocationDescription) -> Unit = { _, _ -> },
     val onRateApp: () -> Unit = {},
-    val onContactSupport: () -> Unit = {},
+    val onContactSupport: (includeRecording: Boolean) -> Unit = {},
     val onToggleAudioTour: () -> Unit = {},
     val onAudioTourInstructionAcknowledged: () -> Unit = {},
     val onGoToAppSettings: () -> Unit = {},
@@ -119,6 +119,12 @@ data class AppCallbacks(
      * has none of its own. Null when the platform hasn't wired it up.
      */
     val onGetOfflineAddress: (suspend (LngLatAlt) -> LocationDescription?)? = null,
+    /**
+     * Applies the user's per-app language choice (a BCP 47 tag such as "fr-FR", or null to
+     * follow the phone), from the Settings language picker and the onboarding language screen.
+     * Android recreates the activity; iOS switches in place, see IosAppLanguage.kt.
+     */
+    val onSetApplicationLocale: (String?) -> Unit = {},
     val onGetLanguageMismatch: () -> Language? = { null },
     val provideLocationProvider: (() -> LocationProvider)? = null,
     val getOpenSourceLicensesJson: (() -> String)? = null,

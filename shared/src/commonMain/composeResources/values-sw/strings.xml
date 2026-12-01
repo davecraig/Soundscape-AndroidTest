@@ -571,7 +571,7 @@
     <string name="directions_away_from_settlement">mbali na %1$s, %2$s nyuma yako</string>
     <string name="directions_near_settlement_inline">karibu na %1$s</string>
     <string name="directions_close_to_settlement_inline">si mbali na %1$s</string>
-    <string name="directions_generic_train">treni</string>
+    <string name="directions_generic_train">reli</string>
     <string name="directions_crossing_waterway">Unapita juu ya %1$s</string>
     <string name="directions_crossing_railway_generic">Unapita juu ya reli</string>
     <string name="directions_going_under_railway">Unapita chini ya %1$s</string>
@@ -735,6 +735,10 @@
     <string name="menu_help">Usaidizi</string>
     <string name="menu_rate">Kadiria</string>
     <string name="menu_contact_support">Wasiliana na Usaidizi</string>
+    <string name="contact_support_recording_title">Ungependa kuambatisha rekodi ya safari yako?</string>
+    <string name="contact_support_recording_message">Rekodi ya safari inaonyesha mahali ulipokuwa katika saa moja iliyopita. Kuiambatisha kwenye barua pepe yako kunatusaidia kuelewa tatizo.</string>
+    <string name="contact_support_recording_include">Ambatisha rekodi</string>
+    <string name="contact_support_recording_exclude">Usiambatishe</string>
     <string name="menu_advanced_markers_and_routes">Alama na Njia za Juu</string>
     <string name="advanced_markers_and_routes_description">Skrini hii inakuwezesha kuhamisha au kuingiza alama na njia, na kufuta alama na njia zote zilizopo.</string>
     <string name="ui_back_button_title">Rudi</string>
@@ -820,6 +824,7 @@
     <string name="voice_settings_speaking_rate">Kasi ya Kuzungumza</string>
     <string name="voice_engine">Injini ya Kubadilisha Maandishi kuwa Sauti</string>
     <string name="voice_voices">Aina za Sauti</string>
+    <string name="voice_other_voices">Sauti Zingine</string>
     <string name="beacon_settings_style">Mitindo ya beacon ya sauti</string>
     <string name="beacon_settings_style_description">Chagua mtindo wa beacon ya sauti unayotaka kutumia</string>
     <string name="beacon_styles_current">Ya Sasa</string>
@@ -1031,6 +1036,7 @@
     <string name="new_version_info_text">Taarifa za toleo jipya</string>
     <string name="new_version_info_completed">Funga dirisha la toleo jipya</string>
     <string name="menu_open_source_licenses">Leseni za chanzo huria</string>
+    <string name="menu_privacy_policy">Sera ya faragha</string>
     <string name="new_version_info_details">
 Hili ni toleo kubwa la Beta la Soundscape lenye maboresho na mabadiliko mengi.
 
@@ -1394,6 +1400,9 @@ Tafadhali endelea kuripoti tatizo lolote, hata liwe dogo kiasi gani, kupitia “
     <string name="first_launch_permissions_required">Ruhusa hii inahitajika</string>
     <string name="first_launch_permissions_granted">Ruhusa imetolewa</string>
     <string name="first_launch_permissions_not_granted">Bado haijatolewa</string>
+    <string name="first_launch_permissions_denied">Imekataliwa. Gusa ili kuiruhusu kwenye Mipangilio.</string>
+    <string name="first_launch_permissions_location_always">iOS itakapouliza kuhusu mahali ulipo, chagua “Allow While Using App”. Baadaye, iOS itauliza kama Soundscape inaweza pia kutumia mahali ulipo wakati hutumii programu. Chagua “Change to Always Allow”, la sivyo Soundscape itaacha kufanya kazi simu yako ikiwa imefungwa.</string>
+    <string name="first_launch_permissions_location_denied">Haijawekwa kuwa “Always”. Gusa ili kufungua Mipangilio, kisha chagua “Location”, chagua “Always” na uwashe “Precise Location”.</string>
     <string name="permissions_required">Programu hii inahitaji ruhusa za mahali ili iweze kufanya kazi.</string>
     <string name="permissions_button">Badilisha ruhusa katika mipangilio ya programu</string>
     <string name="first_launch_beacon_title">Chagua Beacon ya Sauti</string>
@@ -1505,6 +1514,8 @@ Tafadhali endelea kuripoti tatizo lolote, hata liwe dogo kiasi gani, kupitia “
     <string name="first_launch_permissions_notification">Arifa</string>
     <string name="first_launch_permissions_record_audio">Rekodi sauti</string>
     <string name="first_launch_permissions_required_for_voice_control">Ruhusa hii si ya lazima, lakini inahitajika ikiwa unataka kutumia amri za sauti kudhibiti programu</string>
+    <string name="first_launch_permissions_physical_activity">Shughuli za kimwili</string>
+    <string name="first_launch_permissions_physical_activity_disclosure">Inahitajika. Soundscape hutumia kihesabu hatua cha simu yako kujua unapotembea, kwa mfano unaposhuka kwenye gari au unaposimama. Data ya hatua zako hubaki kwenye simu yako.</string>
     <string name="battery_optimization_title">Matumizi ya Betri Nyuma</string>
     <string name="battery_optimization_message">Soundscape inahitaji matumizi ya betri yasiyozuiliwa ili kuendelea kutoa maelekezo ya sauti wakati simu yako imefungwa. Tafadhali ruhusu matumizi ya betri yasiyozuiliwa kwenye kidirisha kinachofuata. Ukifunga Soundscape, huduma zote zitasimama na programu haitatumia betri tena.</string>
     <string name="notification_text">Huduma ya mahali ya Soundscape hufanya kazi hata simu ikiwa imefungwa.</string>
@@ -1536,6 +1547,7 @@ Tafadhali endelea kuripoti tatizo lolote, hata liwe dogo kiasi gani, kupitia “
     <string name="settings_use_value">tumia</string>
     <string name="street_preview_exit">Toka kwenye uigaji wa mahali</string>
     <string name="settings_travel_recording">Wezesha kurekodi safari</string>
+    <string name="settings_travel_recording_description">Huhifadhi rekodi ya mahali ulipokuwa katika saa moja iliyopita, ili kutusaidia kuchunguza matatizo. Hubaki kwenye simu yako isipokuwa ukichagua kuiambatisha unapowasiliana na usaidizi.</string>
     <string name="settings_alpha_features">Wezesha vipengele vya majaribio ya alpha</string>
     <string name="settings_alpha_features_description">Onyesha mipangilio ya vipengele ambavyo bado vinajaribiwa. Huenda havijakamilika au havitegemeki.</string>
     <string name="settings_record_head_tracker_input">Rekodi data ya kifuatiliaji cha kichwa</string>
@@ -1557,7 +1569,6 @@ Tafadhali endelea kuripoti tatizo lolote, hata liwe dogo kiasi gani, kupitia “
     <string name="settings_debug_heading">Chaguo za Utatuzi</string>
     <string name="settings_search_results_language">Lugha ya utafutaji</string>
     <string name="settings_search_results_language_description">Unaweza kuruhusu utafutaji mtandaoni utumie lugha ya kienyeji ya matokeo, au kuulazimisha kurudisha matokeo kwa Kiingereza, Kifaransa au Kijerumani.</string>
-    <string name="menu_share_recorded_route">Shiriki rekodi ya safari</string>
     <string name="confect_name_to_via">%1$s hadi %2$s kupitia %3$s</string>
     <string name="confect_name_to">%1$s hadi %2$s</string>
     <string name="confect_name_joins">%1$s inayounganisha %2$s na %3$s</string>
@@ -1629,10 +1640,10 @@ Tafadhali endelea kuripoti tatizo lolote, hata liwe dogo kiasi gani, kupitia “
     <string name="callouts_bus_and_tram_stops">Vituo vya Basi na Tramu</string>
     <string name="callouts_bus_and_tram_stops_description">Tangaza vituo vya basi na tramu unapovipita</string>
     <string name="directions_approaching_name">Unakaribia %1$s</string>
-    <string name="directions_generic_tram">tramu</string>
+    <string name="directions_generic_tram">njia ya tramu</string>
     <string name="ios_permission_location_when_in_use">Soundscape inahitaji mahali ulipo ili kutoa maelekezo ya sauti na kueleza mazingira yanayokuzunguka.</string>
     <string name="ios_permission_location_always">Soundscape inahitaji mahali ulipo ili kutoa maelekezo ya sauti hata wakati programu iko chinichini.</string>
-    <string name="ios_permission_motion">Soundscape hutumia data ya mwendo kutambua upande uliouelekea na kupanga matangazo ya sauti kulingana na mazingira yanayokuzunguka.</string>
+    <string name="ios_permission_motion">Soundscape hutumia data ya mwendo kutambua upande uliouelekea, kujua unapotembea, na kupanga matangazo ya sauti kulingana na mazingira yanayokuzunguka.</string>
     <string name="ios_permission_bluetooth">Soundscape hutumia Bluetooth kutafuta na kuunganisha vipokea sauti vyenye ufuatiliaji wa kichwa na vifaa vingine vya sauti.</string>
     <string name="route_detail_edit_remove_waypoint_hint">kuondoa kituo hiki kwenye njia</string>
     <string name="route_detail_edit_remove_waypoint_alert_message">Kituo %1$s kitaondolewa kwenye njia hii. Alama yenyewe haitafutwa. Je, unataka kuendelea?</string>

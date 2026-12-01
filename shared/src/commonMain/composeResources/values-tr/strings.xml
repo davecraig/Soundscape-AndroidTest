@@ -46,6 +46,7 @@
     <string name="voice_settings_speaking_rate">Konuşma Hızı</string>
     <string name="voice_engine">Metinden Sese Motoru</string>
     <string name="voice_voices">Ses Seçenekleri</string>
+    <string name="voice_other_voices">Diğer Sesler</string>
     <string name="beacon_settings_style">Sesli işaret stilleri</string>
     <string name="beacon_settings_style_description">Kullanmak istediğiniz sesli işaret stilini seçin</string>
     <string name="beacon_styles_current">Güncel</string>
@@ -280,6 +281,10 @@
     <string name="menu_help">Yardım</string>
     <string name="menu_rate">Değerlendir</string>
     <string name="menu_contact_support">Destek ile iletişime geç</string>
+    <string name="contact_support_recording_title">Seyahat kaydınız eklensin mi?</string>
+    <string name="contact_support_recording_message">Seyahat kaydı, son bir saat içinde nerelerde bulunduğunuzu gösterir. E-postanıza eklemeniz sorunu anlamamıza yardımcı olur.</string>
+    <string name="contact_support_recording_include">Kaydı ekle</string>
+    <string name="contact_support_recording_exclude">Ekleme</string>
     <string name="menu_advanced_markers_and_routes">Gelişmiş Kayıtlı Noktalar ve Rotalar</string>
     <string name="advanced_markers_and_routes_description">Bu ekran, kayıtlı noktaları ve rotaları dışa veya içe aktarmanıza, ayrıca mevcut tüm kayıtlı noktaları ve rotaları silmenize olanak tanır.</string>
     <string name="ui_back_button_title">Geri</string>
@@ -448,6 +453,7 @@
     <string name="no_language_selected">Dil seçilmedi</string>
     <string name="street_preview_exit">Konum simülasyonundan çık</string>
     <string name="settings_travel_recording">Seyahat kaydını etkinleştir</string>
+    <string name="settings_travel_recording_description">Sorunları incelememize yardımcı olmak için son bir saatte nerelerde bulunduğunuzun kaydını tutar. Destek ile iletişime geçerken eklemeyi seçmediğiniz sürece kayıt telefonunuzda kalır.</string>
     <string name="settings_alpha_features">Alfa test özelliklerini etkinleştir</string>
     <string name="settings_alpha_features_description">Hâlâ test edilen özelliklerin ayarlarını gösterir. Bu özellikler eksik veya güvenilmez olabilir.</string>
     <string name="settings_record_head_tracker_input">Baş takip cihazı verilerini kaydet</string>
@@ -456,7 +462,6 @@
     <string name="settings_debug_heading">Hata ayıklama seçenekleri</string>
     <string name="settings_search_results_language">Arama dili</string>
     <string name="settings_search_results_language_description">Çevrimiçi arama, sonucun yerel dilini kullanabilir ya da sonuçları İngilizce, Fransızca veya Almanca döndürmeye zorlanabilir.</string>
-    <string name="menu_share_recorded_route">Seyahat kaydını paylaş</string>
     <string name="confect_name_to_via">%3$s üzerinden %2$s'{A} giden %1$s</string>
     <string name="confect_name_to">%1$s'{DAn} %2$s'{A}</string>
     <string name="confect_name_joins">%2$s ile %3$s'{I} birleştiren %1$s</string>
@@ -527,6 +532,7 @@
     <string name="new_version_info_text">Yeni sürüm bilgileri</string>
     <string name="new_version_info_completed">Yeni sürüm iletişim kutusunu kapat</string>
     <string name="menu_open_source_licenses">Açık kaynak lisansları</string>
+    <string name="menu_privacy_policy">Gizlilik politikası</string>
     <string name="new_version_info_details">
 Bu, birçok iyileştirme ve değişiklik içeren büyük bir Soundscape Beta sürümüdür.
 
@@ -1370,6 +1376,8 @@ Ne kadar küçük olursa olsun karşılaştığınız sorunları lütfen ana men
     <string name="menu_main_menu">Üst Menü</string>
     <string name="first_launch_permissions_record_audio">Ses kaydı</string>
     <string name="first_launch_permissions_required_for_voice_control">Bu izin isteğe bağlıdır, ancak uygulamayı sesli komutlarla kontrol etmek istiyorsanız gereklidir</string>
+    <string name="first_launch_permissions_physical_activity">Fiziksel aktivite</string>
+    <string name="first_launch_permissions_physical_activity_disclosure">Gerekli. Soundscape, örneğin bir araçtan indiğinizde ya da durduğunuzda, yürüyüp yürümediğinizi anlamak için telefonunuzun adım sayarını kullanır. Adım verileriniz telefonunuzda kalır.</string>
     <string name="menu_media_controls">Medya Kontrolleri</string>
     <string name="settings_section_media_controls">Medya Kontrolleri Modu</string>
     <string name="settings_section_media_controls_description">Bu ayar, kulaklığınızdaki veya uzaktan kumandanızdaki medya kontrol düğmelerinin nasıl çalışacağını belirler.</string>
@@ -1546,7 +1554,7 @@ Ne kadar küçük olursa olsun karşılaştığınız sorunları lütfen ana men
     <string name="directions_away_from_settlement">%1$s'{DAn} uzaklaşıyorsunuz, %2$s arkanızda</string>
     <string name="directions_near_settlement_inline">%1$s yakınında</string>
     <string name="directions_close_to_settlement_inline">%1$s'{A} yakın</string>
-    <string name="directions_generic_train">tren</string>
+    <string name="directions_generic_train">demiryolu</string>
     <string name="directions_crossing_waterway">%1$s üzerinden geçiliyor</string>
     <string name="directions_crossing_railway_generic">Demiryolunun üzerinden geçiliyor</string>
     <string name="directions_going_under_railway">%1$s altından geçiliyor</string>
@@ -1561,6 +1569,9 @@ Ne kadar küçük olursa olsun karşılaştığınız sorunları lütfen ana men
     <string name="directions_cardinal_north_west_bound">Kuzeybatı yönü</string>
     <string name="first_launch_permissions_granted">İzin verildi</string>
     <string name="first_launch_permissions_not_granted">Henüz verilmedi</string>
+    <string name="first_launch_permissions_denied">Reddedildi. Ayarlar’da izin vermek için dokunun.</string>
+    <string name="first_launch_permissions_location_always">iOS konumunuzu sorduğunda “Uygulamayı Kullanırken İzin Ver” seçeneğini seçin. Daha sonra iOS, uygulamayı kullanmadığınız zamanlarda da Soundscape'in konumunuzu kullanıp kullanamayacağını soracak. “Her Zaman İzin Ver Olarak Değiştir” seçeneğini seçin, aksi takdirde telefonunuz kilitliyken Soundscape çalışmayı durdurur.</string>
+    <string name="first_launch_permissions_location_denied">“Her Zaman” olarak ayarlanmamış. Ayarlar’ı açmak için dokunun, ardından “Konum” öğesini seçin, “Her Zaman” seçeneğini işaretleyin ve “Tam Konum” ayarını açın.</string>
     <string name="menu_manage_locale">Yerel ayar</string>
     <string name="talkback_double_tap_template">%1$s için çift dokunun</string>
     <string name="callouts_audio_beacon_distance">İşaret şu anda %1$s uzaklıkta</string>
@@ -1629,10 +1640,10 @@ Ne kadar küçük olursa olsun karşılaştığınız sorunları lütfen ana men
     <string name="callouts_bus_and_tram_stops">Otobüs ve Tramvay Durakları</string>
     <string name="callouts_bus_and_tram_stops_description">Yanlarından geçerken otobüs ve tramvay duraklarını duyur</string>
     <string name="directions_approaching_name">%1$s'{A} yaklaşılıyor</string>
-    <string name="directions_generic_tram">tramvay</string>
+    <string name="directions_generic_tram">tramvay hattı</string>
     <string name="ios_permission_location_when_in_use">Soundscape, sesli gezinme sağlamak ve çevrenizi betimlemek için konumunuza ihtiyaç duyar.</string>
     <string name="ios_permission_location_always">Soundscape, uygulama arka plandayken bile sesli gezinme sağlamak için konumunuza ihtiyaç duyar.</string>
-    <string name="ios_permission_motion">Soundscape, baktığınız yönü algılamak ve sesli anonsları çevrenize göre yönlendirmek için hareket verilerini kullanır.</string>
+    <string name="ios_permission_motion">Soundscape, baktığınız yönü algılamak, ne zaman yürüdüğünüzü anlamak ve sesli anonsları çevrenize göre yönlendirmek için hareket verilerini kullanır.</string>
     <string name="ios_permission_bluetooth">Soundscape, baş takibi olan kulaklıkları ve diğer ses cihazlarını bulup bunlara bağlanmak için Bluetooth kullanır.</string>
     <string name="route_detail_edit_remove_waypoint_hint">bu ara noktayı rotadan kaldırmak</string>
     <string name="route_detail_edit_remove_waypoint_alert_message">%1$s bu rotadan kaldırılacak. Kayıtlı noktanın kendisi silinmeyecek. Devam etmek istiyor musunuz?</string>

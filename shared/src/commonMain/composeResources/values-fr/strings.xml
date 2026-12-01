@@ -9,6 +9,7 @@
     <string name="settings_about_app">À propos de Soundscape</string>
     <string name="voice_settings_speaking_rate">Débit vocal</string>
     <string name="voice_voices">Voix</string>
+    <string name="voice_other_voices">Autres voix</string>
     <string name="beacon_settings_style">Styles de balises sonores</string>
     <string name="beacon_styles_current">Actuelle</string>
     <string name="beacon_styles_original">Original</string>
@@ -509,12 +510,12 @@
     <string name="settings_use_value">utiliser</string>
     <string name="street_preview_exit">Quitter la simulation d’emplacement</string>
     <string name="settings_travel_recording">Activer l’enregistrement des voyages</string>
+    <string name="settings_travel_recording_description">Conserve un historique de vos déplacements de la dernière heure, pour nous aider à analyser les problèmes. Il reste sur votre téléphone, sauf si vous choisissez de le joindre quand vous contactez le support.</string>
     <string name="settings_alpha_features">Activer les fonctionnalités de test alpha</string>
     <string name="settings_alpha_features_description">Affiche les réglages des fonctionnalités encore en cours de test. Elles peuvent être incomplètes ou peu fiables.</string>
     <string name="settings_record_head_tracker_input">Enregistrer les données du capteur de suivi de la tête</string>
     <string name="settings_record_head_tracker_input_description">Ajoute aux enregistrements des voyages tout ce qu’envoie le capteur de suivi de la tête, afin de pouvoir rejouer exactement une marche lors du débogage. Avec un capteur WitMotion, les enregistrements grossissent d’environ 20 Mo par heure de marche.</string>
     <string name="settings_debug_heading">Options de débogage</string>
-    <string name="menu_share_recorded_route">Partager l’enregistrement du voyage</string>
     <string name="confect_name_to_via">%1$s menant {fr:à %2$s} via %3$s</string>
     <string name="confect_name_to">%1$s menant {fr:à %2$s}</string>
     <string name="confect_name_joins">%1$s qui relie %2$s et %3$s</string>
@@ -528,6 +529,10 @@
     <string name="settings_units_metric">Métrique (Mètres)</string>
     <string name="voice_engine">Moteur de synthèse vocale</string>
     <string name="menu_contact_support">Contacter le support</string>
+    <string name="contact_support_recording_title">Joindre l’enregistrement de votre voyage ?</string>
+    <string name="contact_support_recording_message">L’enregistrement de votre voyage retrace vos déplacements de la dernière heure. Le joindre à votre e-mail nous aide à comprendre le problème.</string>
+    <string name="contact_support_recording_include">Joindre l’enregistrement</string>
+    <string name="contact_support_recording_exclude">Ne pas joindre</string>
     <string name="permissions_required">L’application nécessite les autorisations de localisation pour fonctionner.</string>
     <string name="permissions_button">Modifiez les autorisations dans les paramètres de l’application</string>
     <string name="first_launch_change_language">Changer de langue</string>
@@ -604,6 +609,7 @@ Nous cherchons toujours à améliorer nos traductions, et sur le même site web 
 Merci de continuer à nous signaler tout problème, aussi minime soit-il, via « Contacter le support » dans le menu principal.
 </string>
     <string name="menu_open_source_licenses">Licences open source</string>
+    <string name="menu_privacy_policy">Politique de confidentialité</string>
     <string name="osm_tag_ferry_terminal">Terminal de ferry</string>
     <string name="osm_tag_ferry_terminal_named">Terminal de ferry %1$s</string>
     <string name="osm_office">Bureau</string>
@@ -1374,6 +1380,8 @@ Merci de continuer à nous signaler tout problème, aussi minime soit-il, via «
     <string name="menu_main_menu">Menu principal</string>
     <string name="first_launch_permissions_record_audio">Enregistrer l’audio</string>
     <string name="first_launch_permissions_required_for_voice_control">Cette autorisation est facultative, mais requise si vous souhaitez utiliser des commandes vocales pour contrôler l’application</string>
+    <string name="first_launch_permissions_physical_activity">Activité physique</string>
+    <string name="first_launch_permissions_physical_activity_disclosure">Obligatoire. Soundscape utilise le podomètre de votre téléphone pour savoir quand vous marchez, par exemple quand vous êtes descendu d’un véhicule ou que vous vous êtes arrêté. Les données de vos pas restent sur votre téléphone.</string>
     <string name="menu_media_controls">Contrôles multimédias</string>
     <string name="settings_section_media_controls">Mode des contrôles multimédias</string>
     <string name="settings_section_media_controls_description">Ce réglage détermine le fonctionnement des boutons de contrôle multimédia de votre casque ou de votre télécommande.</string>
@@ -1562,7 +1570,7 @@ Merci de continuer à nous signaler tout problème, aussi minime soit-il, via «
     <string name="directions_away_from_settlement">en s’éloignant {fr:de %1$s}, à %2$s derrière vous</string>
     <string name="directions_near_settlement_inline">près {fr:de %1$s}</string>
     <string name="directions_close_to_settlement_inline">près {fr:de %1$s}</string>
-    <string name="directions_generic_train">le train</string>
+    <string name="directions_generic_train">la voie ferrée</string>
     <string name="directions_crossing_waterway">Passage au-dessus {fr:de %1$s}</string>
     <string name="directions_crossing_railway_generic">Passage au-dessus de la voie ferrée</string>
     <string name="directions_going_under_railway">Passage {fr:sous %1$s}</string>
@@ -1577,6 +1585,9 @@ Merci de continuer à nous signaler tout problème, aussi minime soit-il, via «
     <string name="directions_cardinal_north_west_bound">Direction nord-ouest</string>
     <string name="first_launch_permissions_granted">Autorisation accordée</string>
     <string name="first_launch_permissions_not_granted">Pas encore accordée</string>
+    <string name="first_launch_permissions_denied">Refusée. Touchez pour l’autoriser dans Réglages.</string>
+    <string name="first_launch_permissions_location_always">Lorsque iOS vous demande l’accès à votre position, choisissez « Autoriser lorsque l’app est active ». Plus tard, iOS vous demandera si Soundscape peut aussi utiliser votre position lorsque vous n’utilisez pas l’application. Choisissez « Passer à “Toujours autoriser” », sinon Soundscape cessera de fonctionner lorsque votre téléphone sera verrouillé.</string>
+    <string name="first_launch_permissions_location_denied">Pas réglée sur « Toujours ». Touchez pour ouvrir Réglages, puis choisissez « Position », sélectionnez « Toujours » et activez « Position exacte ».</string>
     <string name="talkback_double_tap_template">Appuyez deux fois pour %1$s</string>
     <string name="menu_manage_locale">Paramètres régionaux</string>
     <string name="callouts_audio_beacon_distance">La balise sonore se trouve actuellement à %1$s</string>
@@ -1645,10 +1656,10 @@ Merci de continuer à nous signaler tout problème, aussi minime soit-il, via «
     <string name="callouts_bus_and_tram_stops">Arrêts de bus et de tram</string>
     <string name="callouts_bus_and_tram_stops_description">Annoncer les arrêts de bus et de tram lorsque vous passez à côté</string>
     <string name="directions_approaching_name">Vous approchez {fr:de %1$s}</string>
-    <string name="directions_generic_tram">le tram</string>
+    <string name="directions_generic_tram">la ligne de tramway</string>
     <string name="ios_permission_location_when_in_use">Soundscape a besoin de votre position pour fournir la navigation audio et décrire votre environnement.</string>
     <string name="ios_permission_location_always">Soundscape a besoin de votre position pour fournir la navigation audio même lorsque l’application est en arrière-plan.</string>
-    <string name="ios_permission_motion">Soundscape utilise les données de mouvement pour détecter la direction dans laquelle vous êtes tourné et orienter les annonces audio par rapport à votre environnement.</string>
+    <string name="ios_permission_motion">Soundscape utilise les données de mouvement pour détecter la direction dans laquelle vous êtes tourné, savoir quand vous marchez et orienter les annonces audio par rapport à votre environnement.</string>
     <string name="ios_permission_bluetooth">Soundscape utilise le Bluetooth pour détecter les casques avec suivi de la tête et les autres appareils audio, et s’y connecter.</string>
     <string name="route_detail_edit_remove_waypoint_hint">retirer cette étape de l’itinéraire</string>
     <string name="route_detail_edit_remove_waypoint_alert_message">L’étape %1$s sera retirée de cet itinéraire. Le marqueur lui-même ne sera pas supprimé. Voulez-vous continuer ?</string>

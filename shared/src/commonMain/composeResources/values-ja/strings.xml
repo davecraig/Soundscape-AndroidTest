@@ -9,6 +9,7 @@
     <string name="settings_about_app">Soundscape について</string>
     <string name="voice_settings_speaking_rate">読み上げ速度</string>
     <string name="voice_voices">声</string>
+    <string name="voice_other_voices">その他の声</string>
     <string name="beacon_settings_style">音声ビーコンのスタイル</string>
     <string name="beacon_styles_current">最新</string>
     <string name="beacon_styles_original">オリジナル</string>
@@ -486,6 +487,10 @@
     <string name="directions_cardinal_west_abb">西</string>
     <string name="directions_cardinal_north_west_abb">北西</string>
     <string name="menu_contact_support">サポートに連絡</string>
+    <string name="contact_support_recording_title">移動の記録を添付しますか？</string>
+    <string name="contact_support_recording_message">移動の記録には、過去 1 時間にどこにいたかが含まれています。メールに添付していただくと、問題の把握に役立ちます。</string>
+    <string name="contact_support_recording_include">記録を添付</string>
+    <string name="contact_support_recording_exclude">添付しない</string>
     <string name="permissions_required">アプリを実行するには位置情報の許可が必要です。</string>
     <string name="permissions_button">アプリの設定で権限を変更する</string>
     <string name="first_launch_change_language">言語を変更</string>
@@ -520,6 +525,7 @@
     <string name="settings_use_value">使用</string>
     <string name="street_preview_exit">位置シミュレーションを終了する</string>
     <string name="settings_travel_recording">移動の記録を有効にする</string>
+    <string name="settings_travel_recording_description">過去 1 時間にどこにいたかを記録し、問題の調査に役立てます。サポートに連絡するときに添付を選ばない限り、記録はお使いのスマートフォンから外に出ません。</string>
     <string name="settings_alpha_features">アルファテスト機能を有効にする</string>
     <string name="settings_alpha_features_description">まだテスト中の機能の設定を表示します。未完成だったり、動作が不安定だったりする場合があります。</string>
     <string name="settings_record_head_tracker_input">ヘッドトラッカーのデータを記録する</string>
@@ -527,7 +533,6 @@
     <string name="settings_show_map">画面に地図を表示する</string>
     <string name="settings_debug_heading">デバッグオプション</string>
     <string name="settings_search_results_language">検索言語</string>
-    <string name="menu_share_recorded_route">移動記録を共有</string>
     <string name="confect_name_to_via">%2$s へ続く%1$s（%3$s 経由）</string>
     <string name="confect_name_to">%1$s から %2$s へ</string>
     <string name="confect_name_joins">%2$s と %3$s を結ぶ %1$s</string>
@@ -596,6 +601,7 @@
 どんなに些細な問題でも、引き続きメインメニューの「サポートに連絡」からご報告ください。
 </string>
     <string name="menu_open_source_licenses">オープンソースライセンス</string>
+    <string name="menu_privacy_policy">プライバシーポリシー</string>
     <string name="osm_tag_ferry_terminal">フェリーターミナル</string>
     <string name="osm_tag_ferry_terminal_named">%1$s フェリーターミナル</string>
     <string name="osm_office">事務所</string>
@@ -1366,6 +1372,8 @@
     <string name="menu_main_menu">トップメニュー</string>
     <string name="first_launch_permissions_record_audio">音声を録音</string>
     <string name="first_launch_permissions_required_for_voice_control">この許可は任意ですが、音声コマンドでアプリを操作したい場合は必要です</string>
+    <string name="first_launch_permissions_physical_activity">身体活動</string>
+    <string name="first_launch_permissions_physical_activity_disclosure">必須です。Soundscape はスマートフォンの歩数計を使って、乗り物から降りたときや立ち止まったときなど、あなたが歩いているかどうかを判断します。歩数のデータはスマートフォンの外に送信されません。</string>
     <string name="menu_media_controls">メディアコントロール</string>
     <string name="settings_section_media_controls">メディアコントロールのモード</string>
     <string name="settings_section_media_controls_description">この設定によって、ヘッドホンやリモコンのメディアコントロールボタンの動作が決まります。</string>
@@ -1545,6 +1553,9 @@
     <string name="directions_cardinal_north_west_bound">北西方面</string>
     <string name="first_launch_permissions_granted">許可済み</string>
     <string name="first_launch_permissions_not_granted">未許可</string>
+    <string name="first_launch_permissions_denied">拒否されています。タップして「設定」で許可してください。</string>
+    <string name="first_launch_permissions_location_always">iOS から位置情報について尋ねられたら、「アプリの使用中は許可」を選択してください。その後、アプリを使用していないときにも Soundscape が位置情報を使用できるようにするかどうか、iOS から尋ねられます。「“常に許可”に変更」を選択してください。選択しないと、スマートフォンがロックされているときに Soundscape が動作しなくなります。</string>
+    <string name="first_launch_permissions_location_denied">「常に」に設定されていません。タップして「設定」を開き、「位置情報」を選択して「常に」を選び、「正確な位置情報」をオンにしてください。</string>
     <string name="talkback_double_tap_template">ダブルタップして%1$s</string>
     <string name="menu_manage_locale">ロケール</string>
     <string name="callouts_audio_beacon_distance">ビーコンまで現在 %1$s です</string>
@@ -1616,7 +1627,7 @@
     <string name="directions_generic_tram">トラム</string>
     <string name="ios_permission_location_when_in_use">Soundscape は、音声ナビを提供し、周囲の状況をお伝えするために位置情報を必要とします。</string>
     <string name="ios_permission_location_always">Soundscape は、アプリがバックグラウンドにあるときも音声ナビを提供するために位置情報を必要とします。</string>
-    <string name="ios_permission_motion">Soundscape は、あなたが向いている方向を検出し、コールアウトを周囲に合わせて定位するためにモーションデータを使用します。</string>
+    <string name="ios_permission_motion">Soundscape は、あなたが向いている方向を検出し、歩いているかどうかを判断し、コールアウトを周囲に合わせて定位するためにモーションデータを使用します。</string>
     <string name="ios_permission_bluetooth">Soundscape は、ヘッドトラッキング対応ヘッドホンやその他のオーディオ機器を検出して接続するために Bluetooth を使用します。</string>
     <string name="route_detail_edit_remove_waypoint_hint">このウェイポイントをルートから外します</string>
     <string name="route_detail_edit_remove_waypoint_alert_message">%1$s をこのルートから外します。マーカー自体は削除されません。続行しますか?</string>

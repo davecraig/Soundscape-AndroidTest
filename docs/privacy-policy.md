@@ -7,7 +7,7 @@ has_toc: false
 
 # Soundscape Privacy Policy
 
-Last Updated: 17th September 2026
+Last Updated: 25th November 2026
 
 ## Introduction
 Welcome to Soundscape. This Privacy Policy is meant to help you understand what data we collect, why we collect it, and what we do with it. This is important; we hope you will take the time to read it carefully.
@@ -18,6 +18,13 @@ This policy covers the Soundscape app on both Android and iOS. The two apps are 
 Soundscape has no accounts and no sign-in. The markers and routes you create, the settings you choose, and any offline maps you download are stored on your phone. Soundscape never sends them to us, and we have no way to see them.
 
 Your phone's own backup service may copy your markers, routes and settings to your personal cloud account, so that they can be restored if you set up a new phone: this is Google's backup service on Android and iCloud Backup on iOS. Those backups belong to your Google or Apple account rather than to us, we have no access to them, and they are handled under Google's and Apple's own privacy policies. Both services encrypt the backup in transit and while it is stored. On Android it is additionally encrypted with a key derived from your screen lock, which Google cannot read, so a screen lock is worth setting. On iOS the same is true of iCloud Backup only if you have turned on Advanced Data Protection; otherwise Apple holds the keys. You can turn the backup off entirely in your phone's settings.
+
+## Physical activity (step) data
+On phones that have a step counter, Soundscape asks for permission to use it: the "Physical activity" permission on Android, and "Motion & Fitness" on iOS. Soundscape reads how many steps you have taken and when, and uses it only to tell whether you are walking right now - for example, to notice sooner that you have got out of a car or bus, or that you have stopped. It doesn't read any other health or fitness information, and it doesn't count calories, distance or exercise.
+
+Your step data is used on your phone as you go and is not kept. It is never sent to us, and it is not part of the usage information or crash reports described below.
+
+The one exception is a travel recording, a debugging feature you switch on in Settings. While it is on, the recording includes your step counts alongside your locations, and it stays on your phone unless you choose to include it when you contact support (see "Information You Send Us" below). You can turn off travel recording at any time, and you can withdraw the permission in your phone's settings.
 
 ## Information We Collect
 We may collect the following types of information:
@@ -52,7 +59,14 @@ Some of this data is collected via third-party services that have their own Priv
 The map and search servers that Soundscape uses are run by the Scottish Tech Army.
 
 ## Information You Send Us
-If you contact support from within the app, Soundscape prepares an email for you containing details that help us diagnose problems: your device and app version, your audio setup, the offline maps you have downloaded, and your Soundscape settings. Nothing is sent until you send the email yourself, and you can read and edit it first, or delete any part of it you would rather not share.
+If you contact support from within the app, Soundscape prepares an email to us for you to send. Its subject line gives your app version, phone model, operating system version and language, and it has the following attached:
+
+1. **An app debug log** - always attached. It starts with details that help us diagnose problems: your device, your audio setup and screen reader, which permissions Soundscape has, the offline maps you have downloaded, and your Soundscape settings. After that come the most recent messages Soundscape itself has logged while running (up to the last 2,000 lines). These describe what the app was doing, and can include places and locations it was working with, such as a place you searched for. The log contains only Soundscape's own messages, not those of other apps on your phone.
+1. **Your travel recording** - only if you have switched on travel recording in Settings, and only if you agree when Soundscape asks whether to include it. The recording is a GPX file of your locations over up to the last hour, along with the step counts described above. If you choose not to include it, it isn't attached.
+
+On an iPhone with no account set up in the Mail app, Soundscape opens your email app with the device details written into the message itself instead, and nothing can be attached.
+
+Nothing is sent until you send the email yourself. You can read the email first, and remove either attachment or anything else you would rather not share.
 
 ## Information Sharing and Disclosure
 **With your consent**: We may share personal information with third parties outside of Soundscape when we have your consent to do so.

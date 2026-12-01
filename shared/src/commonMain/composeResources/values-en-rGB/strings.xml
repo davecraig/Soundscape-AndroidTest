@@ -9,6 +9,7 @@
     <string name="settings_about_app">About Soundscape</string>
     <string name="voice_settings_speaking_rate">Speaking Rate</string>
     <string name="voice_voices">Voices</string>
+    <string name="voice_other_voices">Other Voices</string>
     <string name="beacon_settings_style">Audio Beacon Styles</string>
     <string name="beacon_styles_current">Current</string>
     <string name="beacon_styles_original">Original</string>
@@ -486,11 +487,11 @@
     <string name="settings_theme_contrast_regular">Regular</string>
     <string name="settings_list_item_description">%1$s is choice %2$s out of %3$s</string>
     <string name="settings_travel_recording">Enable recording of travel</string>
+    <string name="settings_travel_recording_description">Keeps a record of where you have been over the last hour, to help us look into problems. It stays on your phone unless you choose to include it when you contact support.</string>
     <string name="settings_alpha_features">Enable alpha test features</string>
     <string name="settings_alpha_features_description">Show settings for features that are still being tested. They may be incomplete or unreliable.</string>
     <string name="settings_record_head_tracker_input">Record head tracker data</string>
     <string name="settings_record_head_tracker_input_description">Add everything the head tracker sends to travel recordings, so that a walk can be replayed exactly when debugging. With a WitMotion sensor this makes recordings about 20 MB larger for each hour of walking.</string>
-    <string name="menu_share_recorded_route">Share recording of travel</string>
     <string name="settings_theme_contrast">Theme contrast</string>
     <string name="settings_keep_value">keep</string>
     <string name="settings_debug_heading">Debug options</string>
@@ -534,6 +535,10 @@
     <string name="settings_show_map">Show maps on screen</string>
     <string name="settings_search_results_language">Search language</string>
     <string name="menu_contact_support">Contact support</string>
+    <string name="contact_support_recording_title">Include your recorded journey?</string>
+    <string name="contact_support_recording_message">Your travel recording shows where you have been over the last hour. Including it in your email helps us understand the problem.</string>
+    <string name="contact_support_recording_include">Include recording</string>
+    <string name="contact_support_recording_exclude">Don’t include</string>
     <string name="route_detail_action_previous_disabled_hint">Inactive because the route is already at the start</string>
     <string name="route_detail_action_next_disabled_hint">Inactive because the route is already at the end</string>
     <string name="osm_entrance">Entrance</string>
@@ -600,6 +605,7 @@ Please continue to report any problems, however small, through “Contact suppor
     <string name="new_version_info_text">Release Notes</string>
     <string name="new_version_info_completed">Close Release Notes</string>
     <string name="menu_open_source_licenses">Open-source Licences</string>
+    <string name="menu_privacy_policy">Privacy policy</string>
     <string name="osm_tag_ferry_terminal">Ferry Terminal</string>
     <string name="osm_tag_ferry_terminal_named">%1$s Ferry Terminal</string>
     <string name="osm_office">Office</string>
@@ -1370,6 +1376,8 @@ Please continue to report any problems, however small, through “Contact suppor
     <string name="menu_main_menu">Top menu</string>
     <string name="first_launch_permissions_record_audio">Record audio</string>
     <string name="first_launch_permissions_required_for_voice_control">This permission is optional, but required if you want to use voice commands to control the app</string>
+    <string name="first_launch_permissions_physical_activity">Physical activity</string>
+    <string name="first_launch_permissions_physical_activity_disclosure">Required. Soundscape uses your phone’s step counter to tell when you are walking, for example when you have got out of a vehicle or stopped. Your step data stays on your phone.</string>
     <string name="menu_media_controls">Media Controls</string>
     <string name="settings_section_media_controls">Media controls mode</string>
     <string name="settings_section_media_controls_description">This setting controls how the media control buttons on your headphones or remote work.</string>
@@ -1561,6 +1569,9 @@ Please continue to report any problems, however small, through “Contact suppor
     <string name="directions_cardinal_north_west_bound">Northwestbound</string>
     <string name="first_launch_permissions_granted">Permission granted</string>
     <string name="first_launch_permissions_not_granted">Not yet granted</string>
+    <string name="first_launch_permissions_denied">Denied. Tap to allow it in Settings.</string>
+    <string name="first_launch_permissions_location_always">When iOS asks about your location, choose “Allow While Using App”. Later, iOS will ask whether Soundscape can also use your location when you are not using the app. Choose “Change to Always Allow”, otherwise Soundscape stops working when your phone is locked.</string>
+    <string name="first_launch_permissions_location_denied">Not set to Always. Tap to open Settings, then choose Location, select Always and turn on Precise Location.</string>
     <string name="talkback_double_tap_template">Double tap to %1$s</string>
     <string name="menu_manage_locale">Locale</string>
     <string name="callouts_audio_beacon_distance">Beacon is currently %1$s away</string>
@@ -1632,7 +1643,7 @@ Please continue to report any problems, however small, through “Contact suppor
     <string name="directions_generic_tram">tram</string>
     <string name="ios_permission_location_when_in_use">Soundscape needs your location to provide audio navigation and describe your surroundings.</string>
     <string name="ios_permission_location_always">Soundscape needs your location to provide audio navigation even when the app is in the background.</string>
-    <string name="ios_permission_motion">Soundscape uses motion data to detect the direction you are facing and orient audio callouts to your surroundings.</string>
+    <string name="ios_permission_motion">Soundscape uses motion data to detect the direction you are facing, tell when you are walking, and orient audio callouts to your surroundings.</string>
     <string name="ios_permission_bluetooth">Soundscape uses Bluetooth to discover and connect to head-tracking headphones and other audio devices.</string>
     <string name="route_detail_edit_remove_waypoint_hint">remove this waypoint from the route</string>
     <string name="route_detail_edit_remove_waypoint_alert_message">%1$s will be removed from this route. The marker itself will not be deleted. Do you want to continue?</string>

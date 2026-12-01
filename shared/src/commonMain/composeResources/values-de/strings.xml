@@ -9,6 +9,7 @@
     <string name="settings_about_app">Über Soundscape</string>
     <string name="voice_settings_speaking_rate">Sprechgeschwindigkeit</string>
     <string name="voice_voices">Stimmen</string>
+    <string name="voice_other_voices">Sonstige Stimmen</string>
     <string name="beacon_settings_style">Audiobeacon‑Stile</string>
     <string name="beacon_styles_current">Aktuell</string>
     <string name="beacon_styles_original">Original</string>
@@ -490,6 +491,10 @@
     <string name="directions_cardinal_west_abb">W</string>
     <string name="directions_cardinal_north_west_abb">NW</string>
     <string name="menu_contact_support">Support kontaktieren</string>
+    <string name="contact_support_recording_title">Reiseaufzeichnung anhängen?</string>
+    <string name="contact_support_recording_message">Ihre Reiseaufzeichnung zeigt, wo Sie in der letzten Stunde waren. Wenn Sie sie an Ihre E-Mail anhängen, hilft uns das, das Problem zu verstehen.</string>
+    <string name="contact_support_recording_include">Aufzeichnung anhängen</string>
+    <string name="contact_support_recording_exclude">Nicht anhängen</string>
     <string name="permissions_required">Die App benötigt Standortberechtigungen, damit sie ausgeführt werden kann.</string>
     <string name="permissions_button">Ändern Sie die Berechtigungen in den App-Einstellungen</string>
     <string name="first_launch_change_language">Sprache ändern</string>
@@ -524,6 +529,7 @@
     <string name="settings_use_value">verwenden</string>
     <string name="street_preview_exit">Standortsimulation beenden</string>
     <string name="settings_travel_recording">Aufzeichnung von Reisen aktivieren</string>
+    <string name="settings_travel_recording_description">Speichert, wo Sie in der letzten Stunde waren, damit wir Problemen nachgehen können. Die Aufzeichnung bleibt auf Ihrem Telefon, außer Sie hängen sie an, wenn Sie den Support kontaktieren.</string>
     <string name="settings_alpha_features">Funktionen für Alphatests aktivieren</string>
     <string name="settings_alpha_features_description">Zeigt Einstellungen für Funktionen, die noch getestet werden. Sie können unvollständig oder unzuverlässig sein.</string>
     <string name="settings_record_head_tracker_input">Head‑Tracker‑Daten aufzeichnen</string>
@@ -531,7 +537,6 @@
     <string name="settings_show_map">Karten auf dem Bildschirm anzeigen</string>
     <string name="settings_debug_heading">Debug‑Optionen</string>
     <string name="settings_search_results_language">Suchsprache</string>
-    <string name="menu_share_recorded_route">Reiseaufzeichnung teilen</string>
     <string name="confect_name_to_via">%1$s nach %2$s über %3$s</string>
     <string name="confect_name_to">%1$s nach %2$s</string>
     <string name="confect_name_joins">%1$s zwischen %2$s und %3$s</string>
@@ -600,6 +605,7 @@ Wir möchten unsere Übersetzungen ständig verbessern, und auf derselben Websit
 Bitte melden Sie weiterhin alle Probleme, egal wie klein, über „Support kontaktieren“ im Hauptmenü.
 </string>
     <string name="menu_open_source_licenses">Open-Source-Lizenzen</string>
+    <string name="menu_privacy_policy">Datenschutzerklärung</string>
     <string name="osm_tag_ferry_terminal">Fährterminal</string>
     <string name="osm_tag_ferry_terminal_named">Fährterminal %1$s</string>
     <string name="osm_office">Büro</string>
@@ -1370,6 +1376,8 @@ Bitte melden Sie weiterhin alle Probleme, egal wie klein, über „Support konta
     <string name="menu_main_menu">Hauptmenü</string>
     <string name="first_launch_permissions_record_audio">Audio aufnehmen</string>
     <string name="first_launch_permissions_required_for_voice_control">Diese Berechtigung ist optional, wird jedoch benötigt, wenn Sie Sprachbefehle zur Steuerung der App verwenden möchten</string>
+    <string name="first_launch_permissions_physical_activity">Körperliche Aktivität</string>
+    <string name="first_launch_permissions_physical_activity_disclosure">Erforderlich. Soundscape nutzt den Schrittzähler Ihres Telefons, um zu erkennen, wann Sie gehen, zum Beispiel wenn Sie aus einem Fahrzeug ausgestiegen oder stehen geblieben sind. Ihre Schrittdaten bleiben auf Ihrem Telefon.</string>
     <string name="menu_media_controls">Mediensteuerungen</string>
     <string name="settings_section_media_controls">Modus der Mediensteuerung</string>
     <string name="settings_section_media_controls_description">Diese Einstellung legt fest, wie die Mediensteuertasten an Ihren Kopfhörern oder Ihrer Fernbedienung funktionieren.</string>
@@ -1546,7 +1554,7 @@ Bitte melden Sie weiterhin alle Probleme, egal wie klein, über „Support konta
     <string name="directions_away_from_settlement">weg von %1$s, %2$s hinter Ihnen</string>
     <string name="directions_near_settlement_inline">nahe %1$s</string>
     <string name="directions_close_to_settlement_inline">nahe bei %1$s</string>
-    <string name="directions_generic_train">Zug</string>
+    <string name="directions_generic_train">der Bahnstrecke</string>
     <string name="directions_crossing_waterway">Überquerung von %1$s</string>
     <string name="directions_crossing_railway_generic">Überquerung der Eisenbahn</string>
     <string name="directions_going_under_railway">Unterquerung von %1$s</string>
@@ -1561,6 +1569,9 @@ Bitte melden Sie weiterhin alle Probleme, egal wie klein, über „Support konta
     <string name="directions_cardinal_north_west_bound">Richtung Nordwesten</string>
     <string name="first_launch_permissions_granted">Berechtigung erteilt</string>
     <string name="first_launch_permissions_not_granted">Noch nicht erteilt</string>
+    <string name="first_launch_permissions_denied">Abgelehnt. Tippen Sie, um es in den Einstellungen zu erlauben.</string>
+    <string name="first_launch_permissions_location_always">Wenn iOS nach Ihrem Standort fragt, wählen Sie „Beim Verwenden der App erlauben“. Später fragt iOS, ob Soundscape Ihren Standort auch verwenden darf, wenn Sie die App nicht verwenden. Wählen Sie „In ‚Immer erlauben‘ ändern“, sonst funktioniert Soundscape nicht mehr, wenn Ihr Telefon gesperrt ist.</string>
+    <string name="first_launch_permissions_location_denied">Nicht auf „Immer“ eingestellt. Tippen Sie, um die Einstellungen zu öffnen, wählen Sie dann „Ort“, wählen Sie „Immer“ und aktivieren Sie „Genauer Standort“.</string>
     <string name="talkback_double_tap_template">Doppeltippen, um %1$s</string>
     <string name="menu_manage_locale">Gebietsschema</string>
     <string name="callouts_audio_beacon_distance">Das Beacon ist derzeit %1$s entfernt</string>
@@ -1629,10 +1640,10 @@ Bitte melden Sie weiterhin alle Probleme, egal wie klein, über „Support konta
     <string name="callouts_bus_and_tram_stops">Bus- und Straßenbahnhaltestellen</string>
     <string name="callouts_bus_and_tram_stops_description">Bus- und Straßenbahnhaltestellen ansagen, wenn Sie daran vorbeikommen</string>
     <string name="directions_approaching_name">%1$s vor Ihnen</string>
-    <string name="directions_generic_tram">Straßenbahn</string>
+    <string name="directions_generic_tram">der Straßenbahnstrecke</string>
     <string name="ios_permission_location_when_in_use">Soundscape benötigt Ihren Standort, um Audio-Navigation zu bieten und Ihre Umgebung zu beschreiben.</string>
     <string name="ios_permission_location_always">Soundscape benötigt Ihren Standort, um Audio-Navigation auch dann zu bieten, wenn die App im Hintergrund ist.</string>
-    <string name="ios_permission_motion">Soundscape verwendet Bewegungsdaten, um Ihre Blickrichtung zu erkennen und Audio-Hinweise an Ihrer Umgebung auszurichten.</string>
+    <string name="ios_permission_motion">Soundscape verwendet Bewegungsdaten, um Ihre Blickrichtung zu erkennen, festzustellen, wann Sie gehen, und Audio-Hinweise an Ihrer Umgebung auszurichten.</string>
     <string name="ios_permission_bluetooth">Soundscape verwendet Bluetooth, um Kopfhörer mit Head-Tracking und andere Audiogeräte zu finden und sich mit ihnen zu verbinden.</string>
     <string name="route_detail_edit_remove_waypoint_hint">diesen Wegpunkt aus der Route entfernen</string>
     <string name="route_detail_edit_remove_waypoint_alert_message">%1$s wird aus dieser Route entfernt. Die Markierung selbst wird nicht gelöscht. Möchten Sie fortfahren?</string>

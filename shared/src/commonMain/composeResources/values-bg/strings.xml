@@ -38,6 +38,7 @@
     <string name="voice_settings_speaking_rate">Скорост на говора</string>
     <string name="voice_engine">Синтезатор на реч</string>
     <string name="voice_voices">Гласове</string>
+    <string name="voice_other_voices">Други гласове</string>
     <string name="beacon_settings_style">Стилове на аудио маяка</string>
     <string name="beacon_settings_style_description">Изберете стила на аудио маяка, който искате да използвате</string>
     <string name="beacon_styles_current">Текущ</string>
@@ -203,7 +204,7 @@
     <string name="directions_away_from_settlement">далеч от %1$s, на %2$s зад Вас</string>
     <string name="directions_near_settlement_inline">близо до %1$s</string>
     <string name="directions_close_to_settlement_inline">в близост до %1$s</string>
-    <string name="directions_generic_train">влак</string>
+    <string name="directions_generic_train">железопътната линия</string>
     <string name="directions_crossing_waterway">Преминаване над %1$s</string>
     <string name="directions_crossing_railway_generic">Преминаване над жп линията</string>
     <string name="directions_going_under_railway">Преминаване под %1$s</string>
@@ -338,6 +339,7 @@
     <string name="new_version_info_text">Информация за новото издание</string>
     <string name="new_version_info_completed">Затваряне на диалоговия прозорец за новото издание</string>
     <string name="menu_open_source_licenses">Лицензи с отворен код</string>
+    <string name="menu_privacy_policy">Политика за поверителност</string>
     <string name="new_version_info_details">
 Това е голямо бета издание на Soundscape с много подобрения и промени.
 
@@ -1293,6 +1295,10 @@
     <string name="menu_help">Помощ</string>
     <string name="menu_rate">Оценете</string>
     <string name="menu_contact_support">Свързване с поддръжката</string>
+    <string name="contact_support_recording_title">Да се включи ли записът на пътуването?</string>
+    <string name="contact_support_recording_message">Записът на пътуването показва къде сте били през последния час. Ако го включите в имейла си, ще ни помогнете да разберем проблема.</string>
+    <string name="contact_support_recording_include">Включване на записа</string>
+    <string name="contact_support_recording_exclude">Без записа</string>
     <string name="menu_advanced_markers_and_routes">Разширени маркери и маршрути</string>
     <string name="advanced_markers_and_routes_description">Този екран Ви позволява да експортирате или импортирате маркери и маршрути и да изтриете всички съществуващи маркери и маршрути.</string>
     <string name="ui_back_button_title">Назад</string>
@@ -1354,6 +1360,9 @@
     <string name="first_launch_permissions_required">Това разрешение е задължително</string>
     <string name="first_launch_permissions_granted">Разрешението е предоставено</string>
     <string name="first_launch_permissions_not_granted">Все още не е предоставено</string>
+    <string name="first_launch_permissions_denied">Отказано. Докоснете, за да го разрешите от Настройки.</string>
+    <string name="first_launch_permissions_location_always">Когато iOS попита за местоположението Ви, изберете „Позволи при използване“. По-късно iOS ще попита дали Soundscape може да използва местоположението Ви и когато не използвате приложението. Изберете „Промени на: Позволявай винаги“, иначе Soundscape спира да работи, когато телефонът Ви е заключен.</string>
+    <string name="first_launch_permissions_location_denied">Не е зададено „Винаги“. Докоснете, за да отворите Настройки, след това изберете „Местоположение“, изберете „Винаги“ и включете „Точно местоположение“.</string>
     <string name="permissions_required">Приложението изисква разрешения за местоположение, за да може да работи.</string>
     <string name="permissions_button">Промяна на разрешенията в настройките на приложението</string>
     <string name="first_launch_beacon_title">Изберете аудио маяк</string>
@@ -1465,6 +1474,8 @@
     <string name="first_launch_permissions_notification">Известия</string>
     <string name="first_launch_permissions_record_audio">Запис на звук</string>
     <string name="first_launch_permissions_required_for_voice_control">Това разрешение е незадължително, но е необходимо, ако искате да управлявате приложението с гласови команди</string>
+    <string name="first_launch_permissions_physical_activity">Физическа активност</string>
+    <string name="first_launch_permissions_physical_activity_disclosure">Задължително. Soundscape използва брояча на стъпки на телефона Ви, за да разбере кога вървите, например когато сте слезли от превозно средство или сте спрели. Данните за стъпките Ви остават на телефона Ви.</string>
     <string name="battery_optimization_title">Използване на батерията на заден план</string>
     <string name="battery_optimization_message">Soundscape изисква неограничено използване на батерията, за да продължи да предоставя аудио навигация, докато телефонът Ви е заключен. Моля, разрешете неограниченото използване на батерията в следващия диалогов прозорец. Ако затворите Soundscape, всички услуги ще спрат и приложението повече няма да използва батерия.</string>
     <string name="notification_text">Услугата за местоположение на Soundscape работи дори когато телефонът е заключен.</string>
@@ -1496,6 +1507,7 @@
     <string name="settings_use_value">използвай</string>
     <string name="street_preview_exit">Изход от симулацията на местоположение</string>
     <string name="settings_travel_recording">Разреши записване на пътуването</string>
+    <string name="settings_travel_recording_description">Пази запис на местата, където сте били през последния час, за да ни помогне да проучваме проблеми. Остава на телефона Ви, освен ако не решите да го включите, когато се свързвате с поддръжката.</string>
     <string name="settings_alpha_features">Разреши функции за алфа тестване</string>
     <string name="settings_alpha_features_description">Показва настройки за функции, които все още се тестват. Те може да са незавършени или ненадеждни.</string>
     <string name="settings_record_head_tracker_input">Записване на данните от сензора за проследяване на главата</string>
@@ -1517,7 +1529,6 @@
     <string name="settings_debug_heading">Опции за отстраняване на грешки</string>
     <string name="settings_search_results_language">Език на търсенето</string>
     <string name="settings_search_results_language_description">Можете да оставите онлайн търсенето да използва местния език на резултата или да го принудите да връща резултати на английски, френски или немски.</string>
-    <string name="menu_share_recorded_route">Сподели записа на пътуването</string>
     <string name="confect_name_to_via">%1$s към %2$s през %3$s</string>
     <string name="confect_name_to">%1$s към %2$s</string>
     <string name="confect_name_joins">%1$s между %2$s и %3$s</string>
@@ -1629,10 +1640,10 @@
     <string name="callouts_bus_and_tram_stops">Автобусни и трамвайни спирки</string>
     <string name="callouts_bus_and_tram_stops_description">Съобщаване на автобусните и трамвайните спирки, покрай които минавате</string>
     <string name="directions_approaching_name">Приближаване към %1$s</string>
-    <string name="directions_generic_tram">трамвай</string>
+    <string name="directions_generic_tram">трамвайната линия</string>
     <string name="ios_permission_location_when_in_use">Soundscape се нуждае от местоположението Ви, за да предоставя аудио навигация и да описва околността Ви.</string>
     <string name="ios_permission_location_always">Soundscape се нуждае от местоположението Ви, за да предоставя аудио навигация дори когато приложението е на заден план.</string>
-    <string name="ios_permission_motion">Soundscape използва данни за движение, за да определи посоката, в която сте обърнати, и да насочи аудио съобщенията спрямо околността Ви.</string>
+    <string name="ios_permission_motion">Soundscape използва данни за движение, за да определи посоката, в която сте обърнати, да разбере кога вървите и да насочи аудио съобщенията спрямо околността Ви.</string>
     <string name="ios_permission_bluetooth">Soundscape използва Bluetooth, за да открива слушалки с проследяване на главата и други аудио устройства и да се свързва с тях.</string>
     <string name="route_detail_edit_remove_waypoint_hint">премахване на тази пътна точка от маршрута</string>
     <string name="route_detail_edit_remove_waypoint_alert_message">%1$s ще се премахне от този маршрут. Самият маркер няма да бъде изтрит. Искате ли да продължите?</string>

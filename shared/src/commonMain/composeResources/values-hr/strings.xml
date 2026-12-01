@@ -769,6 +769,7 @@
     <string name="voice_settings_speaking_rate">Brzina govora</string>
     <string name="voice_engine">Sustav pretvorbe teksta u govor</string>
     <string name="voice_voices">Glasovi</string>
+    <string name="voice_other_voices">Ostali glasovi</string>
     <string name="beacon_settings_style">Stilovi zvučnog svjetionika</string>
     <string name="beacon_settings_style_description">Odaberite stil zvučnog svjetionika koji želite koristiti</string>
     <string name="beacon_styles_current">Trenutačni</string>
@@ -934,7 +935,7 @@
     <string name="directions_away_from_settlement">udaljavanje od %1$s, %2$s iza vas</string>
     <string name="directions_near_settlement_inline">blizu %1$s</string>
     <string name="directions_close_to_settlement_inline">u blizini %1$s</string>
-    <string name="directions_generic_train">vlaku</string>
+    <string name="directions_generic_train">pruzi</string>
     <string name="directions_crossing_waterway">Prolazak iznad %1$s</string>
     <string name="directions_crossing_railway_generic">Prolazak iznad željezničke pruge</string>
     <string name="directions_going_under_railway">Prolazak ispod %1$s</string>
@@ -1113,6 +1114,10 @@
     <string name="menu_help">Pomoć</string>
     <string name="menu_rate">Ocijeni</string>
     <string name="menu_contact_support">Kontaktiraj podršku</string>
+    <string name="contact_support_recording_title">Priložiti snimku putovanja?</string>
+    <string name="contact_support_recording_message">Snimka putovanja pokazuje gdje ste bili tijekom posljednjeg sata. Ako je priložite e-poruci, pomoći ćete nam da razumijemo problem.</string>
+    <string name="contact_support_recording_include">Priloži snimku</string>
+    <string name="contact_support_recording_exclude">Nemoj priložiti</string>
     <string name="menu_advanced_markers_and_routes">Napredne postavke oznaka i ruta</string>
     <string name="advanced_markers_and_routes_description">Ovaj zaslon omogućuje vam izvoz ili uvoz oznaka i ruta te brisanje svih postojećih oznaka i ruta.</string>
     <string name="ui_back_button_title">Natrag</string>
@@ -1174,6 +1179,9 @@
     <string name="first_launch_permissions_required">Ova dozvola je obavezna</string>
     <string name="first_launch_permissions_granted">Dozvola odobrena</string>
     <string name="first_launch_permissions_not_granted">Još nije odobrena</string>
+    <string name="first_launch_permissions_denied">Odbijena. Dodirnite da je dopustite u Postavkama.</string>
+    <string name="first_launch_permissions_location_always">Kada vas iOS pita za lokaciju, odaberite „Dozvoli tijekom uporabe aplikacije”. Kasnije će vas iOS pitati smije li Soundscape upotrebljavati vašu lokaciju i kada ne upotrebljavate aplikaciju. Odaberite „Promijeni u ‘Uvijek dozvoli’”, inače Soundscape prestaje raditi kada je telefon zaključan.</string>
+    <string name="first_launch_permissions_location_denied">Nije postavljeno na „Uvijek”. Dodirnite da biste otvorili Postavke, zatim odaberite „Lokacija”, odaberite „Uvijek” i uključite „Precizna lokacija”.</string>
     <string name="permissions_required">Aplikaciji su za rad potrebne dozvole za lokaciju.</string>
     <string name="permissions_button">Promijeni dozvole u postavkama aplikacije</string>
     <string name="first_launch_beacon_title">Odaberite zvučni svjetionik</string>
@@ -1285,6 +1293,8 @@
     <string name="first_launch_permissions_notification">Obavijesti</string>
     <string name="first_launch_permissions_record_audio">Snimanje zvuka</string>
     <string name="first_launch_permissions_required_for_voice_control">Ova dozvola nije obavezna, ali je potrebna ako želite koristiti glasovne naredbe za upravljanje aplikacijom</string>
+    <string name="first_launch_permissions_physical_activity">Tjelesna aktivnost</string>
+    <string name="first_launch_permissions_physical_activity_disclosure">Obavezno. Soundscape koristi brojač koraka na vašem telefonu kako bi prepoznao kada hodate, primjerice kada ste izašli iz vozila ili stali. Podaci o vašim koracima ostaju na vašem telefonu.</string>
     <string name="battery_optimization_title">Potrošnja baterije u pozadini</string>
     <string name="battery_optimization_message">Soundscapeu je potrebna neograničena potrošnja baterije kako bi mogao nastaviti pružati zvučnu navigaciju dok je telefon zaključan. Dopustite neograničenu potrošnju baterije u sljedećem dijaloškom okviru. Ako zatvorite Soundscape, sve usluge će se zaustaviti i aplikacija više neće trošiti bateriju.</string>
     <string name="notification_text">Usluga lokacije Soundscapea radi čak i kada je telefon zaključan.</string>
@@ -1316,6 +1326,7 @@
     <string name="settings_use_value">koristi</string>
     <string name="street_preview_exit">Izađi iz simulacije lokacije</string>
     <string name="settings_travel_recording">Omogući snimanje putovanja</string>
+    <string name="settings_travel_recording_description">Čuva zapis o tome gdje ste bili tijekom posljednjeg sata kako bi nam pomogao istražiti probleme. Ostaje na vašem telefonu, osim ako ga odlučite priložiti kada kontaktirate podršku.</string>
     <string name="settings_alpha_features">Omogući značajke za alfa testiranje</string>
     <string name="settings_alpha_features_description">Prikazuje postavke značajki koje se još testiraju. Mogu biti nedovršene ili nepouzdane.</string>
     <string name="settings_record_head_tracker_input">Snimaj podatke senzora praćenja pokreta glave</string>
@@ -1337,7 +1348,6 @@
     <string name="settings_debug_heading">Opcije za otklanjanje pogrešaka</string>
     <string name="settings_search_results_language">Jezik pretraživanja</string>
     <string name="settings_search_results_language_description">Možete dopustiti internetskom pretraživanju da koristi lokalni jezik rezultata ili ga prisiliti da vraća rezultate na engleskom, francuskom ili njemačkom jeziku.</string>
-    <string name="menu_share_recorded_route">Podijeli snimku putovanja</string>
     <string name="confect_name_to_via">%1$s do %2$s preko %3$s</string>
     <string name="confect_name_to">%1$s do %2$s</string>
     <string name="confect_name_joins">%1$s koji spaja %2$s i %3$s</string>
@@ -1410,6 +1420,7 @@
     <string name="new_version_info_text">Informacije o novom izdanju</string>
     <string name="new_version_info_completed">Zatvori dijaloški okvir o novom izdanju</string>
     <string name="menu_open_source_licenses">Licence otvorenog koda</string>
+    <string name="menu_privacy_policy">Pravila o privatnosti</string>
     <string name="new_version_info_details">
 Ovo je veliko beta izdanje aplikacije Soundscape s mnogo poboljšanja i promjena.
 
@@ -1645,10 +1656,10 @@ Molimo vas da nam i dalje prijavljujete sve probleme, koliko god bili mali, pute
     <string name="callouts_bus_and_tram_stops">Autobusna i tramvajska stajališta</string>
     <string name="callouts_bus_and_tram_stops_description">Najavi autobusna i tramvajska stajališta dok prolazite pored njih</string>
     <string name="directions_approaching_name">Približavanje %1$s</string>
-    <string name="directions_generic_tram">tramvaju</string>
+    <string name="directions_generic_tram">tramvajskoj pruzi</string>
     <string name="ios_permission_location_when_in_use">Soundscapeu je potrebna vaša lokacija kako bi pružao zvučnu navigaciju i opisivao vašu okolinu.</string>
     <string name="ios_permission_location_always">Soundscapeu je potrebna vaša lokacija kako bi pružao zvučnu navigaciju i kada je aplikacija u pozadini.</string>
-    <string name="ios_permission_motion">Soundscape koristi podatke o pokretu kako bi otkrio smjer u kojem ste okrenuti i uskladio zvučne najave s vašom okolinom.</string>
+    <string name="ios_permission_motion">Soundscape koristi podatke o pokretu kako bi otkrio smjer u kojem ste okrenuti, prepoznao kada hodate i uskladio zvučne najave s vašom okolinom.</string>
     <string name="ios_permission_bluetooth">Soundscape koristi Bluetooth za pronalaženje slušalica s praćenjem pokreta glave i drugih zvučnih uređaja te povezivanje s njima.</string>
     <string name="route_detail_edit_remove_waypoint_hint">uklonili ovu putnu točku s rute</string>
     <string name="route_detail_edit_remove_waypoint_alert_message">Putna točka %1$s bit će uklonjena s ove rute. Sama oznaka neće biti izbrisana. Želite li nastaviti?</string>

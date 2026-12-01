@@ -273,6 +273,13 @@ import org.scottishtecharmy.soundscape.ui.theme.SoundscapeTheme
     device = "id:small_phone"
 )
 @Preview(
+    name = "lt",
+    locale = "lt",
+    group = "Language",
+    showBackground = true,
+    device = "id:small_phone"
+)
+@Preview(
     name = "mr",
     locale = "mr",
     group = "Language",
@@ -605,6 +612,13 @@ const val TALL_DEVICE = "spec:width=360dp,height=2000dp,dpi=320"
 @Preview(
     name = "ko",
     locale = "ko",
+    group = "Language",
+    showBackground = true,
+    device = TALL_DEVICE
+)
+@Preview(
+    name = "lt",
+    locale = "lt",
     group = "Language",
     showBackground = true,
     device = TALL_DEVICE
@@ -945,7 +959,7 @@ private fun BaseHomePreview(state: HomeState) {
         getCurrentLocationDescription = { previewLocation("Current location") },
         rateSoundscape = {},
         contactSupport = {},
-        shareRecording = {},
+        saveLastJourney = {},
         toggleTutorial = {},
         tutorialRunning = false,
         recordingEnabled = false,
@@ -1069,12 +1083,11 @@ fun PreviewDrawerContent() {
         onNavigate = {},
         rateSoundscape = {},
         contactSupport = {},
-        shareRecording = {},
+        saveLastJourney = {},
         offlineMaps = {},
         toggleTutorial = {},
         tutorialRunning = false,
         recordingEnabled = false,
-        newReleaseDialog = null,
     )
 }
 

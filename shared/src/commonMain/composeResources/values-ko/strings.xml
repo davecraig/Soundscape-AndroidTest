@@ -38,6 +38,7 @@
     <string name="voice_settings_speaking_rate">말하기 속도</string>
     <string name="voice_engine">텍스트 음성 변환 엔진</string>
     <string name="voice_voices">음성</string>
+    <string name="voice_other_voices">기타 음성</string>
     <string name="beacon_settings_style">오디오 비콘 스타일</string>
     <string name="beacon_settings_style_description">사용할 오디오 비콘의 스타일을 선택하세요</string>
     <string name="beacon_styles_current">현재</string>
@@ -352,6 +353,10 @@
     <string name="menu_help">도움말</string>
     <string name="menu_rate">평가하기</string>
     <string name="menu_contact_support">지원팀에 문의</string>
+    <string name="contact_support_recording_title">이동 기록을 첨부할까요?</string>
+    <string name="contact_support_recording_message">이동 기록에는 지난 1시간 동안 어디에 있었는지가 담겨 있습니다. 이메일에 첨부해 주시면 문제를 파악하는 데 도움이 됩니다.</string>
+    <string name="contact_support_recording_include">기록 첨부</string>
+    <string name="contact_support_recording_exclude">첨부 안 함</string>
     <string name="menu_advanced_markers_and_routes">마커 및 경로 고급 설정</string>
     <string name="advanced_markers_and_routes_description">이 화면에서는 마커와 경로를 내보내거나 가져올 수 있으며, 기존의 모든 마커와 경로를 삭제할 수 있습니다.</string>
     <string name="ui_back_button_title">뒤로</string>
@@ -413,6 +418,9 @@
     <string name="first_launch_permissions_required">이 권한은 필수입니다</string>
     <string name="first_launch_permissions_granted">권한이 허용됨</string>
     <string name="first_launch_permissions_not_granted">아직 허용되지 않음</string>
+    <string name="first_launch_permissions_denied">거부됨. 탭하여 설정에서 허용하세요.</string>
+    <string name="first_launch_permissions_location_always">iOS에서 위치에 대해 물으면 ‘앱을 사용하는 동안 허용’을 선택하세요. 나중에 iOS에서 앱을 사용하지 않을 때도 Soundscape가 위치를 사용할 수 있게 할지 묻습니다. 이때 ‘항상 허용으로 변경’을 선택하세요. 그렇지 않으면 휴대폰이 잠겨 있을 때 Soundscape가 작동하지 않습니다.</string>
+    <string name="first_launch_permissions_location_denied">‘항상’으로 설정되어 있지 않습니다. 탭하여 설정을 열고 ‘위치’를 선택한 다음 ‘항상’을 선택하고 ‘정확한 위치’를 켜세요.</string>
     <string name="permissions_required">이 앱을 실행하려면 위치 권한이 필요합니다.</string>
     <string name="permissions_button">앱 설정에서 권한 변경하기</string>
     <string name="first_launch_beacon_title">오디오 비콘 선택</string>
@@ -524,6 +532,8 @@
     <string name="first_launch_permissions_notification">알림</string>
     <string name="first_launch_permissions_record_audio">오디오 녹음</string>
     <string name="first_launch_permissions_required_for_voice_control">이 권한은 선택 사항이지만, 음성 명령으로 앱을 제어하려면 필요합니다</string>
+    <string name="first_launch_permissions_physical_activity">신체 활동</string>
+    <string name="first_launch_permissions_physical_activity_disclosure">필수입니다. Soundscape는 휴대전화의 걸음 수 측정기를 사용해 차량에서 내렸거나 멈춰 섰을 때처럼 사용자가 걷고 있는지를 파악합니다. 걸음 데이터는 휴대전화에만 저장됩니다.</string>
     <string name="battery_optimization_title">백그라운드 배터리 사용</string>
     <string name="battery_optimization_message">Soundscape는 휴대폰이 잠겨 있을 때도 오디오 내비게이션을 계속 제공하기 위해 배터리 사용 제한 없음이 필요합니다. 다음 대화 상자에서 배터리 사용 제한 없음을 허용해 주세요. Soundscape를 종료하면 모든 서비스가 중지되며 앱은 더 이상 배터리를 사용하지 않습니다.</string>
     <string name="notification_text">Soundscape 위치 서비스는 휴대폰이 잠겨 있을 때도 실행됩니다.</string>
@@ -555,6 +565,7 @@
     <string name="settings_use_value">사용</string>
     <string name="street_preview_exit">위치 시뮬레이션 종료</string>
     <string name="settings_travel_recording">이동 기록 사용</string>
+    <string name="settings_travel_recording_description">지난 1시간 동안 어디에 있었는지 기록하여 문제를 조사하는 데 도움을 줍니다. 지원팀에 문의할 때 첨부하기로 선택하지 않는 한 기록은 휴대전화에만 저장됩니다.</string>
     <string name="settings_alpha_features">알파 테스트 기능 사용</string>
     <string name="settings_alpha_features_description">아직 테스트 중인 기능의 설정을 표시합니다. 완성되지 않았거나 불안정할 수 있습니다.</string>
     <string name="settings_record_head_tracker_input">헤드 트래커 데이터 기록</string>
@@ -576,7 +587,6 @@
     <string name="settings_debug_heading">디버그 옵션</string>
     <string name="settings_search_results_language">검색 언어</string>
     <string name="settings_search_results_language_description">온라인 검색이 결과의 현지 언어를 사용하도록 하거나, 영어, 프랑스어, 독일어로 반환하도록 강제할 수 있습니다.</string>
-    <string name="menu_share_recorded_route">이동 기록 공유</string>
     <string name="confect_name_to_via">%3$s을(를) 지나 %2$s(으)로 이어지는 %1$s</string>
     <string name="confect_name_to">%2$s(으)로 이어지는 %1$s</string>
     <string name="confect_name_joins">%2$s과(와) %3$s을(를) 연결하는 %1$s</string>
@@ -649,6 +659,7 @@
     <string name="new_version_info_text">새 버전 정보</string>
     <string name="new_version_info_completed">새 버전 안내 창 닫기</string>
     <string name="menu_open_source_licenses">오픈소스 라이선스</string>
+    <string name="menu_privacy_policy">개인정보처리방침</string>
     <string name="new_version_info_details">
 이번 버전은 많은 개선 사항과 변경 사항이 포함된 Soundscape의 대규모 베타 릴리스입니다.
 
@@ -1616,7 +1627,7 @@
     <string name="directions_generic_tram">트램</string>
     <string name="ios_permission_location_when_in_use">Soundscape는 오디오 내비게이션을 제공하고 주변 환경을 설명하기 위해 위치 정보가 필요합니다.</string>
     <string name="ios_permission_location_always">Soundscape는 앱이 백그라운드에 있을 때도 오디오 내비게이션을 제공하기 위해 위치 정보가 필요합니다.</string>
-    <string name="ios_permission_motion">Soundscape는 동작 데이터를 사용하여 사용자가 향하는 방향을 감지하고 오디오 안내를 주변 환경에 맞춰 배치합니다.</string>
+    <string name="ios_permission_motion">Soundscape는 동작 데이터를 사용하여 사용자가 향하는 방향을 감지하고, 걷고 있는지 파악하며, 오디오 안내를 주변 환경에 맞춰 배치합니다.</string>
     <string name="ios_permission_bluetooth">Soundscape는 블루투스를 사용하여 헤드 트래킹 헤드폰 및 기타 오디오 기기를 검색하고 연결합니다.</string>
     <string name="route_detail_edit_remove_waypoint_hint">이 경유지를 경로에서 제거하기</string>
     <string name="route_detail_edit_remove_waypoint_alert_message">%1$s 경유지가 이 경로에서 제거됩니다. 마커 자체는 삭제되지 않습니다. 계속하시겠습니까?</string>

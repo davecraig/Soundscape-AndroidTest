@@ -22,14 +22,29 @@ Las notas de versiones anteriores están en la página
 
 ## Cambios desde la primera versión de producción 2.0.95
 
-Hemos corregido varios problemas que se nos comunicaron en la 2.0.95, y esta versión también hace
-que los avisos sean más fiables y las direcciones más precisas. Los avisos al caminar ahora empiezan
-antes cuando te bajas del autobús o del coche, y Soundscape detecta antes que tu tren ha salido de
-la estación. Los cruces ahora se describen correctamente cuando caminas por una acera cartografiada
-por separado de la calle. Desde la 2.0.99, los avisos de cruces son más claros y precisos, y
-Soundscape ahora te avisa cuando una vía termina en una puerta que no puedes cruzar. También hemos
-corregido que *Mi ubicación* se quedara en silencio con una conexión de red débil, y un problema al
-descargar mapas sin conexión.
+Hemos corregido varios problemas que se nos han comunicado desde la 2.0.95, y los avisos son más
+fiables y las direcciones más precisas:
+
+* Los avisos al caminar empiezan antes cuando te bajas del autobús o del coche, y Soundscape detecta
+  antes que tu tren ha salido de la estación.
+* Los avisos de cruces son más claros y precisos, también cuando caminas por una acera cartografiada
+  por separado de la calle. Dos cruces a pocos metros que llevan al mismo sitio ahora se anuncian
+  una sola vez.
+* Soundscape te avisa cuando una vía termina en una puerta que no puedes cruzar.
+* Los senderos alrededor de las estaciones se describen mejor, por ejemplo *Sendero hacia el andén*,
+  y las vías compartidas, como los caminos de sirga junto a los canales, se anuncian cuando entras
+  en ellas en lugar de tratarse como la acera de una calle.
+* *Mi ubicación* ya no se queda en silencio con una conexión de red débil.
+* Se ha corregido un problema al descargar mapas sin conexión.
+
+Algunas cosas funcionan de forma un poco distinta. Soundscape ahora puede usar el contador de pasos
+de tu teléfono para saber cuándo estás caminando, así que se da cuenta antes de que te has bajado de
+un vehículo o te has detenido; la primera vez que abras esta versión se te pedirá un nuevo permiso,
+*Actividad física* (*Movimiento y forma física* en iPhone). Las voces se agrupan ahora por idioma,
+al tocar una se reproduce una muestra y, si eliges *Auto*, se usa la voz predeterminada de tu
+idioma. La opción de menú *Compartir grabación de viaje* ha desaparecido: con *Habilitar grabación
+de viaje* activado, *Contacto con soporte* te pregunta si quieres incluir tu trayecto grabado, que
+ahora siempre abarca la última hora.
 
 ## Novedades de la versión 2.0
 
@@ -70,9 +85,8 @@ descargar mapas sin conexión.
 * **Mucho trabajo de accesibilidad** con TalkBack, sobre todo en las pantallas de introducción.
 * **Muchísimas correcciones de bloqueos y estabilidad.**
 
-En la versión 2.0 se han **eliminado** dos cosas: el control por voz y el menú de idioma dentro de
-la aplicación. Consulta [Elementos eliminados](#things-that-have-been-removed) más abajo para saber
-qué hacer en su lugar.
+En la versión 2.0 se ha **eliminado** el control por voz. Consulta [Elementos
+eliminados](#things-that-have-been-removed) más abajo para saber qué hacer en su lugar.
 
 ---
 
@@ -304,14 +318,11 @@ cierran de forma agresiva las aplicaciones en segundo plano.
   [Ayuda sobre el uso de los controles multimedia]({{ "/users/help-using-media-controls.html" | relative_url }}).
   Soundscape también está preparado para los comandos de voz con Gemini en Android 16 y posteriores,
   pero no funcionarán hasta que Google publique la compatibilidad en Gemini.
-* **El menú de idioma dentro de la aplicación** ha desaparecido. Soundscape sigue ahora el idioma
-  que tengas configurado en el teléfono, que es lo que la mayoría esperaba. Para cambiarlo, cambia
-  el idioma del teléfono o define un idioma por aplicación en sus ajustes, si los ofrece.
 
 ## Cómo informarnos de un problema
 
 Si algo no va bien, nos gustaría saberlo. Escribe al Help Desk a
-<soundscapeAndroid@scottishtecharmy.support>, o pregunta en Slack si eres miembro de la STA.
+<{{ site.support_email }}>, o pregunta en Slack si eres miembro de la STA.
 
 Si un aviso fue incorrecto o no se produjo, una grabación de tu trayecto nos ayuda enormemente:
 podemos reproducirla y ver exactamente con qué información contaba Soundscape. Tienes las
@@ -326,5 +337,6 @@ construyen a partir del mismo código compartido: las mismas pantallas, las mism
 mismos avisos. Así, una novedad como los avisos de viaje descritos arriba llega a las dos a la vez
 en lugar de escribirse dos veces. Esa base común explica por qué la versión 2.0 ha tardado lo que ha
 tardado, y es lo que debería hacer que las próximas versiones lleguen antes a ambas plataformas. La
-aplicación de iPhone está disponible actualmente a través de TestFlight por invitación: pregunta en
-Slack si eres miembro de la STA, o escribe al Help Desk.
+aplicación de iPhone está ahora en beta pública a través de la aplicación TestFlight de Apple, y
+cualquiera puede unirse: instala TestFlight desde la App Store y abre
+<https://testflight.apple.com/join/XFb7C5JN> en tu iPhone.

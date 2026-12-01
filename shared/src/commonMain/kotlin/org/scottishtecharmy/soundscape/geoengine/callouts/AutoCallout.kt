@@ -7,8 +7,10 @@ import org.scottishtecharmy.soundscape.audio.AudioType
 import org.scottishtecharmy.soundscape.audio.Earcons
 import org.scottishtecharmy.soundscape.geoengine.GridState
 import org.scottishtecharmy.soundscape.geoengine.PositionedString
+import org.scottishtecharmy.soundscape.geoengine.TextForFeature
 import org.scottishtecharmy.soundscape.geoengine.TreeId
 import org.scottishtecharmy.soundscape.geoengine.UserGeometry
+import org.scottishtecharmy.soundscape.geoengine.journey.JourneyRecorder
 import org.scottishtecharmy.soundscape.geoengine.LastStationTracker
 import org.scottishtecharmy.soundscape.geoengine.roadNameWithRef
 import org.scottishtecharmy.soundscape.geoengine.NotableVehicleEventTracker
@@ -73,6 +75,18 @@ class AutoCallout(
         )
     }
 ) {
+    /**
+     * Told about each named place as it is announced, so that a journey can afterwards be turned
+     * into a route with the places passed along it as waypoints.
+     *
+     * Reported from the individual builders rather than from [updateLocation]'s return value
+     * because that merges several callouts into one object's positionedStrings and throws the
+     * others away - a landmark that fires alongside a road-sense callout would never be seen.
+     * Only the builders that name a *place* report: a road description, a crossing, an
+     * intersection or a tunnel is not somewhere a beacon can be put.
+     */
+    var journeyRecorder: JourneyRecorder? = null
+
     private val destinationFilter = LocationUpdateFilter(60000, 10.0)
     private val locationFilter = LocationUpdateFilter(10000, 50.0)
     private val poiFilter = LocationUpdateFilter(5000, 5.0)
@@ -90,6 +104,11 @@ class AutoCallout(
      * announced 30m ahead at walking pace has often expired from it by the time it's reached.
      */
     private var lastAnnouncedJunction: List<LngLatAlt> = emptyList()
+    /**
+     * What each junction was last described as, while the user is still within
+     * intersectionAnnounceBandMetres of it - see buildCalloutForIntersections.
+     */
+    private val describedJunctions = mutableListOf<Pair<LngLatAlt, String>>()
     private val poiCalloutHistory = CalloutHistory(
         CalloutVerbosity.DETAILED.poiHistoryExpiryMs,
         CalloutVerbosity.DETAILED.poiHistoryTrimRadiusMetres
@@ -173,14 +192,20 @@ class AutoCallout(
         // seen 13s later, 40m from the line - and the window still kept everything quiet for
         // another 50s, all the way up Station Road. The window is there for the platform and the
         // station, and someone off the lock, walking, and out of reach of every line has left both.
+        // Or off the lock and counting steps, however near the line - see walkedClearOfRailway.
         if (walkedClearOfRailway) return false
         return (userGeometry.timestampMilliseconds - last) < trainStickyWindowMs
     }
 
     /**
-     * Whether the user, off the rail lock and seen walking since their last train, is further
-     * than [CLEAR_OF_RAILWAY_METRES] from any line - see recentlyOnTrain. Set by
-     * buildCalloutForRoadSense, which runs on every update ahead of the pedestrian builders.
+     * Whether the user, off the rail lock and seen walking since their last train, has left the
+     * railway behind - see recentlyOnTrain. Either the pedometer is counting, or, for a phone
+     * without one (or a user who takes no steps), they are further than [CLEAR_OF_RAILWAY_METRES]
+     * from any line. The distance alone wasn't enough at Partick, where the North Clyde Line and
+     * the Subway both run within 30m of the street outside, and the window ran its whole minute
+     * after the walk had been seen. Once set it holds until the next train, so a pause to cross
+     * a road doesn't bring the window back. Set by buildCalloutForRoadSense, which runs on every
+     * update ahead of the pedestrian builders.
      */
     private var walkedClearOfRailway = false
 
@@ -353,17 +378,22 @@ class AutoCallout(
             lastVehicleTimestampMs = userGeometry.timestampMilliseconds
             if (onTrain) {
                 lastTrainTimestampMs = userGeometry.timestampMilliseconds
-                lastTrainWasTram = userGeometry.mapMatchedRailway?.featureValue == "tram"
+                lastTrainWasTram = userGeometry.mapMatchedRailway.featureValue == "tram"
             }
         }
         // Measured here, on every update and before the pedestrian builders read it - see
         // recentlyOnTrain. Only looked up once the user is off the lock and walking, so a ride
         // costs nothing.
-        walkedClearOfRailway = !onTrain && userGeometry.onFootAfterVehicle &&
-            (lastTrainTimestampMs != null) &&
-            (gridState.getFeatureTree(TreeId.TRANSIT).getNearestFeature(
-                userGeometry.location, gridState.ruler, CLEAR_OF_RAILWAY_METRES
-            ) == null)
+        if (onTrain) {
+            walkedClearOfRailway = false
+        } else if (!walkedClearOfRailway) {
+            walkedClearOfRailway = userGeometry.onFootAfterVehicle &&
+                (lastTrainTimestampMs != null) &&
+                (userGeometry.stepping ||
+                    (gridState.getFeatureTree(TreeId.TRANSIT).getNearestFeature(
+                        userGeometry.location, gridState.ruler, CLEAR_OF_RAILWAY_METRES
+                    ) == null))
+        }
 
         // "1.2 km since Partick" is a statement about progress along one ride, and says nothing
         // at all once that ride is over. Changing trains at Glasgow Queen Street used to leave the
@@ -532,6 +562,7 @@ class AutoCallout(
         // positionedStrings when both fire on the same update - see updateLocation.
         vehicleLandmarkCalloutHistory.add(callout)
         notableVehicleEventTracker.recordEvent(userGeometry.timestampMilliseconds)
+        recordJourneyLandmark(name.text, userGeometry)
         return callout
     }
 
@@ -539,6 +570,14 @@ class AutoCallout(
     // any use - being told about a stop as it goes past is too late to do anything with - and this
     // is expected to be tuned once it has been ridden with.
     private val transitStopLookaheadMetres = 100.0
+
+    /**
+     * The transit kinds that make a waypoint worth recording on a journey. The same list
+     * MvtFeature.getText treats as named transit, so a stop that reads as one in a callout is one
+     * here too.
+     */
+    private val transitStopValues =
+        setOf("bus_stop", "tram_stop", "station", "subway", "ferry_terminal")
 
     /**
      * The "Streets and Junctions" setting: the intersection callouts and the in-vehicle road-sense
@@ -647,7 +686,59 @@ class AutoCallout(
         if (alongWayCalloutHistory.find(callout)) return null
         alongWayCalloutHistory.add(callout)
         notableVehicleEventTracker.recordEvent(userGeometry.timestampMilliseconds)
+        recordJourneyLandmark(calloutText, userGeometry, isTransitStop = true)
         return callout
+    }
+
+    /**
+     * A place worth remembering as a waypoint has just been announced.
+     *
+     * The *user's* position is recorded, not the feature's. A transit stop is announced 100m ahead
+     * and a vehicle landmark up to 150m away, so the feature's own position would put a replaying
+     * user's beacon off the road, aimed at something they only went past. "You passed X here" is
+     * what a route wants.
+     */
+    private fun recordJourneyLandmark(
+        name: String,
+        userGeometry: UserGeometry,
+        isTransitStop: Boolean = false,
+    ) {
+        val recorder = journeyRecorder ?: return
+        val where = userGeometry.mapMatchedLocation?.point ?: userGeometry.location
+        recorder.onLandmark(name, where, userGeometry.timestampMilliseconds, isTransitStop)
+    }
+
+    /**
+     * As [recordJourneyLandmark], but for a callout whose text may be a generic description of a
+     * kind of thing ("Crossing", "Bicycle repair station") rather than the name of a place. Those
+     * are worth saying as you pass them and useless as route waypoints - a route reading "Crossing,
+     * Crossing, Bicycle repair station" tells you nothing about where you are.
+     */
+    private fun recordJourneyLandmark(
+        name: TextForFeature,
+        userGeometry: UserGeometry,
+        isTransitStop: Boolean = false,
+    ) {
+        if (name.generic) return
+        recordJourneyLandmark(name.text, userGeometry, isTransitStop)
+    }
+
+    /**
+     * Whether a POI announced in passing is worth keeping as a route waypoint.
+     *
+     * Almost everything called out while walking is worth hearing and not worth navigating by. A
+     * route that reads "Vape City, Black Sheep Coffee, WHSmith, Pret A Manger" - which is what a
+     * walk up Buchanan Street produced - says nothing about where anyone is. What does is the
+     * things you could find again without seeing them: the park, the church, the station, the
+     * supermarket ([SuperCategoryId.LANDMARK]), and the stops.
+     *
+     * Markers are excluded because they are already the user's own saved places; recording one
+     * would put a second copy of it in the database.
+     */
+    private fun worthRememberingAsAWaypoint(feature: MvtFeature): Boolean = when {
+        feature.superCategory == SuperCategoryId.MARKER -> false
+        feature.superCategory == SuperCategoryId.LANDMARK -> true
+        else -> feature.featureValue in transitStopValues
     }
 
     /**
@@ -923,9 +1014,36 @@ class AutoCallout(
             val callout = crossingCallout(userGeometry, crossing)
             if (alongWayCalloutHistory.find(callout)) continue
             alongWayCalloutHistory.add(callout)
+            recordJourneyCrossing(crossing, userGeometry)
             return callout
         }
         return null
+    }
+
+    /**
+     * A river or a railway crossed on the way is a waypoint worth having: it is a landmark you
+     * can't miss and can't mistake for another, which is exactly what makes it useful to navigate
+     * by without seeing it.
+     *
+     * Road crossings are left out. They are frequent, they are unremarkable, and a route made of
+     * them would be a list of kerbs rather than of places.
+     *
+     * The crossing's own name is recorded rather than the callout's wording - "Allander Water", not
+     * "Passing over Allander Water", which reads oddly as the name of somewhere to walk to.
+     */
+    private fun recordJourneyCrossing(crossing: WayCrossingInfo, userGeometry: UserGeometry) {
+        val recorder = journeyRecorder ?: return
+        val name = when (crossing.kind) {
+            AlongWayKind.WATERWAY_CROSSING -> crossing.name ?: return
+            AlongWayKind.RAILWAY_CROSSING -> crossing.name
+                ?: localized?.get(StringKey.JourneyRailwayCrossing)
+                ?: "Railway crossing"
+
+            else -> return
+        }
+        // The crossing's own position, not the user's: unlike a shop announced in passing, this is
+        // a point on the path itself, and it is where the route wants its beacon.
+        recorder.onLandmark(name, crossing.point, userGeometry.timestampMilliseconds)
     }
 
     /**
@@ -1385,6 +1503,9 @@ class AutoCallout(
 
         // Trim callout history based on our location and current time
         intersectionCalloutHistory.trim(userGeometry)
+        describedJunctions.removeAll { (location, _) ->
+            userGeometry.ruler.distance(userGeometry.location, location) > intersectionAnnounceBandMetres
+        }
 
         val roadsDescription = getRoadsDescriptionFromFov(
             gridState,
@@ -1429,6 +1550,27 @@ class AutoCallout(
         )
         val junction = roadsDescription.intersection
         if ((callout != null) && (junction != null)) {
+            // Not the same description of the same footpath junction again while the user hasn't
+            // left it. Waiting on the platform at Westerton, 10-25m from the footbridge junction,
+            // it was announced again every time its history expired. Only the same words, though:
+            // coming back to a junction from another direction describes it differently, and is
+            // new. And only among footpaths (see onlyFootpaths): where roads meet, a repeat is
+            // still correct. Recorded as though spoken, so that the junction search still looks
+            // past it.
+            val description = callout.positionedStrings.drop(1).joinToString("\n") { it.text }
+            val previous = describedJunctions.indexOfFirst { (location, _) ->
+                userGeometry.ruler.distance(location, junction.location) < 1.0
+            }
+            val footpathsOnly = junction.onlyFootpaths() &&
+                roadsDescription.alsoAt.all { it.first.onlyFootpaths() }
+            if (footpathsOnly && (previous >= 0) &&
+                (describedJunctions[previous].second == description)
+            ) {
+                intersectionCalloutHistory.add(callout)
+                return null
+            }
+            if (previous >= 0) describedJunctions.removeAt(previous)
+            describedJunctions.add(junction.location to description)
             lastAnnouncedJunction =
                 listOf(junction.location) + roadsDescription.alsoAt.map { it.first.location }
         }
@@ -1629,6 +1771,13 @@ class AutoCallout(
                             poiCalloutHistory.add(callout)
                             if (!isMarker)
                                 lastPoiCalloutTimestampMs = userGeometry.timestampMilliseconds
+                            if (worthRememberingAsAWaypoint(feature)) {
+                                recordJourneyLandmark(
+                                    name,
+                                    userGeometry,
+                                    isTransitStop = feature.featureValue in transitStopValues,
+                                )
+                            }
                             return callout
                         } else {
                             true

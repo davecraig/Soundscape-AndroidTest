@@ -37,6 +37,7 @@ import org.scottishtecharmy.soundscape.geoengine.UserGeometry
 import org.scottishtecharmy.soundscape.geoengine.callouts.CalloutVerbosity
 import org.scottishtecharmy.soundscape.geoengine.callouts.cycleCalloutVerbosity
 import org.scottishtecharmy.soundscape.geoengine.filters.TrackedCallout
+import org.scottishtecharmy.soundscape.geoengine.journey.JourneySaveResult
 import org.scottishtecharmy.soundscape.geoengine.utils.GpxRecorder
 import org.scottishtecharmy.soundscape.geoengine.utils.geocoders.IosGeocoder
 import org.scottishtecharmy.soundscape.geoengine.utils.getCompassLabel
@@ -46,6 +47,7 @@ import org.scottishtecharmy.soundscape.intents.IncomingIntent
 import org.scottishtecharmy.soundscape.logging.AppLog
 import org.scottishtecharmy.soundscape.locationprovider.DeviceDirection
 import org.scottishtecharmy.soundscape.locationprovider.IosDirectionProvider
+import org.scottishtecharmy.soundscape.locationprovider.IosStepProvider
 import org.scottishtecharmy.soundscape.locationprovider.IosCompositeHeadTrackingProvider
 import org.scottishtecharmy.soundscape.locationprovider.IosLocationProvider
 import org.scottishtecharmy.soundscape.locationprovider.LocationProvider
@@ -79,14 +81,21 @@ import org.scottishtecharmy.soundscape.utils.Analytics
 import org.scottishtecharmy.soundscape.utils.IosMarkersAndRoutesIo
 import org.scottishtecharmy.soundscape.utils.IosNetworkUtils
 import org.scottishtecharmy.soundscape.utils.MarkersAndRoutesIo
+import org.scottishtecharmy.soundscape.utils.SharedAnalytics
 import org.scottishtecharmy.soundscape.utils.routeToShareJson
+import platform.Foundation.NSDate
+import platform.Foundation.NSDateFormatter
+import platform.Foundation.NSDateFormatterMediumStyle
+import platform.Foundation.NSDateFormatterNoStyle
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSLock
 import platform.Foundation.NSHomeDirectory
+import platform.Foundation.NSLocale
 import platform.Foundation.NSString
 import platform.Foundation.NSURL
 import platform.Foundation.NSUTF8StringEncoding
 import platform.Foundation.create
+import platform.Foundation.preferredLanguages
 import platform.Foundation.writeToFile
 
 private val logger = AppLog.tag("IosSoundscapeService")
@@ -118,12 +127,13 @@ class IosSoundscapeService : GeoEngineListener, MediaControllableService, Servic
     // Swift injects a Firebase-backed impl on Release via
     // FirebaseBootstrap.configureIfEnabled(). Default stays NoOp so Debug
     // builds and unit tests do not touch Firebase.
-    private val analytics: Analytics = analyticsFactory()
+    private val analytics: Analytics = analyticsFactory().also { SharedAnalytics.instance = it }
 
     // GeoEngine
     val geoEngine = GeoEngine()
     private var geoEngineStarted = false
     private val gpxRecorder = GpxRecorder()
+    val stepProvider = IosStepProvider()
 
     // Callout buttons and user-initiated-TTS-interrupt behaviour — implementation
     // lives in shared CalloutController so iOS and Android stay in lockstep. Runs
@@ -190,6 +200,18 @@ class IosSoundscapeService : GeoEngineListener, MediaControllableService, Servic
      * like Android's does, so name resolution lives in one place rather than three.
      */
     fun publishPendingIntent(intent: IncomingIntent) {
+        // The same event names as Android's SoundscapeIntents, so the two can be compared
+        val event = when (intent) {
+            is IncomingIntent.OpenLatLon -> "intentGeoSchemaUrl"
+            is IncomingIntent.OpenLocation -> "intentShareMarker"
+            is IncomingIntent.OpenFeature -> "intentOpenFeature"
+            IncomingIntent.StopRoute -> "intentStopRoute"
+            is IncomingIntent.StartRoute,
+            is IncomingIntent.StartRouteByName -> "intentStartRoute"
+            is IncomingIntent.PerformAction -> "intentAction"
+            is IncomingIntent.ImportRoute -> "intentJsonImport"
+        }
+        analytics.logEvent(event, null)
         _pendingIntent.value = intent
     }
 
@@ -198,8 +220,8 @@ class IosSoundscapeService : GeoEngineListener, MediaControllableService, Servic
     }
 
     // Route player and audio menu
-    val routePlayer: RoutePlayer = RoutePlayer(this, routeDao)
-    val audioMenu: AudioMenu = AudioMenu(this, routeDao)
+    val routePlayer: RoutePlayer = RoutePlayer(this, routeDao, analytics)
+    val audioMenu: AudioMenu = AudioMenu(this, routeDao, analytics)
 
     /**
      * Entry point for assistant commands (Siri App Intents). Reached from Swift via
@@ -333,6 +355,13 @@ class IosSoundscapeService : GeoEngineListener, MediaControllableService, Servic
                 applyHeadTrackingEnabled()
             }
 
+            PreferenceKeys.FIRST_LAUNCH -> {
+                // SharedOnboardingNavHost's onFinish (SharedNavGraph.kt) writes this to
+                // false right before navigating to Home — the signal that onboarding has
+                // finished and it's now safe to let the geo engine's callouts start.
+                releaseGeoEngineStartAfterOnboarding()
+            }
+
             PreferenceKeys.SELECTED_TTS_VOICE_ID -> {
                 audioEngine.setSpeechVoice(
                     preferencesProvider.getString(
@@ -340,7 +369,11 @@ class IosSoundscapeService : GeoEngineListener, MediaControllableService, Servic
                         PreferenceDefaults.SELECTED_TTS_VOICE_ID,
                     )
                 )
-                playTtsSample()
+                // No sample here, unlike the speech rate below: the only thing that writes this
+                // is the voice picker, and it got here by previewing the voice the user has just
+                // confirmed - see previewTtsVoice. Speaking it again would repeat what they heard
+                // a moment ago, over the top of whatever a screen reader says as the picker
+                // closes.
             }
 
             PreferenceKeys.SPEECH_RATE -> {
@@ -394,18 +427,35 @@ class IosSoundscapeService : GeoEngineListener, MediaControllableService, Servic
         )
         preferencesProvider.addListener(preferencesListener)
         // Starting the geo engine is what brings up location updates, and its first
-        // callouts are TTS. On iOS that lands on top of the Double Tap attribution clip
-        // the splash plays on a new minor version (SplashView.swift), so Swift asks us to
-        // hold the start back until the clip has finished. Nothing holds it on the
-        // background launches the system makes to perform an App Intent, where no splash
-        // runs and nothing would ever release the hold.
-        if (claimSplashHold(this)) {
-            // Backstop, mirroring MainActivity's maxSplashDelay: if the splash never
-            // reports back (a released AVAudioPlayer, a view that never appeared) start
-            // anyway rather than leaving the app without location or callouts.
+        // callouts are TTS. Two things must be out of the way before that's safe: the
+        // Double Tap attribution clip the splash plays on a new minor version
+        // (SplashView.swift), where Swift asks us to hold the start back until the clip
+        // has finished, and - on a first-ever launch - the onboarding flow, whose own
+        // screens the engine's callouts would otherwise talk over. (Android doesn't have
+        // this second problem: its onboarding runs in a separate Activity that never
+        // starts the service at all - see OnboardingActivity.kt.) Nothing holds either on
+        // the background launches the system makes to perform an App Intent, where no
+        // splash or onboarding UI runs and nothing would release the splash hold; that
+        // can't happen for the onboarding hold, since Siri has no vocabulary to invoke an
+        // App Intent with until the app has been opened once.
+        if (preferencesProvider.getBoolean(PreferenceKeys.FIRST_LAUNCH, PreferenceDefaults.FIRST_LAUNCH)) {
+            holdGeoEngineStartForOnboarding()
+        }
+        if (claimStartHold(this)) {
+            // Backstops, mirroring MainActivity's maxSplashDelay: if the splash never
+            // reports back (a released AVAudioPlayer, a view that never appeared), or
+            // onboarding never flips FIRST_LAUNCH to false (a nav-graph bug, or a deep
+            // link that reaches Home without going through FinishScreen), start anyway
+            // rather than leaving the app without location or callouts forever. The
+            // onboarding one is long because onboarding is legitimately user-paced and
+            // must never be cut off mid-flow in ordinary use.
             scope.launch {
                 kotlinx.coroutines.delay(SPLASH_HOLD_TIMEOUT_MS)
                 releaseGeoEngineStartAfterSplash()
+            }
+            scope.launch {
+                kotlinx.coroutines.delay(ONBOARDING_HOLD_TIMEOUT_MS)
+                releaseGeoEngineStartAfterOnboarding()
             }
         } else {
             startGeoEngine()
@@ -463,7 +513,9 @@ class IosSoundscapeService : GeoEngineListener, MediaControllableService, Servic
                 )
             )
         }
+        gpxRecorder.steps = { stepProvider.snapshot() }
         geoEngine.locationRecorder = gpxRecorder
+        geoEngine.stepProvider = stepProvider
 
         geoEngine.start(
             newLocationProvider = locationProvider,
@@ -487,7 +539,7 @@ class IosSoundscapeService : GeoEngineListener, MediaControllableService, Servic
 
     /**
      * Starts the geo engine unless it is already running. Only used to run a start that
-     * [claimSplashHold] deferred — every other path goes through [startGeoEngine] directly,
+     * [claimStartHold] deferred — every other path goes through [startGeoEngine] directly,
      * because they each want a fresh start with different providers.
      */
     private fun startGeoEngineIfNotStarted() {
@@ -551,6 +603,29 @@ class IosSoundscapeService : GeoEngineListener, MediaControllableService, Servic
             StreetPreviewState(if (on) StreetPreviewEnabled.INITIALIZING else StreetPreviewEnabled.OFF)
 
         startGeoEngine(streetPreviewEnabled = on)
+    }
+
+    /**
+     * The user has switched the app's language without relaunching it (see IosAppLanguage.kt).
+     * Callout text needs nothing: ComposeLocalizedStrings looks each string up in the current
+     * language as it's spoken. What is fixed at start is the Auto voice, which the TTS renderer
+     * works out from the language, and which name translation the tiles are read with
+     * (GeoEngine.getNameTranslationKeys), so restart the geo engine to reload them, the same way
+     * leaving street preview does.
+     *
+     * Not while the start is still held back for onboarding or the splash clip - it reads the
+     * new language when it does start - and not in street preview, which restarts the engine,
+     * and so picks up the language, when the user leaves it.
+     */
+    fun onAppLanguageChanged() {
+        audioEngine.clearTextToSpeechQueue()
+        // An Auto voice is the default voice for the app's language, so it has to follow it.
+        (NSLocale.preferredLanguages.firstOrNull() as? String)?.let {
+            audioEngine.setSpeechLanguage(it)
+        }
+        if (!geoEngineStarted) return
+        if (_streetPreviewFlow.value.enabled != StreetPreviewEnabled.OFF) return
+        setStreetPreviewMode(false, null)
     }
 
     override fun streetPreviewGo() {
@@ -635,8 +710,7 @@ class IosSoundscapeService : GeoEngineListener, MediaControllableService, Servic
     fun deleteRoute(routeId: Long) {
         scope.launch {
             try {
-                routeDao.removeMarkersForRoute(routeId)
-                routeDao.removeRoute(routeId)
+                routeDao.removeRouteAndItsWaypoints(routeId)
                 markersOrRoutesChanged()
             } catch (e: Exception) {
                 logger.e(e) { "Failed to delete route" }
@@ -771,6 +845,28 @@ class IosSoundscapeService : GeoEngineListener, MediaControllableService, Servic
         audioEngine.createTextToSpeech(sample, AudioType.STANDARD)
     }
 
+    /**
+     * Speaks a sample in [voiceId] without choosing it, for the voice picker's preview - a user
+     * comparing sixty voices has to be able to hear one without committing to it.
+     *
+     * This leaves the renderer on a voice that isn't the stored one, so every preview ends either
+     * in the picker writing the choice to preferences or in [restoreSelectedTtsVoice].
+     */
+    fun previewTtsVoice(voiceId: String) {
+        audioEngine.setSpeechVoice(voiceId)
+        playTtsSample()
+    }
+
+    /** Puts the renderer back on the stored voice, after previews the user didn't confirm. */
+    fun restoreSelectedTtsVoice() {
+        audioEngine.setSpeechVoice(
+            preferencesProvider.getString(
+                PreferenceKeys.SELECTED_TTS_VOICE_ID,
+                PreferenceDefaults.SELECTED_TTS_VOICE_ID,
+            )
+        )
+    }
+
     // --- Mix Audio Setting ---
 
     fun setMixAudio(enabled: Boolean) {
@@ -798,6 +894,7 @@ class IosSoundscapeService : GeoEngineListener, MediaControllableService, Servic
         longitude: Double,
         heading: Double,
     ) {
+        logger.d { "speakText $text" }
         audioEngine.createTextToSpeech(text, type, latitude, longitude, heading)
     }
 
@@ -809,6 +906,7 @@ class IosSoundscapeService : GeoEngineListener, MediaControllableService, Servic
         if (beaconHandle != null) {
             audioEngine.clearTextToSpeechQueue()
             val muted = audioEngine.toggleBeaconMute()
+            analytics.logEvent("routePlayback", mapOf("action" to if (muted) "mute" else "unmute"))
             _beaconFlow.value = _beaconFlow.value.copy(muteState = muted)
             return true
         }
@@ -824,6 +922,7 @@ class IosSoundscapeService : GeoEngineListener, MediaControllableService, Servic
     }
 
     override fun speak2dText(text: String, clearQueue: Boolean, earcon: String?) {
+        logger.d { "speak2dText $text" }
         if (clearQueue) audioEngine.clearTextToSpeechQueue()
         if (earcon != null) audioEngine.createEarcon(earcon, AudioType.STANDARD)
         if (text.isNotEmpty()) audioEngine.createTextToSpeech(text, AudioType.STANDARD)
@@ -863,6 +962,14 @@ class IosSoundscapeService : GeoEngineListener, MediaControllableService, Servic
         return geoEngine.getOfflineAddress(location)
     }
 
+    override suspend fun saveLastJourney(): JourneySaveResult {
+        val dateStamp = NSDateFormatter().apply {
+            dateStyle = NSDateFormatterMediumStyle
+            timeStyle = NSDateFormatterNoStyle
+        }.stringFromDate(NSDate())
+        return geoEngine.saveLastJourney(routeDao, dateStamp)
+    }
+
     override suspend fun searchResult(query: String): List<LocationDescription>? {
         return geoEngine.searchResult(query)
     }
@@ -871,28 +978,8 @@ class IosSoundscapeService : GeoEngineListener, MediaControllableService, Servic
 
     // --- Recording ---
 
-    @OptIn(
-        kotlinx.cinterop.ExperimentalForeignApi::class,
-        kotlinx.cinterop.BetaInteropApi::class,
-    )
-    fun writeRecordingFile(): NSURL? {
-        val recordingsDir = NSHomeDirectory() + "/Documents/recordings"
-        NSFileManager.defaultManager.createDirectoryAtPath(
-            path = recordingsDir,
-            withIntermediateDirectories = true,
-            attributes = null,
-            error = null,
-        )
-        val outputPath = "$recordingsDir/travel.gpx"
-        val gpx = kotlinx.coroutines.runBlocking { gpxRecorder.generateGpx() }
-        val ok = (NSString.create(string = gpx)).writeToFile(
-            path = outputPath,
-            atomically = true,
-            encoding = NSUTF8StringEncoding,
-            error = null,
-        )
-        return if (ok) NSURL.fileURLWithPath(outputPath) else null
-    }
+    /** The travel recording as GPX text, for attaching to a support email. */
+    fun recordingGpx(): String = kotlinx.coroutines.runBlocking { gpxRecorder.generateGpx() }
 
     @OptIn(
         kotlinx.cinterop.ExperimentalForeignApi::class,
@@ -962,6 +1049,7 @@ class IosSoundscapeService : GeoEngineListener, MediaControllableService, Servic
         }
         iosLocationProvider.destroy()
         directionProvider.destroy()
+        stepProvider.stop()
     }
 
     companion object {
@@ -1003,20 +1091,31 @@ class IosSoundscapeService : GeoEngineListener, MediaControllableService, Servic
             analyticsFactory = factory
         }
 
-        // --- Splash gate ---
+        // --- Geo engine start gate ---
         //
-        // The Double Tap attribution clip plays over the splash on the first launch of a
-        // new minor version, and the geo engine's first callout would otherwise talk over
-        // it. Swift sets the hold before the clip starts and releases it when the clip
-        // finishes; the service defers its geo engine start in between.
+        // Two things can each hold the geo engine's start back, because its first callout
+        // is TTS and both would otherwise be talked over or interrupted: the Double Tap
+        // attribution clip that plays over the splash on the first launch of a new minor
+        // version (splashHold - Swift sets this before the clip starts and releases it
+        // when the clip finishes), and the onboarding flow on a first-ever launch
+        // (onboardingHold - the service sets this itself from [PreferenceKeys.FIRST_LAUNCH]
+        // and releases it when that preference flips to false). The geo engine starts once
+        // neither is set.
         //
         // Guarded by its own lock rather than [lock]: the service's init runs while
         // getInstance() holds [lock], and NSLock is not reentrant.
         private val splashGateLock = NSLock()
         private var splashHold = false
-        private var serviceAwaitingSplash: IosSoundscapeService? = null
+        private var onboardingHold = false
+        private var serviceAwaitingStart: IosSoundscapeService? = null
 
         private const val SPLASH_HOLD_TIMEOUT_MS = 8_000L
+
+        // Onboarding is user-paced and can legitimately run for minutes, so this backstop is
+        // only insurance against FIRST_LAUNCH never flipping to false - e.g. a bug in the
+        // onboarding nav graph, or a deep link that reaches Home without going through
+        // FinishScreen's onFinish. It must never fire during an ordinary run-through.
+        private const val ONBOARDING_HOLD_TIMEOUT_MS = 10 * 60_000L
 
         /**
          * Defers the geo engine start of the next service construction until
@@ -1036,32 +1135,85 @@ class IosSoundscapeService : GeoEngineListener, MediaControllableService, Servic
         }
 
         /**
-         * Lets a held geo engine start proceed. Called from Swift when the Double Tap clip
-         * finishes or errors, from its safety-net timer, and from the service's own
-         * timeout. Safe to call repeatedly and when no hold was ever set.
+         * Defers the geo engine start of this service construction until
+         * [releaseGeoEngineStartAfterOnboarding]. Called from this service's own init, so -
+         * unlike the splash hold - it needs no help from Swift: by the time init runs the
+         * decision only depends on a Kotlin-side preference.
+         */
+        private fun holdGeoEngineStartForOnboarding() {
+            splashGateLock.lock()
+            try {
+                onboardingHold = true
+            } finally {
+                splashGateLock.unlock()
+            }
+        }
+
+        /**
+         * Lets a held geo engine start proceed once the splash hold is satisfied. Called
+         * from Swift when the Double Tap clip finishes or errors, from its safety-net
+         * timer, and from the service's own timeout. Safe to call repeatedly and when no
+         * hold was ever set. The engine only actually starts once [onboardingHold] has
+         * also cleared.
          */
         fun releaseGeoEngineStartAfterSplash() {
             splashGateLock.lock()
             val waiting = try {
                 splashHold = false
-                serviceAwaitingSplash.also { serviceAwaitingSplash = null }
+                if (splashHold || onboardingHold) null
+                else serviceAwaitingStart.also { serviceAwaitingStart = null }
             } finally {
                 splashGateLock.unlock()
             }
-            waiting?.startGeoEngineIfNotStarted()
+            startDeferred(waiting)
         }
 
         /**
-         * Registers [service] as the one waiting on the splash, if a hold is in force.
-         * Taking both decisions under the one lock is what closes the race between a
-         * service still inside its constructor (so [INSTANCE] is still null, and a release
-         * would have nothing to start) and a release arriving on the main thread.
+         * Lets a held geo engine start proceed once onboarding is satisfied. Called from
+         * this service's own [PreferencesListener] when [PreferenceKeys.FIRST_LAUNCH] flips
+         * to false — the write [SharedOnboardingNavHost]'s onFinish makes right before
+         * navigating to Home — and from the service's own backstop timeout. Safe to call
+         * repeatedly and when no hold was ever set. The engine only actually starts once
+         * [splashHold] has also cleared.
          */
-        private fun claimSplashHold(service: IosSoundscapeService): Boolean {
+        private fun releaseGeoEngineStartAfterOnboarding() {
+            splashGateLock.lock()
+            val waiting = try {
+                onboardingHold = false
+                if (splashHold || onboardingHold) null
+                else serviceAwaitingStart.also { serviceAwaitingStart = null }
+            } finally {
+                splashGateLock.unlock()
+            }
+            startDeferred(waiting)
+        }
+
+        /**
+         * Starts [service]'s geo engine on its own scope rather than on the caller's stack.
+         * [releaseGeoEngineStartAfterOnboarding] can run synchronously inside
+         * [IosPreferencesProvider.notifyChangedKeys]'s listener loop (SharedNavGraph's
+         * onFinish writes FIRST_LAUNCH on the same call that fires it) — starting the geo
+         * engine from there once registered a preferences listener of its own partway
+         * through and mutated that same listener list mid-iteration, crashing with
+         * ConcurrentModificationException. Dispatching here, as the splash backstop timer
+         * already did, keeps every start off whatever stack triggered the release.
+         */
+        private fun startDeferred(service: IosSoundscapeService?) {
+            service?.scope?.launch { service.startGeoEngineIfNotStarted() }
+        }
+
+        /**
+         * Registers [service] as the one waiting on the splash and/or onboarding, if
+         * either hold is in force. Taking both decisions under the one lock is what closes
+         * the race between a service still inside its constructor (so [INSTANCE] is still
+         * null, and a release would have nothing to start) and a release arriving on
+         * another thread.
+         */
+        private fun claimStartHold(service: IosSoundscapeService): Boolean {
             splashGateLock.lock()
             try {
-                if (!splashHold) return false
-                serviceAwaitingSplash = service
+                if (!splashHold && !onboardingHold) return false
+                serviceAwaitingStart = service
                 return true
             } finally {
                 splashGateLock.unlock()

@@ -423,6 +423,7 @@
     <string name="new_version_info_text">نئے ورژن کی معلومات</string>
     <string name="new_version_info_completed">نئے ورژن کا ڈائیلاگ بند کریں</string>
     <string name="menu_open_source_licenses">اوپن سورس لائسنس</string>
+    <string name="menu_privacy_policy">رازداری کی پالیسی</string>
     <string name="new_version_info_details">
 یہ Soundscape کی ایک بڑی بیٹا ریلیز ہے جس میں بہت سی بہتریاں اور تبدیلیاں شامل ہیں۔
 
@@ -630,6 +631,7 @@
     <string name="voice_settings_speaking_rate">بولنے کی رفتار</string>
     <string name="voice_engine">ٹیکسٹ ٹو اسپیچ انجن</string>
     <string name="voice_voices">آوازیں</string>
+    <string name="voice_other_voices">دیگر آوازیں</string>
     <string name="beacon_settings_style">آڈیو بیکن کے انداز</string>
     <string name="beacon_settings_style_description">وہ آڈیو بیکن انداز منتخب کریں جو آپ استعمال کرنا چاہتے ہیں</string>
     <string name="beacon_styles_current">موجودہ</string>
@@ -1169,7 +1171,7 @@
     <string name="directions_away_from_settlement">%1$s سے دور جا رہے ہیں، %2$s آپ کے پیچھے</string>
     <string name="directions_near_settlement_inline">%1$s کے قریب</string>
     <string name="directions_close_to_settlement_inline">%1$s کے نزدیک</string>
-    <string name="directions_generic_train">ٹرین</string>
+    <string name="directions_generic_train">ریلوے لائن</string>
     <string name="directions_crossing_waterway">%1$s کے اوپر سے گزرتے ہوئے</string>
     <string name="directions_crossing_railway_generic">ریلوے لائن کے اوپر سے گزرتے ہوئے</string>
     <string name="directions_going_under_railway">%1$s کے نیچے سے گزرتے ہوئے</string>
@@ -1333,6 +1335,10 @@
     <string name="menu_help">مدد</string>
     <string name="menu_rate">درجہ بندی کریں</string>
     <string name="menu_contact_support">معاونت سے رابطہ کریں</string>
+    <string name="contact_support_recording_title">اپنی سفر کی ریکارڈنگ شامل کریں؟</string>
+    <string name="contact_support_recording_message">سفر کی ریکارڈنگ دکھاتی ہے کہ پچھلے ایک گھنٹے میں آپ کہاں کہاں رہے۔ اسے اپنی ای میل میں شامل کرنے سے ہمیں مسئلہ سمجھنے میں مدد ملتی ہے۔</string>
+    <string name="contact_support_recording_include">ریکارڈنگ شامل کریں</string>
+    <string name="contact_support_recording_exclude">شامل نہ کریں</string>
     <string name="menu_advanced_markers_and_routes">ایڈوانسڈ مارکرز اور روٹس</string>
     <string name="advanced_markers_and_routes_description">یہ اسکرین آپ کو مارکرز اور روٹس ایکسپورٹ یا امپورٹ کرنے، اور تمام موجودہ مارکرز اور روٹس حذف کرنے کی سہولت دیتی ہے۔</string>
     <string name="ui_back_button_title">واپس</string>
@@ -1394,6 +1400,9 @@
     <string name="first_launch_permissions_required">یہ اجازت درکار ہے</string>
     <string name="first_launch_permissions_granted">اجازت دے دی گئی</string>
     <string name="first_launch_permissions_not_granted">ابھی تک اجازت نہیں دی گئی</string>
+    <string name="first_launch_permissions_denied">مسترد۔ سیٹنگز میں اجازت دینے کے لیے تھپتھپائیں۔</string>
+    <string name="first_launch_permissions_location_always">جب iOS آپ کے مقام کے بارے میں پوچھے تو “ایپ استعمال کے دوران اجازت دیں” منتخب کریں۔ بعد میں iOS پوچھے گا کہ کیا Soundscape اس وقت بھی آپ کا مقام استعمال کر سکتا ہے جب آپ ایپ استعمال نہیں کر رہے ہوں۔ تب ‘“ہمیشہ اجازت دیں” میں تبدیل کریں’ منتخب کریں، ورنہ فون لاک ہونے پر Soundscape کام کرنا بند کر دے گا۔</string>
+    <string name="first_launch_permissions_location_denied">“ہمیشہ” پر سیٹ نہیں ہے۔ سیٹنگز کھولنے کے لیے تھپتھپائیں، پھر “لوکیشن” منتخب کریں، “ہمیشہ” چنیں اور “درست لوکیشن” آن کریں۔</string>
     <string name="permissions_required">ایپ کو چلنے کے لیے مقام کی اجازت درکار ہے۔</string>
     <string name="permissions_button">ایپ کی سیٹنگز میں اجازتیں تبدیل کریں</string>
     <string name="first_launch_beacon_title">آڈیو بیکن منتخب کریں</string>
@@ -1505,6 +1514,8 @@
     <string name="first_launch_permissions_notification">اطلاعات</string>
     <string name="first_launch_permissions_record_audio">آڈیو ریکارڈ کریں</string>
     <string name="first_launch_permissions_required_for_voice_control">یہ اجازت اختیاری ہے، لیکن اگر آپ ایپ کو کنٹرول کرنے کے لیے وائس کمانڈز استعمال کرنا چاہتے ہیں تو یہ درکار ہے</string>
+    <string name="first_launch_permissions_physical_activity">جسمانی سرگرمی</string>
+    <string name="first_launch_permissions_physical_activity_disclosure">ضروری۔ Soundscape آپ کے فون کا قدم شمار استعمال کرتا ہے تاکہ معلوم ہو کہ آپ کب چل رہے ہیں، مثلاً جب آپ کسی گاڑی سے اترے ہوں یا رک گئے ہوں۔ آپ کے قدموں کا ڈیٹا آپ کے فون پر ہی رہتا ہے۔</string>
     <string name="battery_optimization_title">پس منظر میں بیٹری کا استعمال</string>
     <string name="battery_optimization_message">آپ کا فون لاک ہونے پر بھی آڈیو نیویگیشن فراہم کرتے رہنے کے لیے Soundscape کو غیر محدود بیٹری استعمال کی ضرورت ہے۔ براہ کرم اگلے ڈائیلاگ میں غیر محدود بیٹری استعمال کی اجازت دیں۔ اگر آپ Soundscape بند کر دیتے ہیں، تو تمام سروسز رک جائیں گی اور ایپ مزید بیٹری استعمال نہیں کرے گی۔</string>
     <string name="notification_text">Soundscape کی لوکیشن سروس فون لاک ہونے پر بھی چلتی رہتی ہے۔</string>
@@ -1536,6 +1547,7 @@
     <string name="settings_use_value">استعمال کریں</string>
     <string name="street_preview_exit">مقام کی نقالی سے باہر نکلیں</string>
     <string name="settings_travel_recording">سفر کی ریکارڈنگ فعال کریں</string>
+    <string name="settings_travel_recording_description">پچھلے ایک گھنٹے میں آپ کہاں کہاں رہے، اس کا ریکارڈ رکھتا ہے، تاکہ مسائل کی جانچ میں ہماری مدد ہو۔ یہ آپ کے فون پر ہی رہتا ہے، جب تک آپ معاونت سے رابطہ کرتے وقت اسے شامل کرنے کا انتخاب نہ کریں۔</string>
     <string name="settings_alpha_features">الفا ٹیسٹ کی خصوصیات فعال کریں</string>
     <string name="settings_alpha_features_description">ان خصوصیات کی ترتیبات دکھائیں جن کی ابھی جانچ ہو رہی ہے۔ یہ نامکمل یا ناقابلِ اعتماد ہو سکتی ہیں۔</string>
     <string name="settings_record_head_tracker_input">ہیڈ ٹریکر کا ڈیٹا ریکارڈ کریں</string>
@@ -1557,7 +1569,6 @@
     <string name="settings_debug_heading">ڈیبگ کے اختیارات</string>
     <string name="settings_search_results_language">تلاش کی زبان</string>
     <string name="settings_search_results_language_description">آن لائن تلاش نتیجے کی مقامی زبان استعمال کر سکتی ہے، یا اسے انگریزی، فرانسیسی یا جرمن میں نتائج دینے پر مجبور کیا جا سکتا ہے۔</string>
-    <string name="menu_share_recorded_route">سفر کی ریکارڈنگ شیئر کریں</string>
     <string name="confect_name_to_via">%1$s بذریعہ %3$s %2$s تک</string>
     <string name="confect_name_to">%1$s %2$s تک</string>
     <string name="confect_name_joins">%1$s جو %2$s اور %3$s کو ملاتا ہے</string>
@@ -1629,10 +1640,10 @@
     <string name="callouts_bus_and_tram_stops">بس اور ٹرام اسٹاپ</string>
     <string name="callouts_bus_and_tram_stops_description">گزرتے ہوئے بس اسٹاپ اور ٹرام اسٹاپ کا اعلان کریں</string>
     <string name="directions_approaching_name">%1$s قریب آ رہا ہے</string>
-    <string name="directions_generic_tram">ٹرام</string>
+    <string name="directions_generic_tram">ٹرام لائن</string>
     <string name="ios_permission_location_when_in_use">Soundscape کو آڈیو نیویگیشن فراہم کرنے اور آپ کے ارد گرد کے ماحول کی تفصیل بتانے کے لیے آپ کے مقام کی ضرورت ہے۔</string>
     <string name="ios_permission_location_always">Soundscape کو ایپ کے پس منظر میں ہونے کے باوجود آڈیو نیویگیشن فراہم کرنے کے لیے آپ کے مقام کی ضرورت ہے۔</string>
-    <string name="ios_permission_motion">Soundscape حرکت کے ڈیٹا کا استعمال کرتے ہوئے آپ کے رخ کی سمت معلوم کرتا ہے اور آڈیو کالآؤٹس کو آپ کے ارد گرد کے ماحول کے مطابق ترتیب دیتا ہے۔</string>
+    <string name="ios_permission_motion">Soundscape حرکت کے ڈیٹا کا استعمال کرتے ہوئے آپ کے رخ کی سمت معلوم کرتا ہے، یہ جانتا ہے کہ آپ کب چل رہے ہیں، اور آڈیو کالآؤٹس کو آپ کے ارد گرد کے ماحول کے مطابق ترتیب دیتا ہے۔</string>
     <string name="ios_permission_bluetooth">Soundscape ہیڈ ٹریکنگ والے ہیڈفونز اور دیگر آڈیو آلات کو دریافت کرنے اور ان سے منسلک ہونے کے لیے بلوٹوتھ استعمال کرتا ہے۔</string>
     <string name="route_detail_edit_remove_waypoint_hint">اس ویپوائنٹ کو روٹ سے ہٹانے</string>
     <string name="route_detail_edit_remove_waypoint_alert_message">%1$s کو اس روٹ سے ہٹا دیا جائے گا۔ مارکر خود حذف نہیں ہوگا۔ کیا آپ جاری رکھنا چاہتے ہیں؟</string>

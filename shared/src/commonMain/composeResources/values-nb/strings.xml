@@ -9,6 +9,7 @@
     <string name="settings_about_app">Om Soundscape</string>
     <string name="voice_settings_speaking_rate">Talehastighet</string>
     <string name="voice_voices">Stemmer</string>
+    <string name="voice_other_voices">Andre stemmer</string>
     <string name="beacon_settings_style">Stiler for lydsignal</string>
     <string name="beacon_styles_current">Nåværende</string>
     <string name="beacon_styles_original">Original</string>
@@ -490,6 +491,10 @@
     <string name="directions_cardinal_west_abb">V</string>
     <string name="directions_cardinal_north_west_abb">NV</string>
     <string name="menu_contact_support">Kontakt brukerstøtte</string>
+    <string name="contact_support_recording_title">Vil du legge ved registreringen av reisen?</string>
+    <string name="contact_support_recording_message">Registreringen av reisen viser hvor du har vært den siste timen. Hvis du legger den ved e-posten, hjelper det oss å forstå problemet.</string>
+    <string name="contact_support_recording_include">Legg ved registrering</string>
+    <string name="contact_support_recording_exclude">Ikke legg ved</string>
     <string name="permissions_required">Appen krever tilgang til stedstjenester for å kunne kjøre.</string>
     <string name="permissions_button">Endre tillatelsene i appinnstillingene</string>
     <string name="first_launch_change_language">Endre språk</string>
@@ -524,6 +529,7 @@
     <string name="settings_use_value">bruk</string>
     <string name="street_preview_exit">Avslutt posisjonssimulering</string>
     <string name="settings_travel_recording">Aktiver registrering av reiser</string>
+    <string name="settings_travel_recording_description">Lagrer hvor du har vært den siste timen, for å hjelpe oss å undersøke problemer. Registreringen blir på telefonen din med mindre du velger å legge den ved når du kontakter brukerstøtte.</string>
     <string name="settings_alpha_features">Aktiver funksjoner for alfatesting</string>
     <string name="settings_alpha_features_description">Vis innstillinger for funksjoner som fortsatt testes. De kan være uferdige eller upålitelige.</string>
     <string name="settings_record_head_tracker_input">Registrer data fra hodesporingsenheten</string>
@@ -531,7 +537,6 @@
     <string name="settings_show_map">Vis kart på skjermen</string>
     <string name="settings_debug_heading">Feilsøkingsalternativer</string>
     <string name="settings_search_results_language">Søkespråk</string>
-    <string name="menu_share_recorded_route">Del reiseregistrering</string>
     <string name="confect_name_to_via">%1$s til %2$s via %3$s</string>
     <string name="confect_name_to">%1$s til %2$s</string>
     <string name="confect_name_joins">%1$s som forbinder %2$s og %3$s</string>
@@ -600,6 +605,7 @@ Vi jobber hele tiden med å forbedre oversettelsene våre, og på det samme nett
 Fortsett gjerne å rapportere eventuelle problemer, uansett hvor små de er, via «Kontakt brukerstøtte» i hovedmenyen.
 </string>
     <string name="menu_open_source_licenses">Lisenser for åpen kildekode</string>
+    <string name="menu_privacy_policy">Personvernerklæring</string>
     <string name="osm_tag_ferry_terminal">Fergeterminal</string>
     <string name="osm_tag_ferry_terminal_named">%1$s-fergeterminal</string>
     <string name="osm_office">Kontor</string>
@@ -1370,6 +1376,8 @@ Fortsett gjerne å rapportere eventuelle problemer, uansett hvor små de er, via
     <string name="menu_main_menu">Toppmeny</string>
     <string name="first_launch_permissions_record_audio">Spille inn lyd</string>
     <string name="first_launch_permissions_required_for_voice_control">Denne tillatelsen er valgfri, men kreves hvis du vil bruke talekommandoer for å styre appen</string>
+    <string name="first_launch_permissions_physical_activity">Fysisk aktivitet</string>
+    <string name="first_launch_permissions_physical_activity_disclosure">Obligatorisk. Soundscape bruker skritteller på telefonen for å vite når du går, for eksempel når du har gått ut av et kjøretøy eller har stoppet. Skrittdataene dine blir værende på telefonen.</string>
     <string name="menu_media_controls">Mediekontroller</string>
     <string name="settings_section_media_controls">Modus for mediekontroller</string>
     <string name="settings_section_media_controls_description">Denne innstillingen styrer hvordan mediekontrollknappene på hodetelefonene eller fjernkontrollen fungerer.</string>
@@ -1546,7 +1554,7 @@ Fortsett gjerne å rapportere eventuelle problemer, uansett hvor små de er, via
     <string name="directions_away_from_settlement">bort fra %1$s, %2$s bak deg</string>
     <string name="directions_near_settlement_inline">nær %1$s</string>
     <string name="directions_close_to_settlement_inline">i nærheten av %1$s</string>
-    <string name="directions_generic_train">tog</string>
+    <string name="directions_generic_train">jernbanen</string>
     <string name="directions_crossing_waterway">Passerer over %1$s</string>
     <string name="directions_crossing_railway_generic">Passerer over jernbanen</string>
     <string name="directions_going_under_railway">Passerer under %1$s</string>
@@ -1561,6 +1569,9 @@ Fortsett gjerne å rapportere eventuelle problemer, uansett hvor små de er, via
     <string name="directions_cardinal_north_west_bound">Mot nordvest</string>
     <string name="first_launch_permissions_granted">Tillatelse gitt</string>
     <string name="first_launch_permissions_not_granted">Ikke gitt ennå</string>
+    <string name="first_launch_permissions_denied">Avslått. Trykk for å tillate det i Innstillinger.</string>
+    <string name="first_launch_permissions_location_always">Når iOS spør om posisjonen din, velger du «Tillat mens appen er i bruk». Senere spør iOS om Soundscape også kan bruke posisjonen din når du ikke bruker appen. Velg «Bytt til tillat alltid», ellers slutter Soundscape å virke når telefonen er låst.</string>
+    <string name="first_launch_permissions_location_denied">Ikke satt til «Alltid». Trykk for å åpne Innstillinger, velg deretter «Sted», velg «Alltid» og slå på «Nøyaktig posisjon».</string>
     <string name="talkback_double_tap_template">Dobbelttrykk for å %1$s</string>
     <string name="menu_manage_locale">Region</string>
     <string name="callouts_audio_beacon_distance">Lydsignalet er for øyeblikket %1$s unna</string>
@@ -1629,10 +1640,10 @@ Fortsett gjerne å rapportere eventuelle problemer, uansett hvor små de er, via
     <string name="callouts_bus_and_tram_stops">Buss- og trikkestopp</string>
     <string name="callouts_bus_and_tram_stops_description">Les opp busstopp og trikkestopp når du passerer dem</string>
     <string name="directions_approaching_name">Du nærmer deg %1$s</string>
-    <string name="directions_generic_tram">trikk</string>
+    <string name="directions_generic_tram">trikkelinjen</string>
     <string name="ios_permission_location_when_in_use">Soundscape trenger posisjonen din for å gi lydnavigasjon og beskrive omgivelsene dine.</string>
     <string name="ios_permission_location_always">Soundscape trenger posisjonen din for å gi lydnavigasjon også når appen kjører i bakgrunnen.</string>
-    <string name="ios_permission_motion">Soundscape bruker bevegelsesdata for å registrere hvilken retning du står mot, og plassere lydmeldingene i forhold til omgivelsene dine.</string>
+    <string name="ios_permission_motion">Soundscape bruker bevegelsesdata for å registrere hvilken retning du står mot, når du går, og plassere lydmeldingene i forhold til omgivelsene dine.</string>
     <string name="ios_permission_bluetooth">Soundscape bruker Bluetooth for å finne og koble til hodetelefoner med hodesporing og andre lydenheter.</string>
     <string name="route_detail_edit_remove_waypoint_hint">fjerne dette veipunktet fra ruten</string>
     <string name="route_detail_edit_remove_waypoint_alert_message">%1$s blir fjernet fra denne ruten. Selve markøren blir ikke slettet. Vil du fortsette?</string>

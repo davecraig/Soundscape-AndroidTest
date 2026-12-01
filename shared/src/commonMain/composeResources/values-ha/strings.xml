@@ -216,6 +216,7 @@
     <string name="voice_settings_speaking_rate">Saurin Magana</string>
     <string name="voice_engine">Injin Rubutu-zuwa-Magana</string>
     <string name="voice_voices">Muryoyi</string>
+    <string name="voice_other_voices">Sauran Muryoyi</string>
     <string name="beacon_settings_style">Salon siginar sauti</string>
     <string name="beacon_settings_style_description">Zaɓi salon siginar sauti da kake son amfani da shi</string>
     <string name="beacon_styles_current">Na Yanzu</string>
@@ -605,6 +606,7 @@
     <string name="new_version_info_text">Bayanin Sabon Fitowa</string>
     <string name="new_version_info_completed">Rufe Tattaunawar Sabon Fitowa</string>
     <string name="menu_open_source_licenses">Lasisin Buɗaɗɗiyar Software</string>
+    <string name="menu_privacy_policy">Manufar Sirri</string>
     <string name="new_version_info_details">
 Wannan babban sakin Beta ne na Soundscape wanda ke ƙunshe da gyare-gyare da sauye-sauye da yawa.
 
@@ -989,7 +991,7 @@ Da fatan za a ci gaba da ba da rahoton duk wata matsala, ko da ƙarama ce, ta ha
     <string name="directions_away_from_settlement">nesa da %1$s, %2$s a bayanka</string>
     <string name="directions_near_settlement_inline">kusa da %1$s</string>
     <string name="directions_close_to_settlement_inline">daf da %1$s</string>
-    <string name="directions_generic_train">jirgin ƙasa</string>
+    <string name="directions_generic_train">layin dogo</string>
     <string name="directions_crossing_waterway">Ana wucewa bisa %1$s</string>
     <string name="directions_crossing_railway_generic">Ana wucewa bisa hanyar jirgin ƙasa</string>
     <string name="directions_going_under_railway">Ana wucewa ƙarƙashin %1$s</string>
@@ -1153,6 +1155,10 @@ Da fatan za a ci gaba da ba da rahoton duk wata matsala, ko da ƙarama ce, ta ha
     <string name="menu_help">Taimako</string>
     <string name="menu_rate">Kimanta</string>
     <string name="menu_contact_support">Tuntuɓi Tallafi</string>
+    <string name="contact_support_recording_title">Ka haɗa rikodin tafiyarka?</string>
+    <string name="contact_support_recording_message">Rikodin tafiyarka yana nuna inda ka kasance cikin awa ɗaya da ta gabata. Haɗa shi da imel ɗinka zai taimaka mana mu fahimci matsalar.</string>
+    <string name="contact_support_recording_include">Haɗa rikodin</string>
+    <string name="contact_support_recording_exclude">Kada a haɗa</string>
     <string name="menu_advanced_markers_and_routes">Cikakkun Saitunan Alamomi da Tafarkuna</string>
     <string name="advanced_markers_and_routes_description">Wannan shafin yana baka damar fitarwa ko shigar da alamomi da tafarkuna, da kuma share duk alamomi da tafarkunan da ake da su.</string>
     <string name="ui_back_button_title">Baya</string>
@@ -1394,6 +1400,9 @@ Da fatan za a ci gaba da ba da rahoton duk wata matsala, ko da ƙarama ce, ta ha
     <string name="first_launch_permissions_required">Ana bukatar wannan izinin</string>
     <string name="first_launch_permissions_granted">An ba da izini</string>
     <string name="first_launch_permissions_not_granted">Ba a ba da izini ba tukuna</string>
+    <string name="first_launch_permissions_denied">An ƙi. Taɓa don ba da izini a Saituna.</string>
+    <string name="first_launch_permissions_location_always">Idan iOS ta tambaye ka game da wurinka, zaɓi “Allow While Using App”. Daga baya, iOS za ta tambaya ko Soundscape za ta iya amfani da wurinka ko da ba ka amfani da manhajar. Zaɓi “Change to Always Allow”, idan ba haka ba Soundscape za ta daina aiki idan wayarka tana kulle.</string>
+    <string name="first_launch_permissions_location_denied">Ba a saita zuwa “Always” ba. Taɓa don buɗe Saituna, sannan ka zaɓi “Location”, ka zaɓi “Always” kuma ka kunna “Precise Location”.</string>
     <string name="permissions_required">Manhajar tana bukatar izinin wuri domin ta iya yin aiki.</string>
     <string name="permissions_button">Canza izinai a cikin saitunan manhaja</string>
     <string name="first_launch_beacon_title">Zaɓi Siginar Sauti</string>
@@ -1505,6 +1514,8 @@ Da fatan za a ci gaba da ba da rahoton duk wata matsala, ko da ƙarama ce, ta ha
     <string name="first_launch_permissions_notification">Sanarwa</string>
     <string name="first_launch_permissions_record_audio">Yin Rikodin Sauti</string>
     <string name="first_launch_permissions_required_for_voice_control">Wannan izinin na zaɓi ne, amma ana bukatarsa idan kuna son amfani da umarnin murya don sarrafa manhajar</string>
+    <string name="first_launch_permissions_physical_activity">Motsa jiki</string>
+    <string name="first_launch_permissions_physical_activity_disclosure">Ana bukata. Soundscape na amfani da ma’aunin matakai na wayarka don sanin lokacin da kake tafiya da ƙafa, misali idan ka sauka daga abin hawa ko ka tsaya. Bayanan matakanka suna zama a wayarka.</string>
     <string name="battery_optimization_title">Amfanin Batir a Bango</string>
     <string name="battery_optimization_message">Soundscape tana bukatar amfani da batir ba tare da wani ƙuntatawa ba domin ta ci gaba da ba da jagorar sauti idan wayarku tana kulle. Da fatan za ku ba da izinin amfani da batir ba tare da ƙuntatawa ba a akwatin tattaunawar da zai biyo baya. Idan kuka rufe Soundscape, dukkan sabis za su tsaya kuma manhajar ba za ta ƙara amfani da batir ba.</string>
     <string name="notification_text">Sabis na wurin Soundscape yana aiki ko da wayar tana kulle.</string>
@@ -1536,6 +1547,7 @@ Da fatan za a ci gaba da ba da rahoton duk wata matsala, ko da ƙarama ce, ta ha
     <string name="settings_use_value">yi amfani</string>
     <string name="street_preview_exit">Fita daga kwaikwayon wuri</string>
     <string name="settings_travel_recording">Kunna rikodin tafiya</string>
+    <string name="settings_travel_recording_description">Yana adana rikodin inda ka kasance cikin awa ɗaya da ta gabata, don taimaka mana mu binciki matsaloli. Yana zama a wayarka sai dai idan ka zaɓi ka haɗa shi lokacin da ka tuntuɓi Tallafi.</string>
     <string name="settings_alpha_features">Kunna fasalolin gwajin alpha</string>
     <string name="settings_alpha_features_description">Nuna saitunan fasalolin da ake ci gaba da gwadawa. Za su iya zama ba su kammala ba ko kuma ba a iya dogara da su ba.</string>
     <string name="settings_record_head_tracker_input">Yi rikodin bayanan na'urar bin diddigin kai</string>
@@ -1557,7 +1569,6 @@ Da fatan za a ci gaba da ba da rahoton duk wata matsala, ko da ƙarama ce, ta ha
     <string name="settings_debug_heading">Zaɓuɓɓukan Gyaran Kwaro</string>
     <string name="settings_search_results_language">Harshen Bincike</string>
     <string name="settings_search_results_language_description">Za ka iya barin bincike ta yanar gizo ya yi amfani da harshen gida na sakamakon, ko ka tilasta shi ya dawo da Turanci, Faransanci ko Jamusanci.</string>
-    <string name="menu_share_recorded_route">Raba rikodin tafiya</string>
     <string name="confect_name_to_via">%1$s zuwa %2$s ta %3$s</string>
     <string name="confect_name_to">%1$s zuwa %2$s</string>
     <string name="confect_name_joins">%1$s wanda ya haɗu da %2$s da %3$s</string>
@@ -1629,10 +1640,10 @@ Da fatan za a ci gaba da ba da rahoton duk wata matsala, ko da ƙarama ce, ta ha
     <string name="callouts_bus_and_tram_stops">Tashoshin Bas da Tram</string>
     <string name="callouts_bus_and_tram_stops_description">Sanar da tashoshin bas da na tram yayin da kake wucewa</string>
     <string name="directions_approaching_name">Ana kusanto %1$s</string>
-    <string name="directions_generic_tram">tram</string>
+    <string name="directions_generic_tram">layin tram</string>
     <string name="ios_permission_location_when_in_use">Soundscape tana bukatar wurin da kuke domin ta ba da jagorar sauti da kuma bayyana abin da ke kewaye da ku.</string>
     <string name="ios_permission_location_always">Soundscape tana bukatar wurin da kuke domin ta ba da jagorar sauti ko da manhajar tana aiki a baya.</string>
-    <string name="ios_permission_motion">Soundscape tana amfani da bayanan motsi domin gane inda kuke fuskanta da kuma daidaita sanarwowin sauti da abin da ke kewaye da ku.</string>
+    <string name="ios_permission_motion">Soundscape tana amfani da bayanan motsi domin gane inda kuke fuskanta, sanin lokacin da kuke tafiya da ƙafa, da kuma daidaita sanarwowin sauti da abin da ke kewaye da ku.</string>
     <string name="ios_permission_bluetooth">Soundscape tana amfani da Bluetooth domin gano belun kunne masu bin diddigin kai da sauran na'urorin sauti sannan ta haɗa da su.</string>
     <string name="route_detail_edit_remove_waypoint_hint">cire wannan matsayi daga tafarki</string>
     <string name="route_detail_edit_remove_waypoint_alert_message">Za a cire %1$s daga wannan tafarki. Ba za a share alamar kanta ba. Kana son ci gaba?</string>

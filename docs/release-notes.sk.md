@@ -22,13 +22,28 @@ Poznámky k starším verziám nájdete na stránke
 
 ## Zmeny od prvého produkčného vydania 2.0.95
 
-Opravili sme niekoľko problémov nahlásených vo verzii 2.0.95 a toto vydanie navyše robí hlásenia
-spoľahlivejšími a adresy presnejšími. Hlásenia pri chôdzi sa teraz začínajú skôr, keď vystúpite z
-autobusu alebo z auta, a Soundscape rýchlejšie zistí, že váš vlak odišiel zo stanice. Križovatky sa
-teraz opisujú správne, keď idete po chodníku, ktorý je v mape zakreslený oddelene od cesty. Od
-verzie 2.0.99 sú hlásenia križovatiek zrozumiteľnejšie a presnejšie a Soundscape vám teraz povie,
-keď cesta končí pri bráne, cez ktorú sa nedá prejsť. Opravili sme aj to, že *Moja poloha* pri slabom
-pripojení k sieti mlčala, a problém so sťahovaním offline máp.
+Opravili sme niekoľko problémov nahlásených od verzie 2.0.95 a hlásenia sú spoľahlivejšie a adresy
+presnejšie:
+
+* Hlásenia pri chôdzi sa začínajú skôr, keď vystúpite z autobusu alebo z auta, a Soundscape
+  rýchlejšie zistí, že váš vlak odišiel zo stanice.
+* Hlásenia križovatiek sú zrozumiteľnejšie a presnejšie, aj keď idete po chodníku, ktorý je v mape
+  zakreslený oddelene od cesty. Dve križovatky pár metrov od seba, ktoré vedú na rovnaké miesto, sa
+  teraz ohlásia iba raz.
+* Soundscape vám povie, keď cesta končí pri bráne, cez ktorú sa nedá prejsť.
+* Cestičky okolo staníc sa opisujú lepšie, napríklad *Cestička do Nástupište*, a spoločné cestičky
+  pre chodcov a cyklistov, napríklad vlečné chodníky pozdĺž kanálov, sa ohlásia, keď na ne vstúpite,
+  namiesto toho, aby sa brali ako chodník pri ceste.
+* *Moja poloha* už pri slabom pripojení k sieti nemlčí.
+* Opravili sme problém so sťahovaním offline máp.
+
+Niektoré veci fungujú trochu inak. Soundscape teraz môže pomocou krokomeru v telefóne rozpoznať,
+kedy kráčate, takže skôr zistí, že ste vystúpili z vozidla alebo sa zastavili; pri prvom otvorení
+tejto verzie budete požiadaní o nové povolenie *Fyzická aktivita* (na iPhone *Pohyb a fitness*).
+Hlasy sú teraz zoskupené podľa jazyka, ťuknutím na hlas prehráte ukážku a voľba *Automaticky*
+použije predvolený hlas pre váš jazyk. Položka ponuky *Zdieľať záznam cesty* zmizla: keď je zapnuté
+*Povoliť nahrávanie cesty*, *Kontaktovať podporu* sa opýta, či pripojiť vašu zaznamenanú cestu,
+ktorá teraz vždy pokrýva poslednú hodinu.
 
 ## Novinky vo verzii 2.0
 
@@ -65,8 +80,7 @@ pripojení k sieti mlčala, a problém so sťahovaním offline máp.
 * **Veľa práce na prístupnosti** s TalkBackom, najmä pri úvodných obrazovkách.
 * **Veľmi veľa opráv pádov a stability.**
 
-Vo verzii 2.0 boli **odstránené** dve veci: hlasové ovládanie a ponuka jazyka vnútri aplikácie. Čo
-robiť namiesto toho, nájdete nižšie v časti
+Vo verzii 2.0 bolo **odstránené** hlasové ovládanie. Čo robiť namiesto toho, nájdete nižšie v časti
 [Odstránené funkcie](#things-that-have-been-removed).
 
 ---
@@ -283,14 +297,11 @@ ktoré agresívne ukončujú aplikácie na pozadí.
   [Pomocníka k používaniu multimediálnych tlačidiel]({{ "/users/help-using-media-controls.html" | relative_url }}).
   Soundscape je tiež pripravený na hlasové príkazy cez Gemini v Androide 16 a novšom, tie však
   nebudú fungovať, kým Google ich podporu v Gemini nezverejní.
-* **Ponuka jazyka vnútri aplikácie** zmizla. Soundscape sa teraz riadi jazykom nastaveným v telefóne,
-  čo väčšina ľudí očakávala. Ak ho chcete zmeniť, zmeňte jazyk telefónu alebo v jeho nastaveniach
-  určte jazyk pre jednotlivú aplikáciu, ak to ponúka.
 
 ## Ako nám nahlásiť problém
 
 Ak niečo nie je v poriadku, radi sa to dozvieme. Napíšte na Help Desk na adresu
-<soundscapeAndroid@scottishtecharmy.support> alebo sa opýtajte na Slacku, ak ste členom STA.
+<{{ site.support_email }}> alebo sa opýtajte na Slacku, ak ste členom STA.
 
 Ak bolo hlásenie chybné alebo neprišlo, záznam vašej cesty nám nesmierne pomôže — môžeme ho prehrať a
 presne vidieť, z čoho Soundscape vychádzal. Pokyny nájdete v časti
@@ -303,5 +314,6 @@ tomto vydaní. Soundscape teraz beží aj na iPhone a obe aplikácie sú zostave
 kódu — rovnaké obrazovky, rovnaké formulácie a rovnaké hlásenia. Novinka ako vyššie opísané cestovné
 hlásenia sa tak dostane do oboch naraz, namiesto toho, aby sa písala dvakrát. Tento spoločný základ
 je dôvodom, prečo verzia 2.0 trvala tak dlho, a mal by zabezpečiť, aby budúce vydania prichádzali
-rýchlejšie na obe platformy. Aplikácia pre iPhone je momentálne dostupná cez TestFlight na pozvanie:
-opýtajte sa na Slacku, ak ste členom STA, alebo napíšte na Help Desk.
+rýchlejšie na obe platformy. Aplikácia pre iPhone je teraz vo verejnej beta verzii cez aplikáciu
+TestFlight od Apple a pripojiť sa môže ktokoľvek: nainštalujte si TestFlight z App Store a na iPhone
+otvorte <https://testflight.apple.com/join/XFb7C5JN>.

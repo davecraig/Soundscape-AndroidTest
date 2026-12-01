@@ -13,6 +13,7 @@
     <string name="voice_settings_speaking_rate">Talhraði</string>
     <string name="voice_engine">Talgervilsvél</string>
     <string name="voice_voices">Raddir</string>
+    <string name="voice_other_voices">Aðrar raddir</string>
     <string name="beacon_settings_style">Stílar hljóðvita</string>
     <string name="beacon_styles_current">Núverandi</string>
     <string name="beacon_styles_original">Upprunalegur viti</string>
@@ -226,6 +227,10 @@
     <string name="menu_rate">Gefa einkunn</string>
     <string name="menu_help_and_tutorials">Hjálp og kennsluefni</string>
     <string name="menu_contact_support">Hafa samband við þjónustuver</string>
+    <string name="contact_support_recording_title">Viltu láta ferðaskráninguna fylgja með?</string>
+    <string name="contact_support_recording_message">Ferðaskráningin sýnir hvar þú hefur verið síðustu klukkustundina. Ef hún fylgir tölvupóstinum hjálpar það okkur að skilja vandamálið.</string>
+    <string name="contact_support_recording_include">Láta skráningu fylgja</string>
+    <string name="contact_support_recording_exclude">Ekki láta fylgja</string>
     <string name="ui_back_button_title">Til baka</string>
     <string name="behavior_experiences_route_nav_title">Upplýsingar um leið</string>
     <string name="behavior_scavenger_hunt_callout_next_flag">Hljóðviti settur á %1$s, %2$s í burtu, %3$s af %4$s</string>
@@ -524,6 +529,7 @@
     <string name="settings_use_value">nota</string>
     <string name="street_preview_exit">Ljúka staðsetningarhermun</string>
     <string name="settings_travel_recording">Virkja skráningu ferða</string>
+    <string name="settings_travel_recording_description">Heldur skrá yfir hvar þú hefur verið síðustu klukkustundina, til að hjálpa okkur að kanna vandamál. Hún verður áfram í símanum þínum nema þú veljir að láta hana fylgja með þegar þú hefur samband við þjónustuver.</string>
     <string name="settings_alpha_features">Virkja eiginleika í alfaprófun</string>
     <string name="settings_alpha_features_description">Sýnir stillingar fyrir eiginleika sem enn er verið að prófa. Þeir geta verið ókláraðir eða óáreiðanlegir.</string>
     <string name="settings_record_head_tracker_input">Skrá gögn frá höfuðrakningarbúnaði</string>
@@ -531,7 +537,6 @@
     <string name="settings_show_map">Sýna kort á skjánum</string>
     <string name="settings_debug_heading">Villuleitarmöguleikar</string>
     <string name="settings_search_results_language">Leitartungumál</string>
-    <string name="menu_share_recorded_route">Deila ferðaupptöku</string>
     <string name="confect_name_to_via">%1$s til %2$s um %3$s</string>
     <string name="confect_name_to">%1$s til %2$s</string>
     <string name="confect_name_joins">%1$s sem tengir %2$s og %3$s</string>
@@ -600,6 +605,7 @@ Við viljum alltaf bæta þýðingarnar okkar og á sama vef og útgáfuupplýsi
 Vinsamlegast haltu áfram að láta okkur vita af öllum vandamálum, sama hversu lítil þau eru, í gegnum „Hafa samband við þjónustuver“ í aðalvalmyndinni.
 </string>
     <string name="menu_open_source_licenses">Leyfi opins hugbúnaðar</string>
+    <string name="menu_privacy_policy">Persónuverndarstefna</string>
     <string name="osm_tag_ferry_terminal">Ferjuhöfn</string>
     <string name="osm_tag_ferry_terminal_named">%1$s ferjuhöfn</string>
     <string name="osm_office">Skrifstofa</string>
@@ -1370,6 +1376,8 @@ Vinsamlegast haltu áfram að láta okkur vita af öllum vandamálum, sama hvers
     <string name="menu_main_menu">Aðalvalmynd</string>
     <string name="first_launch_permissions_record_audio">Upptaka hljóðs</string>
     <string name="first_launch_permissions_required_for_voice_control">Þetta leyfi er valfrjálst, en nauðsynlegt ef þú vilt nota raddskipanir til að stýra forritinu</string>
+    <string name="first_launch_permissions_physical_activity">Líkamleg hreyfing</string>
+    <string name="first_launch_permissions_physical_activity_disclosure">Nauðsynlegt. Soundscape notar skrefateljara símans til að greina hvenær þú ert að ganga, til dæmis þegar þú ert kominn út úr ökutæki eða hefur stoppað. Skrefagögnin þín verða áfram í símanum þínum.</string>
     <string name="menu_media_controls">Fjölmiðlastýringar</string>
     <string name="settings_section_media_controls">Hamur fjölmiðlastýringa</string>
     <string name="settings_section_media_controls_description">Þessi stilling ræður því hvernig fjölmiðlahnapparnir á heyrnartólunum þínum eða fjarstýringunni virka.</string>
@@ -1546,7 +1554,7 @@ Vinsamlegast haltu áfram að láta okkur vita af öllum vandamálum, sama hvers
     <string name="directions_away_from_settlement">burt frá %1$s, %2$s fyrir aftan þig</string>
     <string name="directions_near_settlement_inline">nærri %1$s</string>
     <string name="directions_close_to_settlement_inline">nálægt %1$s</string>
-    <string name="directions_generic_train">lest</string>
+    <string name="directions_generic_train">járnbrautinni</string>
     <string name="directions_crossing_waterway">Farið yfir %1$s</string>
     <string name="directions_crossing_railway_generic">Farið yfir járnbrautina</string>
     <string name="directions_going_under_railway">Farið undir %1$s</string>
@@ -1561,6 +1569,9 @@ Vinsamlegast haltu áfram að láta okkur vita af öllum vandamálum, sama hvers
     <string name="directions_cardinal_north_west_bound">Norðvestur</string>
     <string name="first_launch_permissions_granted">Leyfi veitt</string>
     <string name="first_launch_permissions_not_granted">Ekki enn veitt</string>
+    <string name="first_launch_permissions_denied">Hafnað. Ýttu til að leyfa það í Stillingum.</string>
+    <string name="first_launch_permissions_location_always">Þegar iOS spyr um staðsetninguna þína skaltu velja „Allow While Using App“. Síðar spyr iOS hvort Soundscape megi einnig nota staðsetninguna þína þegar þú ert ekki að nota forritið. Veldu „Change to Always Allow“, annars hættir Soundscape að virka þegar síminn er læstur.</string>
+    <string name="first_launch_permissions_location_denied">Ekki stillt á „Always“. Ýttu til að opna Stillingar, veldu síðan „Location“, veldu „Always“ og kveiktu á „Precise Location“.</string>
     <string name="talkback_double_tap_template">Tvíbankaðu til að %1$s</string>
     <string name="menu_manage_locale">Staðfærsla</string>
     <string name="callouts_audio_beacon_distance">Hljóðvitinn er nú í %1$s fjarlægð</string>
@@ -1629,10 +1640,10 @@ Vinsamlegast haltu áfram að láta okkur vita af öllum vandamálum, sama hvers
     <string name="callouts_bus_and_tram_stops">Strætó- og sporvagnastopp</string>
     <string name="callouts_bus_and_tram_stops_description">Tilkynna stoppistöðvar strætó og sporvagna þegar þú ferð framhjá þeim</string>
     <string name="directions_approaching_name">Nálgast %1$s</string>
-    <string name="directions_generic_tram">sporvagn</string>
+    <string name="directions_generic_tram">sporvagnsleiðinni</string>
     <string name="ios_permission_location_when_in_use">Soundscape þarf staðsetningu þína til að veita hljóðleiðsögn og lýsa umhverfi þínu.</string>
     <string name="ios_permission_location_always">Soundscape þarf staðsetningu þína til að veita hljóðleiðsögn jafnvel þegar forritið er í bakgrunni.</string>
-    <string name="ios_permission_motion">Soundscape notar hreyfigögn til að greina í hvaða átt þú snýrð og staðsetja hljóðtilkynningar miðað við umhverfi þitt.</string>
+    <string name="ios_permission_motion">Soundscape notar hreyfigögn til að greina í hvaða átt þú snýrð, hvenær þú ert að ganga og staðsetja hljóðtilkynningar miðað við umhverfi þitt.</string>
     <string name="ios_permission_bluetooth">Soundscape notar Bluetooth til að finna heyrnartól með höfuðrakningu og önnur hljóðtæki og tengjast þeim.</string>
     <string name="route_detail_edit_remove_waypoint_hint">fjarlægja þennan leiðarpunkt úr leiðinni</string>
     <string name="route_detail_edit_remove_waypoint_alert_message">%1$s verður fjarlægt úr þessari leið. Merkinu sjálfu verður ekki eytt. Viltu halda áfram?</string>

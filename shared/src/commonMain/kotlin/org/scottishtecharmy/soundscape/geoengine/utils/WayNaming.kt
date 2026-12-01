@@ -195,7 +195,7 @@ fun addPoiDestinations(
     val waysFromStart = mutableListOf<Pair<Boolean, Way>>()
     val waysFromEnd = mutableListOf<Pair<Boolean, Way>>()
     if (startIntersection != null) {
-        way.followWays(startIntersection, waysFromStart)
+        way.followWays(startIntersection, waysFromStart, throughPavements = true)
         // When followWays from the start intersection will head towards the end of the line
         endLocation = if (waysFromStart.last().first)
             (waysFromStart.last().second.geometry as LineString).coordinates.last()
@@ -203,7 +203,7 @@ fun addPoiDestinations(
             (waysFromStart.last().second.geometry as LineString).coordinates.first()
     }
     if (endIntersection != null) {
-        way.followWays(endIntersection, waysFromEnd)
+        way.followWays(endIntersection, waysFromEnd, throughPavements = true)
         // When followWays from the end intersection will head towards the start of the line
         startLocation = if (waysFromEnd.last().first)
             (waysFromEnd.last().second.geometry as LineString).coordinates.last()
@@ -244,11 +244,17 @@ fun addPoiDestinations(
     // Does the unnamed way start or end near inside a POI? If we don't do this check, we can end
     // up with confusing confections inside parks where a path is described "to Park" when the
     // whole path is within the park, but one end is nearer the edge of it.
+    // A platform comes first: a path that ends on one leads to the platform, though the station
+    // around it may be mapped as an area too. Beside Milngavie station the short paths onto the
+    // platforms were "Path to dead end" and "Path to Milngavie Station Entrance".
     val poiTree = gridState.getFeatureTree(TreeId.POIS)
-    val polygonStartPoi = poiTree.getContainingPolygons(startLocation).features
-        .firstOrNull { !isUnnamedBridge(it) }
-    val polygonEndPoi = poiTree.getContainingPolygons(endLocation).features
-        .firstOrNull { !isUnnamedBridge(it) }
+    val platformTree = gridState.getFeatureTree(TreeId.PLATFORMS)
+    val polygonStartPoi = platformTree.getContainingPolygons(startLocation).features.firstOrNull()
+        ?: poiTree.getContainingPolygons(startLocation).features
+            .firstOrNull { !isUnnamedBridge(it) }
+    val polygonEndPoi = platformTree.getContainingPolygons(endLocation).features.firstOrNull()
+        ?: poiTree.getContainingPolygons(endLocation).features
+            .firstOrNull { !isUnnamedBridge(it) }
     if ((polygonEndPoi != null) || (polygonStartPoi != null)) {
         if (polygonEndPoi != polygonStartPoi) {
             // The way crosses across a polygon boundary
@@ -568,8 +574,8 @@ fun confectNamesForRoad(
     // rtree searches take time and so we should avoid them where possible.
 
     val roadTree = gridState.getFeatureTree(TreeId.WAYS_SELECTION)
-    val cycleway = (road.featureType == "highway") && (road.featureValue == "cycleway")
-    if ((road.name == null) || cycleway) {
+    // A named cycle-only path is still named as the pavement of the road it runs beside
+    if ((road.name == null) || road.isCycleOnlyPath()) {
 
         if (addSidewalk(road, roadTree, gridState.ruler, strings)) {
             return road.name
@@ -650,9 +656,12 @@ fun traverseIntersectionsConfectingNames(
         // TODO: Perhaps we could use an intersection name here if there is more than one
         //  named way? e.g. Path to junction of Moor Road and Buchanan Street
 
-        // Does the intersection have any named members?
+        // Does the intersection have any named members? Not a pavement: a driveway crossing Bears
+        // Way, the cycle path beside Milngavie Road at Hillfoot, was "Service to Bears Way" - the
+        // cycle path is the road's pavement, not where the driveway goes.
         var namedRoadToUse: String? = null
         for (road in intersection.value.members) {
+            if (road.isSidewalkOrCrossing()) continue
             if (namedRoadToUse == null) {
                 // Only ever said ("Path to X"), so in the app's language where there is one
                 namedRoadToUse = road.displayName
@@ -678,7 +687,7 @@ fun traverseIntersectionsConfectingNames(
                 val ways = mutableListOf<Pair<Boolean, Way>>()
                 // Break out when the next way has a name, or is a mountain bike trail: a path isn't
                 // the way to anywhere by going down one
-                road.followWays(intersection.value, ways) { way, _ ->
+                road.followWays(intersection.value, ways, throughPavements = true) { way, _ ->
                     (way.name != null) || way.isMountainBikeTrail
                 }
 
@@ -711,7 +720,7 @@ fun traverseIntersectionsConfectingNames(
         // Check for dead ends
         for (road in intersection.value.members) {
             val ways = mutableListOf<Pair<Boolean, Way>>()
-            road.followWays(intersection.value, ways)
+            road.followWays(intersection.value, ways, throughPavements = true)
             val way = ways.last()
             if ((way.first and (way.second.intersections[WayEnd.END.id] == null)) or
                 (!way.first and (way.second.intersections[WayEnd.START.id] == null))
@@ -754,9 +763,9 @@ private fun sameLevel(a: Way, b: Way): Boolean =
         (a.properties?.get("brunnel") == b.properties?.get("brunnel"))
 
 /**
- * Marks the unnamed footways and paths which are really a road's pavement, though they carry no
- * `footway=sidewalk` tag, so that [Way.isSidewalkOrCrossing] treats them as one - and
- * [addSidewalk] names them "Pavement next to <road>" - exactly as it does a tagged pavement.
+ * Marks the unnamed footways, paths and shared-use cycleways which are really a road's pavement,
+ * though they carry no `footway=sidewalk` tag, so that [Way.isSidewalkOrCrossing] treats them as
+ * one - and [addSidewalk] names them "Pavement next to <road>" - exactly as it does a tagged pavement.
  *
  * Plenty of places map pavements as separate ways without saying what they are. The paths along
  * Akulaan in Ede are plain `highway=footway`, run its length ten metres from the centre-line, and
@@ -773,7 +782,8 @@ fun markUntaggedPavements(paths: FeatureCollection, roadTree: FeatureTree, ruler
     for (feature in paths) {
         val path = feature as? Way ?: continue
         if (path.featureType != "highway") continue
-        if (path.featureValue !in setOf("footway", "path")) continue
+        // A shared-use cycleway beside a road is its pavement as much as a footway is
+        if (path.featureValue !in setOf("footway", "path", "cycleway")) continue
         if ((path.name != null) || (path.properties?.get("footway") != null)) continue
         if (path.isSidewalkOrCrossing()) continue
         val line = path.geometry as LineString

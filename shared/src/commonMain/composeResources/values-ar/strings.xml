@@ -41,7 +41,7 @@
     <string name="osm_vacuum_cleaner">متجر مكانس كهربائية</string>
     <string name="osm_mobile_phone">متجر هواتف محمولة</string>
     <string name="osm_carpet">متجر سجاد</string>
-    <string name="osm_trade">متجر تجاري</string>
+    <string name="osm_trade">متجر مواد بناء</string>
     <string name="osm_garden_centre">مركز حدائق</string>
     <string name="osm_florist">محل زهور</string>
     <string name="osm_fireplace">موقد</string>
@@ -75,7 +75,7 @@
     <string name="osm_game_feeding">نقطة تغذية الحيوانات البرية</string>
     <string name="osm_crypt">سرداب</string>
     <string name="osm_animal_shelter">ملجأ حيوانات</string>
-    <string name="osm_animal_boarding">مركز إيواء الحيوانات</string>
+    <string name="osm_animal_boarding">فندق للحيوانات الأليفة</string>
     <string name="osm_blood_donation">مركز التبرع بالدم</string>
     <string name="osm_nursing_home">دار رعاية المسنين</string>
     <string name="osm_dentist">طبيب أسنان</string>
@@ -89,7 +89,7 @@
     <string name="osm_retail">متجر تجزئة</string>
     <string name="osm_hotel">فندق</string>
     <string name="osm_camp_site">موقع تخييم</string>
-    <string name="osm_rugby_league">دوري الرغبي</string>
+    <string name="osm_rugby_league">رغبي الدوري</string>
     <string name="osm_notary">كاتب عدل</string>
     <string name="osm_ngo">مكتب منظمة غير حكومية</string>
     <string name="osm_lawyer">مكتب محاماة</string>
@@ -133,7 +133,7 @@
     <string name="osm_orienteering">منطقة رياضة التوجيه</string>
     <string name="osm_netball">ملعب كرة الشبكة</string>
     <string name="osm_motor">محل سيارات</string>
-    <string name="osm_kitesurfing">منطقة ركوب الأمواج الشراعي</string>
+    <string name="osm_kitesurfing">منطقة ركوب الأمواج بالطائرة الورقية</string>
     <string name="osm_karting">حلبة كارتينغ</string>
     <string name="osm_judo">نادي الجودو</string>
     <string name="osm_horseshoes">ملعب لعبة حدوة الحصان</string>
@@ -142,7 +142,7 @@
     <string name="osm_gaelic_games">الألعاب الغيلية</string>
     <string name="osm_diving">موقع الغوص</string>
     <string name="osm_darts">مكان لعبة السهام</string>
-    <string name="osm_climbing_adventure">تسلق المغامرات</string>
+    <string name="osm_climbing_adventure">مغامرات التسلق</string>
     <string name="osm_basketball">ملعب كرة السلة</string>
     <string name="osm_bandy">ميدان الباندي</string>
     <string name="osm_australian_football">ملعب كرة القدم الأسترالية</string>
@@ -307,7 +307,7 @@
     <string name="osm_curling">الكيرلنغ</string>
     <string name="osm_cricket_nets">شباك تدريب الكريكيت</string>
     <string name="osm_cliff_diving">الغطس من المنحدرات</string>
-    <string name="osm_boules">لعبة البول</string>
+    <string name="osm_boules">لعبة الكرات الحديدية</string>
     <string name="osm_bobsleigh">بوبسلي</string>
     <string name="osm_baseball">البيسبول</string>
     <string name="osm_aikido">الأيكيدو</string>
@@ -432,14 +432,14 @@
     <string name="osm_clockmaker">صانع ساعات</string>
     <string name="osm_carpenter">نجار</string>
     <string name="osm_builder">مقاول بناء</string>
-    <string name="osm_bookbinder">مجلد كتب</string>
+    <string name="osm_bookbinder">ورشة تجليد كتب</string>
     <string name="osm_boatbuilder">صانع قوارب</string>
     <string name="osm_brewery">مصنع جعة</string>
     <string name="osm_blacksmith">حداد</string>
     <string name="osm_basket_maker">صانع سلال</string>
     <string name="osm_greenhouse">دفيئة</string>
     <string name="osm_farm_auxiliary">مبنى مزرعة</string>
-    <string name="osm_civic">مبنى مدني</string>
+    <string name="osm_civic">مبنى عام</string>
     <string name="osm_bungalow">بنغالو</string>
     <string name="osm_detached">منزل منفصل</string>
     <string name="osm_hair_dresser">صالون حلاقة</string>
@@ -534,6 +534,7 @@
     <string name="voice_settings_speaking_rate">سرعة الكلام</string>
     <string name="voice_engine">محرك تحويل النص إلى كلام</string>
     <string name="voice_voices">الأصوات</string>
+    <string name="voice_other_voices">أصوات أخرى</string>
     <string name="beacon_settings_style">أنماط المنارة الصوتية</string>
     <string name="beacon_settings_style_description">اختر نمط المنارة الصوتية الذي تريد استخدامه</string>
     <string name="beacon_styles_current">الحالي</string>
@@ -607,7 +608,7 @@
     <string name="waypoint_title">نقطة المسار</string>
     <string name="route_not_found">المسار غير موجود</string>
     <string name="universal_links_alert_action_marker">حفظ كعلامة</string>
-    <string name="universal_links_marker_share_message">لقد شاركت معك علامة من Soundscape: %1$s.\n\nللفتح في Soundscape استخدم %2$s.\n\n للفتح في خرائط Google استخدم %3$s.</string>
+    <string name="universal_links_marker_share_message">لقد شاركت معك علامة من Soundscape: «%1$s».\n\nللفتح في Soundscape استخدم %2$s.\n\n للفتح في خرائط Google استخدم %3$s.</string>
     <string name="user_activity_save_marker_title">حفظ العلامة</string>
     <string name="routes_title">المسارات</string>
     <string name="routes_action_deleted">تم حذف المسار</string>
@@ -628,6 +629,8 @@
     <string name="first_launch_permissions_notification">الإشعارات</string>
     <string name="first_launch_permissions_record_audio">تسجيل الصوت</string>
     <string name="first_launch_permissions_required_for_voice_control">هذا الإذن اختياري، ولكنه مطلوب إذا كنت تريد استخدام الأوامر الصوتية للتحكم في التطبيق</string>
+    <string name="first_launch_permissions_physical_activity">النشاط البدني</string>
+    <string name="first_launch_permissions_physical_activity_disclosure">مطلوب. يستخدم Soundscape عدّاد الخطوات في هاتفك لمعرفة متى تكون ماشيًا، مثلًا عندما تنزل من مركبة أو تتوقف. تبقى بيانات خطواتك على هاتفك.</string>
     <string name="battery_optimization_title">استخدام البطارية في الخلفية</string>
     <string name="battery_optimization_message">يتطلب Soundscape استخدامًا غير مقيّد للبطارية لمواصلة تقديم التنقل الصوتي عندما يكون هاتفك مقفلاً. يُرجى السماح بالاستخدام غير المقيّد للبطارية في مربع الحوار التالي. إذا أغلقت Soundscape، فستتوقف جميع الخدمات ولن يستخدم التطبيق البطارية بعد ذلك.</string>
     <string name="notification_text">تعمل خدمة تحديد الموقع الخاصة بـ Soundscape حتى عندما يكون الهاتف مقفلاً.</string>
@@ -690,6 +693,7 @@
     <string name="settings_use_value">الاستخدام</string>
     <string name="street_preview_exit">الخروج من محاكاة الموقع</string>
     <string name="settings_travel_recording">تفعيل تسجيل التنقل</string>
+    <string name="settings_travel_recording_description">يحتفظ بسجل للأماكن التي كنت فيها خلال الساعة الأخيرة، لمساعدتنا في التحقيق في المشكلات. يبقى على هاتفك ما لم تختر تضمينه عند التواصل مع الدعم.</string>
     <string name="settings_alpha_features">تفعيل ميزات اختبار ألفا</string>
     <string name="settings_alpha_features_description">عرض إعدادات الميزات التي لا تزال قيد الاختبار. قد تكون غير مكتملة أو غير موثوقة.</string>
     <string name="settings_record_head_tracker_input">تسجيل بيانات جهاز تتبع حركة الرأس</string>
@@ -711,7 +715,6 @@
     <string name="settings_debug_heading">خيارات تصحيح الأخطاء</string>
     <string name="settings_search_results_language">لغة البحث</string>
     <string name="settings_search_results_language_description">يمكنك السماح للبحث عبر الإنترنت باستخدام اللغة المحلية للنتيجة، أو إجباره على إرجاع النتائج بالإنجليزية أو الفرنسية أو الألمانية.</string>
-    <string name="menu_share_recorded_route">مشاركة تسجيل الرحلة</string>
     <string name="confect_name_to_via">%1$s إلى %2$s عبر %3$s</string>
     <string name="confect_name_to">%1$s إلى %2$s</string>
     <string name="confect_name_joins">%1$s يصل بين %2$s و%3$s</string>
@@ -793,7 +796,7 @@
     <string name="osm_lifeguard_tower">برج الإنقاذ</string>
     <string name="osm_temple">معبد</string>
     <string name="osm_national_park">حديقة وطنية</string>
-    <string name="osm_heliport">مهبط طائرات مروحية</string>
+    <string name="osm_heliport">مطار مروحيات</string>
     <string name="osm_public_park">حديقة عامة</string>
     <string name="osm_department_store">متجر متعدد الأقسام</string>
     <string name="osm_studio">استوديو</string>
@@ -894,7 +897,7 @@
     <string name="directions_away_from_settlement">بعيدًا عن %1$s، على بعد %2$s خلفك</string>
     <string name="directions_near_settlement_inline">بالقرب من %1$s</string>
     <string name="directions_close_to_settlement_inline">قريبًا من %1$s</string>
-    <string name="directions_generic_train">قطار</string>
+    <string name="directions_generic_train">خط السكة الحديدية</string>
     <string name="directions_crossing_waterway">المرور فوق %1$s</string>
     <string name="directions_crossing_railway_generic">المرور فوق السكة الحديدية</string>
     <string name="directions_going_under_railway">المرور تحت %1$s</string>
@@ -918,7 +921,7 @@
     <string name="osm_car_sharing">مشاركة السيارات</string>
     <string name="osm_customer_service">خدمة العملاء</string>
     <string name="osm_watering_place">مسقى للحيوانات</string>
-    <string name="osm_platform">رصيف</string>
+    <string name="osm_platform">رصيف المحطة</string>
     <string name="osm_horse_stile">ممر عبور الخيول</string>
     <string name="osm_bureau_de_change">مكتب صرافة</string>
     <string name="osm_stairs">درج</string>
@@ -994,6 +997,7 @@
     <string name="new_version_info_text">معلومات الإصدار الجديد</string>
     <string name="new_version_info_completed">إغلاق مربع حوار الإصدار الجديد</string>
     <string name="menu_open_source_licenses">تراخيص المصادر المفتوحة</string>
+    <string name="menu_privacy_policy">سياسة الخصوصية</string>
     <string name="new_version_info_details">
 هذا إصدار تجريبي (Beta) رئيسي من Soundscape يتضمن الكثير من التحسينات والتغييرات.
 
@@ -1106,14 +1110,14 @@
         <item quantity="many">عند %1$s درجة</item>
         <item quantity="other">عند %1$s درجة</item>
     </plurals>
-    <string name="relative_left_right_direction_ahead">أمام</string>
-    <string name="relative_left_right_direction_ahead_left">أمام يسار</string>
-    <string name="relative_left_right_direction_ahead_right">أمام يمين</string>
+    <string name="relative_left_right_direction_ahead">أمامك</string>
+    <string name="relative_left_right_direction_ahead_left">أمامك إلى اليسار</string>
+    <string name="relative_left_right_direction_ahead_right">أمامك إلى اليمين</string>
     <string name="relative_left_right_direction_left">يسار</string>
     <string name="relative_left_right_direction_right">يمين</string>
-    <string name="relative_left_right_direction_behind_left">خلف يسار</string>
-    <string name="relative_left_right_direction_behind_right">خلف يمين</string>
-    <string name="relative_left_right_direction_behind">خلف</string>
+    <string name="relative_left_right_direction_behind_left">خلفك إلى اليسار</string>
+    <string name="relative_left_right_direction_behind_right">خلفك إلى اليمين</string>
+    <string name="relative_left_right_direction_behind">خلفك</string>
     <string name="loading_indicator_content_description">جارٍ التحميل</string>
     <string name="menu_exit_app">الخروج من Soundscape</string>
     <string name="offline_map_details_update">تحديث الخريطة بدون اتصال</string>
@@ -1464,6 +1468,10 @@
     <string name="menu_help">المساعدة</string>
     <string name="menu_rate">تقييم</string>
     <string name="menu_contact_support">التواصل مع الدعم</string>
+    <string name="contact_support_recording_title">هل تريد تضمين تسجيل التنقل؟</string>
+    <string name="contact_support_recording_message">يُظهر تسجيل التنقل الأماكن التي كنت فيها خلال الساعة الأخيرة. يساعدنا تضمينه في رسالتك على فهم المشكلة.</string>
+    <string name="contact_support_recording_include">تضمين التسجيل</string>
+    <string name="contact_support_recording_exclude">عدم التضمين</string>
     <string name="menu_advanced_markers_and_routes">إعدادات متقدمة للعلامات والمسارات</string>
     <string name="advanced_markers_and_routes_description">تتيح لك هذه الشاشة تصدير العلامات والمسارات أو استيرادها، وحذف جميع العلامات والمسارات الحالية.</string>
     <string name="ui_back_button_title">رجوع</string>
@@ -1525,6 +1533,9 @@
     <string name="first_launch_permissions_required">هذا الإذن مطلوب</string>
     <string name="first_launch_permissions_granted">تم منح الإذن</string>
     <string name="first_launch_permissions_not_granted">لم يُمنح بعد</string>
+    <string name="first_launch_permissions_denied">مرفوض. انقر للسماح به من الإعدادات.</string>
+    <string name="first_launch_permissions_location_always">عندما يسألك iOS عن موقعك، اختر «السماح أثناء استخدام التطبيق». لاحقًا، سيسألك iOS عمّا إذا كان بإمكان Soundscape استخدام موقعك أيضًا عندما لا تستخدم التطبيق. اختر «التغيير إلى “السماح دائمًا”»، وإلا سيتوقف Soundscape عن العمل عندما يكون هاتفك مقفلاً.</string>
+    <string name="first_launch_permissions_location_denied">لم يُضبط على «دائمًا». انقر لفتح الإعدادات، ثم اختر «الموقع»، وحدد «دائمًا»، وشغّل «الموقع الدقيق».</string>
     <string name="permissions_required">يتطلب التطبيق أذونات الموقع لكي يعمل.</string>
     <string name="permissions_button">تغيير الأذونات في إعدادات التطبيق</string>
     <string name="first_launch_beacon_title">اختر منارة صوتية</string>
@@ -1693,10 +1704,10 @@
     <string name="callouts_bus_and_tram_stops">محطات الحافلات والترام</string>
     <string name="callouts_bus_and_tram_stops_description">الإعلان عن محطات الحافلات والترام عند المرور بها</string>
     <string name="directions_approaching_name">الاقتراب من %1$s</string>
-    <string name="directions_generic_tram">ترام</string>
+    <string name="directions_generic_tram">خط الترام</string>
     <string name="ios_permission_location_when_in_use">يحتاج Soundscape إلى موقعك لتقديم التنقل الصوتي ووصف ما يحيط بك.</string>
     <string name="ios_permission_location_always">يحتاج Soundscape إلى موقعك لتقديم التنقل الصوتي حتى عندما يكون التطبيق في الخلفية.</string>
-    <string name="ios_permission_motion">يستخدم Soundscape بيانات الحركة لتحديد الاتجاه الذي تواجهه وتوجيه النداءات الصوتية نحو ما يحيط بك.</string>
+    <string name="ios_permission_motion">يستخدم Soundscape بيانات الحركة لتحديد الاتجاه الذي تواجهه، ومعرفة متى تكون ماشيًا، وتوجيه النداءات الصوتية نحو ما يحيط بك.</string>
     <string name="ios_permission_bluetooth">يستخدم Soundscape البلوتوث لاكتشاف سماعات الرأس المزوّدة بتتبع حركة الرأس والأجهزة الصوتية الأخرى والاتصال بها.</string>
     <string name="route_detail_edit_remove_waypoint_hint">إزالة نقطة المسار هذه من المسار</string>
     <string name="route_detail_edit_remove_waypoint_alert_message">ستتم إزالة %1$s من هذا المسار. لن يتم حذف العلامة نفسها. هل تريد المتابعة؟</string>

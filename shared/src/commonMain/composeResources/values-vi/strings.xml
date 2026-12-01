@@ -439,6 +439,7 @@
     <string name="new_version_info_text">Thông tin phiên bản mới</string>
     <string name="new_version_info_completed">Đóng hộp thoại phiên bản mới</string>
     <string name="menu_open_source_licenses">Giấy phép mã nguồn mở</string>
+    <string name="menu_privacy_policy">Chính sách quyền riêng tư</string>
     <string name="new_version_info_details">
 Đây là một bản phát hành Beta lớn của Soundscape với rất nhiều cải tiến và thay đổi.
 
@@ -646,6 +647,7 @@ Vui lòng tiếp tục báo cáo bất kỳ vấn đề nào bạn gặp phải,
     <string name="voice_settings_speaking_rate">Tốc độ đọc</string>
     <string name="voice_engine">Công cụ chuyển văn bản thành giọng nói</string>
     <string name="voice_voices">Giọng đọc</string>
+    <string name="voice_other_voices">Giọng đọc khác</string>
     <string name="beacon_settings_style">Kiểu đèn hiệu âm thanh</string>
     <string name="beacon_settings_style_description">Chọn kiểu đèn hiệu âm thanh bạn muốn sử dụng</string>
     <string name="beacon_styles_current">Hiện tại</string>
@@ -811,7 +813,7 @@ Vui lòng tiếp tục báo cáo bất kỳ vấn đề nào bạn gặp phải,
     <string name="directions_away_from_settlement">đang rời xa %1$s, %2$s ở phía sau bạn</string>
     <string name="directions_near_settlement_inline">gần %1$s</string>
     <string name="directions_close_to_settlement_inline">gần %1$s</string>
-    <string name="directions_generic_train">tàu hỏa</string>
+    <string name="directions_generic_train">tuyến đường sắt</string>
     <string name="directions_crossing_waterway">Đi phía trên %1$s</string>
     <string name="directions_crossing_railway_generic">Đi phía trên đường sắt</string>
     <string name="directions_going_under_railway">Đi phía dưới %1$s</string>
@@ -960,6 +962,10 @@ Vui lòng tiếp tục báo cáo bất kỳ vấn đề nào bạn gặp phải,
     <string name="menu_help">Trợ giúp</string>
     <string name="menu_rate">Đánh giá</string>
     <string name="menu_contact_support">Liên hệ hỗ trợ</string>
+    <string name="contact_support_recording_title">Đính kèm bản ghi hành trình của bạn?</string>
+    <string name="contact_support_recording_message">Bản ghi hành trình cho biết bạn đã ở đâu trong một giờ qua. Đính kèm bản ghi vào email giúp chúng tôi hiểu được sự cố.</string>
+    <string name="contact_support_recording_include">Đính kèm bản ghi</string>
+    <string name="contact_support_recording_exclude">Không đính kèm</string>
     <string name="menu_advanced_markers_and_routes">Điểm đánh dấu và Lộ trình nâng cao</string>
     <string name="advanced_markers_and_routes_description">Màn hình này cho phép bạn xuất hoặc nhập điểm đánh dấu và lộ trình, cũng như xóa tất cả điểm đánh dấu và lộ trình hiện có.</string>
     <string name="ui_back_button_title">Quay lại</string>
@@ -1378,6 +1384,9 @@ Vui lòng tiếp tục báo cáo bất kỳ vấn đề nào bạn gặp phải,
     <string name="first_launch_permissions_required">Quyền này là bắt buộc</string>
     <string name="first_launch_permissions_granted">Đã cấp quyền</string>
     <string name="first_launch_permissions_not_granted">Chưa được cấp</string>
+    <string name="first_launch_permissions_denied">Đã bị từ chối. Chạm để cho phép trong Cài đặt.</string>
+    <string name="first_launch_permissions_location_always">Khi iOS hỏi về vị trí của bạn, hãy chọn “Cho phép khi sử dụng ứng dụng”. Sau đó, iOS sẽ hỏi liệu Soundscape có được dùng vị trí của bạn cả khi bạn không dùng ứng dụng hay không. Hãy chọn “Thay đổi thành Luôn cho phép”, nếu không Soundscape sẽ ngừng hoạt động khi điện thoại bị khóa.</string>
+    <string name="first_launch_permissions_location_denied">Chưa được đặt thành “Luôn luôn”. Chạm để mở Cài đặt, sau đó chọn “Vị trí”, chọn “Luôn luôn” và bật “Vị trí chính xác”.</string>
     <string name="permissions_required">Ứng dụng cần quyền truy cập vị trí để có thể hoạt động.</string>
     <string name="permissions_button">Thay đổi quyền trong cài đặt ứng dụng</string>
     <string name="first_launch_beacon_title">Chọn đèn hiệu âm thanh</string>
@@ -1489,6 +1498,8 @@ Vui lòng tiếp tục báo cáo bất kỳ vấn đề nào bạn gặp phải,
     <string name="first_launch_permissions_notification">Thông báo</string>
     <string name="first_launch_permissions_record_audio">Ghi âm</string>
     <string name="first_launch_permissions_required_for_voice_control">Quyền này là tùy chọn, nhưng bắt buộc nếu bạn muốn sử dụng lệnh thoại để điều khiển ứng dụng</string>
+    <string name="first_launch_permissions_physical_activity">Hoạt động thể chất</string>
+    <string name="first_launch_permissions_physical_activity_disclosure">Bắt buộc. Soundscape dùng bộ đếm bước của điện thoại để biết khi nào bạn đang đi bộ, ví dụ khi bạn vừa xuống xe hoặc dừng lại. Dữ liệu bước chân của bạn chỉ ở trên điện thoại.</string>
     <string name="battery_optimization_title">Mức sử dụng Pin ở Chế độ Nền</string>
     <string name="battery_optimization_message">Soundscape cần được sử dụng pin không giới hạn để tiếp tục cung cấp điều hướng bằng âm thanh khi điện thoại của bạn bị khóa. Vui lòng cho phép sử dụng pin không giới hạn trong hộp thoại tiếp theo. Nếu bạn đóng Soundscape, mọi dịch vụ sẽ dừng lại và ứng dụng sẽ không còn sử dụng pin nữa.</string>
     <string name="notification_text">Dịch vụ vị trí của Soundscape vẫn chạy ngay cả khi điện thoại bị khóa.</string>
@@ -1520,6 +1531,7 @@ Vui lòng tiếp tục báo cáo bất kỳ vấn đề nào bạn gặp phải,
     <string name="settings_use_value">dùng</string>
     <string name="street_preview_exit">Thoát giả lập vị trí</string>
     <string name="settings_travel_recording">Bật ghi lại hành trình di chuyển</string>
+    <string name="settings_travel_recording_description">Lưu lại nơi bạn đã đến trong một giờ qua để giúp chúng tôi tìm hiểu sự cố. Bản ghi chỉ nằm trên điện thoại của bạn, trừ khi bạn chọn đính kèm khi liên hệ hỗ trợ.</string>
     <string name="settings_alpha_features">Bật các tính năng thử nghiệm alpha</string>
     <string name="settings_alpha_features_description">Hiển thị cài đặt cho các tính năng vẫn đang được thử nghiệm. Các tính năng này có thể chưa hoàn thiện hoặc chưa ổn định.</string>
     <string name="settings_record_head_tracker_input">Ghi lại dữ liệu từ thiết bị theo dõi chuyển động đầu</string>
@@ -1541,7 +1553,6 @@ Vui lòng tiếp tục báo cáo bất kỳ vấn đề nào bạn gặp phải,
     <string name="settings_debug_heading">Tùy chọn gỡ lỗi</string>
     <string name="settings_search_results_language">Ngôn ngữ tìm kiếm</string>
     <string name="settings_search_results_language_description">Tìm kiếm trực tuyến có thể sử dụng ngôn ngữ địa phương của kết quả, hoặc bị buộc trả về kết quả bằng tiếng Anh, tiếng Pháp hoặc tiếng Đức.</string>
-    <string name="menu_share_recorded_route">Chia sẻ bản ghi hành trình</string>
     <string name="confect_name_to_via">%1$s đến %2$s qua %3$s</string>
     <string name="confect_name_to">%1$s đến %2$s</string>
     <string name="confect_name_joins">%1$s nối %2$s và %3$s</string>
@@ -1613,10 +1624,10 @@ Vui lòng tiếp tục báo cáo bất kỳ vấn đề nào bạn gặp phải,
     <string name="callouts_bus_and_tram_stops">Điểm dừng xe buýt và trạm tàu điện</string>
     <string name="callouts_bus_and_tram_stops_description">Thông báo điểm dừng xe buýt và trạm tàu điện khi bạn đi ngang qua</string>
     <string name="directions_approaching_name">Đang đến gần %1$s</string>
-    <string name="directions_generic_tram">tàu điện</string>
+    <string name="directions_generic_tram">tuyến tàu điện</string>
     <string name="ios_permission_location_when_in_use">Soundscape cần vị trí của bạn để cung cấp điều hướng bằng âm thanh và mô tả không gian xung quanh bạn.</string>
     <string name="ios_permission_location_always">Soundscape cần vị trí của bạn để cung cấp điều hướng bằng âm thanh ngay cả khi ứng dụng chạy nền.</string>
-    <string name="ios_permission_motion">Soundscape sử dụng dữ liệu chuyển động để xác định hướng bạn đang quay mặt và định hướng các thông báo âm thanh theo không gian xung quanh bạn.</string>
+    <string name="ios_permission_motion">Soundscape sử dụng dữ liệu chuyển động để xác định hướng bạn đang quay mặt, biết khi nào bạn đang đi bộ và định hướng các thông báo âm thanh theo không gian xung quanh bạn.</string>
     <string name="ios_permission_bluetooth">Soundscape sử dụng Bluetooth để tìm và kết nối với tai nghe có theo dõi chuyển động đầu và các thiết bị âm thanh khác.</string>
     <string name="route_detail_edit_remove_waypoint_hint">bỏ điểm dừng này khỏi lộ trình</string>
     <string name="route_detail_edit_remove_waypoint_alert_message">%1$s sẽ bị bỏ khỏi lộ trình này. Bản thân điểm đánh dấu sẽ không bị xóa. Bạn có muốn tiếp tục không?</string>

@@ -1,5 +1,6 @@
 package org.scottishtecharmy.soundscape.actions
 
+import org.scottishtecharmy.soundscape.utils.SharedAnalytics
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
@@ -8,6 +9,8 @@ import org.scottishtecharmy.soundscape.database.local.model.MarkerEntity
 import org.scottishtecharmy.soundscape.database.local.model.RouteEntity
 import org.scottishtecharmy.soundscape.geoengine.callouts.CalloutVerbosity
 import org.scottishtecharmy.soundscape.i18n.ComposeLocalizedStrings
+import org.scottishtecharmy.soundscape.geoengine.journey.JourneySaveResult
+import org.scottishtecharmy.soundscape.geoengine.journey.spokenText
 import org.scottishtecharmy.soundscape.i18n.LocalizedStrings
 import org.scottishtecharmy.soundscape.i18n.StringKey
 import org.scottishtecharmy.soundscape.intents.bestMarkerMatch
@@ -50,16 +53,29 @@ class SoundscapeActionExecutor(
     suspend fun execute(
         action: SoundscapeAction,
         readyTimeoutMs: Long = 0L,
-    ): ActionResult = when (action) {
-        // Answered from the database, so they work with no service at all.
-        SoundscapeAction.ListRoutes -> listRoutes()
-        SoundscapeAction.ListMarkers -> listMarkers()
+    ): ActionResult {
+        val result = when (action) {
+            // Answered from the database, so they work with no service at all.
+            SoundscapeAction.ListRoutes -> listRoutes()
+            SoundscapeAction.ListMarkers -> listMarkers()
 
-        else -> service?.let { withService(action, it, readyTimeoutMs) }
-            ?: notReady(
-                ActionResult.Reason.SERVICE_NOT_RUNNING,
-                StringKey.ActionServiceNotRunning,
+            else -> service?.let { withService(action, it, readyTimeoutMs) }
+                ?: notReady(
+                    ActionResult.Reason.SERVICE_NOT_RUNNING,
+                    StringKey.ActionServiceNotRunning,
+                )
+        }
+        // Only assistants (Siri, AppFunctions) wait for readiness; soundscape:// links and
+        // other in-app callers run with no timeout.
+        SharedAnalytics.logEvent(
+            "soundscapeAction",
+            mapOf(
+                "action" to (action::class.simpleName ?: "unknown"),
+                "source" to if (readyTimeoutMs > 0L) "assistant" else "link",
+                "result" to (result::class.simpleName ?: "unknown"),
             )
+        )
+        return result
     }
 
     /**
@@ -107,6 +123,14 @@ class SoundscapeActionExecutor(
             ActionResult.Ok(strings.get(StringKey.ActionRouteStopped))
         }
 
+        SoundscapeAction.SaveLastJourney -> when (val saved = service.saveLastJourney()) {
+            is JourneySaveResult.Saved -> ActionResult.Ok(saved.spokenText(strings))
+            JourneySaveResult.NoJourney -> ActionResult.NotReady(
+                ActionResult.Reason.NO_JOURNEY_TO_SAVE,
+                saved.spokenText(strings),
+            )
+        }
+
         SoundscapeAction.NextWaypoint ->
             if (service.routeSkipNext()) ActionResult.Ok()
             else skipRefused(service, ActionResult.Reason.AT_ROUTE_END, StringKey.ActionAtRouteEnd)
@@ -143,7 +167,7 @@ class SoundscapeActionExecutor(
                 ?: itemNotFound()
 
         is SoundscapeAction.BeaconOnMarkerNamed -> {
-            val markers = routeDao.getAllMarkers()
+            val markers = routeDao.getUserMarkers()
             if (markers.isEmpty()) {
                 notReady(ActionResult.Reason.NO_MARKERS_SAVED, StringKey.ActionNoMarkersSaved)
             } else {
@@ -153,8 +177,12 @@ class SoundscapeActionExecutor(
             }
         }
 
+        // Every beacon plays through the RoutePlayer, as a one-waypoint route (see
+        // beaconOn), so stopping one ends that playback, as the Stop button on Home's
+        // beacon card does. destroyBeacon() alone silenced the beacon but left the
+        // RoutePlayer's route behind it, and with it the card.
         SoundscapeAction.StopBeacon -> {
-            service.destroyBeacon()
+            service.routeStop()
             ActionResult.Ok(strings.get(StringKey.ActionBeaconStopped))
         }
 
@@ -190,7 +218,7 @@ class SoundscapeActionExecutor(
     }
 
     private suspend fun listMarkers(): ActionResult {
-        val markers = routeDao.getAllMarkers()
+        val markers = routeDao.getUserMarkers()
         return if (markers.isEmpty()) {
             notReady(ActionResult.Reason.NO_MARKERS_SAVED, StringKey.ActionNoMarkersSaved)
         } else {

@@ -12,14 +12,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.Comment
 import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.automirrored.rounded.ExitToApp
+import androidx.compose.material.icons.rounded.AddRoad
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.Markunread
 import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -28,9 +27,10 @@ import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import org.jetbrains.compose.resources.stringResource
@@ -44,8 +44,7 @@ import org.scottishtecharmy.soundscape.resources.menu_contact_support
 import org.scottishtecharmy.soundscape.resources.menu_exit_app
 import org.scottishtecharmy.soundscape.resources.menu_help
 import org.scottishtecharmy.soundscape.resources.menu_rate
-import org.scottishtecharmy.soundscape.resources.menu_share_recorded_route
-import org.scottishtecharmy.soundscape.resources.new_version_info_text
+import org.scottishtecharmy.soundscape.resources.menu_save_last_journey
 import org.scottishtecharmy.soundscape.resources.offline_maps_title
 import org.scottishtecharmy.soundscape.resources.settings_about_app
 import org.scottishtecharmy.soundscape.resources.settings_screen_title
@@ -57,16 +56,27 @@ fun SharedDrawerContent(
     onClose: () -> Unit,
     onNavigate: (String) -> Unit,
     rateSoundscape: () -> Unit,
-    contactSupport: () -> Unit,
-    shareRecording: () -> Unit,
+    // Whether to attach the travel recording; only ever true when recordingEnabled and the user
+    // agreed in ContactSupportRecordingDialog
+    contactSupport: (includeRecording: Boolean) -> Unit,
+    saveLastJourney: () -> Unit,
     offlineMaps: () -> Unit,
     toggleTutorial: () -> Unit,
     tutorialRunning: Boolean,
     recordingEnabled: Boolean,
-    newReleaseDialog: MutableState<Boolean>?,
     exitApp: (() -> Unit)? = null,
 ) {
     val running = remember(tutorialRunning) { mutableStateOf(tutorialRunning) }
+    var askAboutRecording by remember { mutableStateOf(false) }
+    if (askAboutRecording) {
+        ContactSupportRecordingDialog(
+            onAnswer = { include ->
+                askAboutRecording = false
+                contactSupport(include)
+            },
+            onDismiss = { askAboutRecording = false },
+        )
+    }
 
     BoxWithConstraints {
         val screenWidth = maxWidth
@@ -153,7 +163,10 @@ fun SharedDrawerContent(
                         modifier = Modifier.testTag("menuRate"),
                     )
                     DrawerMenuItem(
-                        onClick = { contactSupport() },
+                        onClick = {
+                            if (recordingEnabled) askAboutRecording = true
+                            else contactSupport(false)
+                        },
                         label = stringResource(Res.string.menu_contact_support),
                         icon = Icons.Rounded.Markunread,
                         modifier = Modifier.testTag("menuContactSupport"),
@@ -170,21 +183,14 @@ fun SharedDrawerContent(
                         icon = Icons.AutoMirrored.Rounded.HelpOutline,
                         modifier = Modifier.testTag("menuAboutSoundscape"),
                     )
+                    // Deliberately not gated on recordingEnabled: that switch is the developer
+                    // GPX diagnostic, and is off by default. Remembering journeys is on.
                     DrawerMenuItem(
-                        onClick = { newReleaseDialog?.value = true },
-                        label = stringResource(Res.string.new_version_info_text),
-                        icon = Icons.AutoMirrored.Rounded.Comment,
-                        modifier = Modifier.testTag("newReleaseInfo"),
+                        onClick = { saveLastJourney() },
+                        label = stringResource(Res.string.menu_save_last_journey),
+                        icon = Icons.Rounded.AddRoad,
+                        modifier = Modifier.testTag("menuSaveJourney"),
                     )
-
-                    if (recordingEnabled) {
-                        DrawerMenuItem(
-                            onClick = { shareRecording() },
-                            label = stringResource(Res.string.menu_share_recorded_route),
-                            icon = Icons.Rounded.Share,
-                            modifier = Modifier.testTag("menuShareRecording"),
-                        )
-                    }
                 }
             }
         }

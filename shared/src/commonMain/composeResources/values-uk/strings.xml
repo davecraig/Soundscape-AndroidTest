@@ -12,6 +12,7 @@
     <string name="settings_units_metric">Метричні (кілометри, метри)</string>
     <string name="voice_settings_speaking_rate">Темп мовлення</string>
     <string name="voice_voices">Голоси</string>
+    <string name="voice_other_voices">Інші голоси</string>
     <string name="beacon_settings_style">Стилі звукового маячка</string>
     <string name="beacon_styles_current">Поточний</string>
     <string name="beacon_styles_original">Оригінальний</string>
@@ -520,12 +521,12 @@
     <string name="settings_use_value">використовувати</string>
     <string name="street_preview_exit">Вийти з режиму симуляції місцезнаходження</string>
     <string name="settings_travel_recording">Увімкнути запис подорожі</string>
+    <string name="settings_travel_recording_description">Зберігає відомості про те, де ви були протягом останньої години, щоб допомогти нам розбиратися з проблемами. Запис залишається на вашому телефоні, якщо ви не вирішите додати його, коли звернетеся до служби підтримки.</string>
     <string name="settings_alpha_features">Увімкнути функції альфа-тестування</string>
     <string name="settings_alpha_features_description">Показує налаштування функцій, які ще тестуються. Вони можуть бути незавершеними або ненадійними.</string>
     <string name="settings_record_head_tracker_input">Записувати дані датчика відстеження голови</string>
     <string name="settings_record_head_tracker_input_description">Додає до записів подорожей усе, що надсилає датчик відстеження голови, щоб під час налагодження прогулянку можна було точно відтворити. З датчиком WitMotion записи збільшуються приблизно на 20 МБ за кожну годину ходьби.</string>
     <string name="settings_debug_heading">Параметри налагодження</string>
-    <string name="menu_share_recorded_route">Поділитися записом подорожі</string>
     <string name="confect_name_to_via">%1$s, напрямок: %2$s, через %3$s</string>
     <string name="confect_name_to">%1$s, напрямок: %2$s</string>
     <string name="confect_name_joins">%1$s, що приєднується до %2$s і %3$s</string>
@@ -542,6 +543,10 @@
     <string name="settings_show_map">Показувати карту на екрані</string>
     <string name="settings_search_results_language">Мова пошуку</string>
     <string name="menu_contact_support">Звернутися до служби підтримки</string>
+    <string name="contact_support_recording_title">Додати запис подорожі?</string>
+    <string name="contact_support_recording_message">Запис подорожі показує, де ви були протягом останньої години. Якщо ви додасте його до листа, це допоможе нам зрозуміти проблему.</string>
+    <string name="contact_support_recording_include">Додати запис</string>
+    <string name="contact_support_recording_exclude">Не додавати</string>
     <string name="route_detail_action_previous_disabled_hint">Неактивно, оскільки маршрут уже на початку</string>
     <string name="route_detail_action_next_disabled_hint">Неактивно, оскільки маршрут уже в кінці</string>
     <string name="osm_entrance">Вхід</string>
@@ -608,6 +613,7 @@
 Будь ласка, і надалі повідомляйте про будь-які проблеми, з якими ви стикаєтеся, якими б незначними вони не були, за допомогою «Звернутися до служби підтримки» в головному меню.
 </string>
     <string name="menu_open_source_licenses">Ліцензії з відкритим кодом</string>
+    <string name="menu_privacy_policy">Політика конфіденційності</string>
     <string name="osm_tag_ferry_terminal">Поромний термінал</string>
     <string name="osm_tag_ferry_terminal_named">Поромний термінал %1$s</string>
     <string name="osm_office">Офіс</string>
@@ -1378,6 +1384,8 @@
     <string name="menu_main_menu">Головне меню</string>
     <string name="first_launch_permissions_record_audio">Запис аудіо</string>
     <string name="first_launch_permissions_required_for_voice_control">Цей дозвіл необов'язковий, але потрібен, якщо ви хочете використовувати голосові команди для керування додатком</string>
+    <string name="first_launch_permissions_physical_activity">Фізична активність</string>
+    <string name="first_launch_permissions_physical_activity_disclosure">Обов’язково. Soundscape використовує крокомір телефона, щоб розуміти, коли ви йдете пішки, наприклад коли ви вийшли з транспорту або зупинилися. Дані про ваші кроки залишаються на телефоні.</string>
     <string name="menu_media_controls">Керування медіа</string>
     <string name="settings_section_media_controls">Режим керування медіа</string>
     <string name="settings_section_media_controls_description">Цей параметр визначає, як працюватимуть кнопки керування медіа на ваших навушниках або пульті.</string>
@@ -1578,7 +1586,7 @@
     <string name="directions_away_from_settlement">віддаляєтеся від %1$s, %2$s позаду вас</string>
     <string name="directions_near_settlement_inline">поблизу %1$s</string>
     <string name="directions_close_to_settlement_inline">поблизу %1$s</string>
-    <string name="directions_generic_train">поїзд</string>
+    <string name="directions_generic_train">залізниці</string>
     <string name="directions_crossing_waterway">Проїзд над %1$s</string>
     <string name="directions_crossing_railway_generic">Проїзд над залізницею</string>
     <string name="directions_going_under_railway">Проїзд під %1$s</string>
@@ -1593,6 +1601,9 @@
     <string name="directions_cardinal_north_west_bound">На північний захід</string>
     <string name="first_launch_permissions_granted">Дозвіл надано</string>
     <string name="first_launch_permissions_not_granted">Ще не надано</string>
+    <string name="first_launch_permissions_denied">Відхилено. Торкніться, щоб дозволити в Параметрах.</string>
+    <string name="first_launch_permissions_location_always">Коли iOS запитає про ваше місцезнаходження, виберіть «Дозволяти за використання». Пізніше iOS запитає, чи може Soundscape використовувати ваше місцезнаходження й тоді, коли ви не користуєтеся програмою. Виберіть «Змінити на „Завжди дозволяти“», інакше Soundscape перестане працювати, коли телефон заблоковано.</string>
+    <string name="first_launch_permissions_location_denied">Не встановлено «Завжди». Торкніться, щоб відкрити Параметри, потім виберіть «Геопозиція», виберіть «Завжди» й увімкніть «Точна геопозиція».</string>
     <string name="talkback_double_tap_template">Двічі торкніться, щоб %1$s</string>
     <string name="menu_manage_locale">Регіональні параметри</string>
     <string name="callouts_audio_beacon_distance">Маячок зараз за %1$s</string>
@@ -1661,10 +1672,10 @@
     <string name="callouts_bus_and_tram_stops">Автобусні та трамвайні зупинки</string>
     <string name="callouts_bus_and_tram_stops_description">Оголошувати автобусні та трамвайні зупинки, коли ви проїжджаєте повз</string>
     <string name="directions_approaching_name">Наближення до %1$s</string>
-    <string name="directions_generic_tram">трамвай</string>
+    <string name="directions_generic_tram">трамвайній лінії</string>
     <string name="ios_permission_location_when_in_use">Soundscape потрібне ваше місцезнаходження, щоб надавати аудіонавігацію та описувати ваше оточення.</string>
     <string name="ios_permission_location_always">Soundscape потрібне ваше місцезнаходження, щоб надавати аудіонавігацію навіть тоді, коли програма працює у фоновому режимі.</string>
-    <string name="ios_permission_motion">Soundscape використовує дані руху, щоб визначати напрямок, у який ви повернені, і спрямовувати звукові оголошення відповідно до вашого оточення.</string>
+    <string name="ios_permission_motion">Soundscape використовує дані руху, щоб визначати напрямок, у який ви повернені, розуміти, коли ви йдете пішки, і спрямовувати звукові оголошення відповідно до вашого оточення.</string>
     <string name="ios_permission_bluetooth">Soundscape використовує Bluetooth, щоб знаходити навушники з відстеженням голови та інші аудіопристрої й підключатися до них.</string>
     <string name="route_detail_edit_remove_waypoint_hint">прибрати цю зупинку з маршруту</string>
     <string name="route_detail_edit_remove_waypoint_alert_message">Зупинку %1$s буде прибрано з цього маршруту. Саму мітку не буде видалено. Хочете продовжити?</string>

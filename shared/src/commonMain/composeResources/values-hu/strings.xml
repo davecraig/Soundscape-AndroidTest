@@ -768,6 +768,7 @@
     <string name="voice_settings_speaking_rate">Beszédsebesség</string>
     <string name="voice_engine">Szövegfelolvasó motor</string>
     <string name="voice_voices">Hangok</string>
+    <string name="voice_other_voices">Egyéb hangok</string>
     <string name="beacon_settings_style">Irányjelző hang stílusa</string>
     <string name="beacon_settings_style_description">Válassza ki a használni kívánt irányjelző hang stílusát</string>
     <string name="beacon_styles_current">Jelenlegi</string>
@@ -933,7 +934,7 @@
     <string name="directions_away_from_settlement">eltávolodva ettől: %1$s, %2$s Ön mögött</string>
     <string name="directions_near_settlement_inline">%1$s közelében</string>
     <string name="directions_close_to_settlement_inline">%1$s közelében</string>
-    <string name="directions_generic_train">vonat</string>
+    <string name="directions_generic_train">vasútvonal</string>
     <string name="directions_crossing_waterway">%1$s feletti áthaladás</string>
     <string name="directions_crossing_railway_generic">A vasút feletti áthaladás</string>
     <string name="directions_going_under_railway">%1$s alatti áthaladás</string>
@@ -1097,6 +1098,10 @@
     <string name="menu_help">Súgó</string>
     <string name="menu_rate">Értékelés</string>
     <string name="menu_contact_support">Kapcsolatfelvétel az ügyfélszolgálattal</string>
+    <string name="contact_support_recording_title">Csatolja az utazás rögzítését?</string>
+    <string name="contact_support_recording_message">Az utazás rögzítése megmutatja, merre járt az elmúlt órában. Ha csatolja az e-mailhez, azzal segít nekünk megérteni a problémát.</string>
+    <string name="contact_support_recording_include">Rögzítés csatolása</string>
+    <string name="contact_support_recording_exclude">Nem csatolom</string>
     <string name="menu_advanced_markers_and_routes">Speciális jelölő- és útvonalbeállítások</string>
     <string name="advanced_markers_and_routes_description">Ezen a képernyőn exportálhatja vagy importálhatja a jelölőket és útvonalakat, és törölheti az összes meglévő jelölőt és útvonalat.</string>
     <string name="ui_back_button_title">Vissza</string>
@@ -1158,6 +1163,9 @@
     <string name="first_launch_permissions_required">Ez az engedély kötelező</string>
     <string name="first_launch_permissions_granted">Az engedély megadva</string>
     <string name="first_launch_permissions_not_granted">Még nincs megadva</string>
+    <string name="first_launch_permissions_denied">Elutasítva. Koppintson, hogy engedélyezze a Beállításokban.</string>
+    <string name="first_launch_permissions_location_always">Amikor az iOS a helyzetére kérdez rá, válassza az „Az app használata közben” lehetőséget. Később az iOS megkérdezi, hogy a Soundscape akkor is használhatja-e a helyzetét, amikor nem használja az appot. Válassza a „Módosítás Engedélyezés mindig értékre” lehetőséget, különben a Soundscape leáll, amikor a telefon zárolva van.</string>
+    <string name="first_launch_permissions_location_denied">Nincs „Mindig” értékre állítva. Koppintson a Beállítások megnyitásához, majd válassza a „Helyzet” lehetőséget, jelölje be a „Mindig” értéket, és kapcsolja be a „Pontos helyzet” beállítást.</string>
     <string name="permissions_required">Az alkalmazás működéséhez helyadat-engedélyekre van szükség.</string>
     <string name="permissions_button">Engedélyek módosítása az alkalmazás beállításaiban</string>
     <string name="first_launch_beacon_title">Válasszon irányjelző hangot</string>
@@ -1269,6 +1277,8 @@
     <string name="first_launch_permissions_notification">Értesítések</string>
     <string name="first_launch_permissions_record_audio">Hangrögzítés</string>
     <string name="first_launch_permissions_required_for_voice_control">Ez az engedély opcionális, de szükséges, ha hangparancsokkal szeretné vezérelni az alkalmazást</string>
+    <string name="first_launch_permissions_physical_activity">Fizikai aktivitás</string>
+    <string name="first_launch_permissions_physical_activity_disclosure">Kötelező. A Soundscape a telefonja lépésszámlálóját használja annak felismerésére, hogy mikor sétál, például amikor kiszállt egy járműből vagy megállt. A lépésadatai a telefonján maradnak.</string>
     <string name="battery_optimization_title">Háttérbeli akkumulátorhasználat</string>
     <string name="battery_optimization_message">A Soundscape-nek korlátlan akkumulátorhasználatra van szüksége ahhoz, hogy a telefon zárolt állapotában is folytatni tudja a hangos navigációt. Kérjük, engedélyezze a korlátlan akkumulátorhasználatot a következő párbeszédpanelen. Ha bezárja a Soundscape-et, minden szolgáltatás leáll, és az alkalmazás többé nem fog akkumulátort használni.</string>
     <string name="notification_text">A Soundscape helyszolgáltatása akkor is fut, amikor a telefon zárolva van.</string>
@@ -1300,6 +1310,7 @@
     <string name="settings_use_value">használat</string>
     <string name="street_preview_exit">Kilépés a helyszimulációból</string>
     <string name="settings_travel_recording">Utazás rögzítésének engedélyezése</string>
+    <string name="settings_travel_recording_description">Rögzíti, merre járt az elmúlt órában, hogy segítsen nekünk kivizsgálni a problémákat. A rögzítés a telefonján marad, hacsak nem dönt úgy, hogy csatolja, amikor felveszi a kapcsolatot az ügyfélszolgálattal.</string>
     <string name="settings_alpha_features">Alfateszt-funkciók engedélyezése</string>
     <string name="settings_alpha_features_description">Megjeleníti a még tesztelés alatt álló funkciók beállításait. Ezek hiányosak vagy megbízhatatlanok lehetnek.</string>
     <string name="settings_record_head_tracker_input">Fejkövető adatainak rögzítése</string>
@@ -1321,7 +1332,6 @@
     <string name="settings_debug_heading">Hibakeresési beállítások</string>
     <string name="settings_search_results_language">Keresési nyelv</string>
     <string name="settings_search_results_language_description">Engedélyezheti, hogy az online keresés a találat helyi nyelvét használja, vagy kényszerítheti, hogy angol, francia vagy német nyelven adjon vissza eredményeket.</string>
-    <string name="menu_share_recorded_route">Utazás felvételének megosztása</string>
     <string name="confect_name_to_via">%1$s a(z) %2$s felé, %3$s érintésével</string>
     <string name="confect_name_to">%1$s a(z) %2$s felé</string>
     <string name="confect_name_joins">%1$s, amely összeköti a(z) %2$s és a(z) %3$s utakat</string>
@@ -1394,6 +1404,7 @@
     <string name="new_version_info_text">Új kiadás információi</string>
     <string name="new_version_info_completed">Új kiadás párbeszédpanel bezárása</string>
     <string name="menu_open_source_licenses">Nyílt forráskódú licencek</string>
+    <string name="menu_privacy_policy">Adatvédelmi irányelvek</string>
     <string name="new_version_info_details">
 Ez a Soundscape egy jelentős béta kiadása, amely számos fejlesztést és változást tartalmaz.
 
@@ -1629,10 +1640,10 @@ Kérjük, továbbra is jelezze nekünk a felmerülő problémákat, bármilyen k
     <string name="callouts_bus_and_tram_stops">Busz- és villamosmegállók</string>
     <string name="callouts_bus_and_tram_stops_description">Busz- és villamosmegállók bemondása, amikor elhalad mellettük</string>
     <string name="directions_approaching_name">Közeledés ide: %1$s</string>
-    <string name="directions_generic_tram">villamos</string>
+    <string name="directions_generic_tram">villamosvonal</string>
     <string name="ios_permission_location_when_in_use">A Soundscape-nek szüksége van a tartózkodási helyére, hogy hangos navigációt nyújtson és leírja a környezetét.</string>
     <string name="ios_permission_location_always">A Soundscape-nek szüksége van a tartózkodási helyére, hogy hangos navigációt nyújtson akkor is, amikor az alkalmazás a háttérben fut.</string>
-    <string name="ios_permission_motion">A Soundscape mozgásadatokat használ, hogy megállapítsa, merre néz, és a bemondásokat a környezetéhez igazítsa.</string>
+    <string name="ios_permission_motion">A Soundscape mozgásadatokat használ, hogy megállapítsa, merre néz, mikor sétál, és a bemondásokat a környezetéhez igazítsa.</string>
     <string name="ios_permission_bluetooth">A Soundscape Bluetooth-t használ a fejkövetést támogató fejhallgatók és egyéb hangeszközök megkereséséhez és a hozzájuk való csatlakozáshoz.</string>
     <string name="route_detail_edit_remove_waypoint_hint">az útvonalpont eltávolítása az útvonalból</string>
     <string name="route_detail_edit_remove_waypoint_alert_message">%1$s kikerül ebből az útvonalból. Maga a jelölő nem törlődik. Szeretné folytatni?</string>

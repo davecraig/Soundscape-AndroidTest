@@ -24,6 +24,8 @@ import android.os.Binder
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
+import android.os.SystemClock
+import android.text.format.DateFormat
 import android.widget.Toast
 import androidx.annotation.OptIn
 import androidx.core.app.NotificationCompat
@@ -73,7 +75,9 @@ import org.scottishtecharmy.soundscape.geoengine.callouts.cycleCalloutVerbosity
 import org.scottishtecharmy.soundscape.geoengine.filters.TrackedCallout
 import org.scottishtecharmy.soundscape.geoengine.headtracking.HeadTrackerAnnouncer
 import org.scottishtecharmy.soundscape.geoengine.headtracking.text
+import org.scottishtecharmy.soundscape.geoengine.journey.JourneySaveResult
 import org.scottishtecharmy.soundscape.geoengine.utils.GpxRecorder
+import org.scottishtecharmy.soundscape.locationprovider.AndroidStepProvider
 import org.scottishtecharmy.soundscape.geoengine.utils.geocoders.AndroidGeocoder
 import org.scottishtecharmy.soundscape.geoengine.utils.getCompassLabel
 import org.scottishtecharmy.soundscape.geojsonparser.geojson.LngLatAlt
@@ -123,10 +127,12 @@ import org.scottishtecharmy.soundscape.services.mediacontrol.OriginalMediaContro
 import org.scottishtecharmy.soundscape.services.mediacontrol.SoundscapeDummyMediaPlayer
 import org.scottishtecharmy.soundscape.services.mediacontrol.SoundscapeMediaSessionCallback
 import org.scottishtecharmy.soundscape.utils.AnalyticsProvider
+import org.scottishtecharmy.soundscape.utils.SharedAnalytics
 import org.scottishtecharmy.soundscape.utils.NetworkUtils
 import org.scottishtecharmy.soundscape.utils.getCurrentLocale
 import java.io.File
 import java.io.FileOutputStream
+import java.util.Date
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
@@ -188,6 +194,11 @@ class SoundscapeService : MediaSessionService(), GeoEngineListener, MediaControl
 
     // Wake lock — keeps CPU running while screen is off so audio callbacks continue
     private var wakeLock: PowerManager.WakeLock? = null
+
+    // For the support log: when this instance was created, and why it was asked to stop - see
+    // stopForegroundService and onDestroy. A destroy with no reason is one we didn't ask for.
+    private val createdAtMillis = SystemClock.elapsedRealtime()
+    private var stopReason: String? = null
 
     // Audio engine
     var audioEngine = NativeAudioEngine(this)
@@ -259,6 +270,7 @@ class SoundscapeService : MediaSessionService(), GeoEngineListener, MediaControl
     private var geoEngine = GeoEngine()
     lateinit var localizedContext: Context
     private var gpxRecorder: GpxRecorder? = null
+    private val stepProvider by lazy { AndroidStepProvider(application) }
     private lateinit var networkUtils: NetworkUtils
 
     private fun startGeoEngine(streetPreviewEnabled: Boolean) {
@@ -292,8 +304,10 @@ class SoundscapeService : MediaSessionService(), GeoEngineListener, MediaControl
                     )
                 headTrackingProvider?.takeDebugSnapshot(includeInput)
             }
+            steps = { stepProvider.snapshot() }
         }
         geoEngine.locationRecorder = gpxRecorder
+        geoEngine.stepProvider = stepProvider
 
         geoEngine.start(
             newLocationProvider = locationProvider,
@@ -602,6 +616,7 @@ class SoundscapeService : MediaSessionService(), GeoEngineListener, MediaControl
     fun stopSnooze() {
         logger.d { "stopSnooze" }
         if (!snoozing) return
+        if (stopReason == null) stopReason = "wake on leave turned off while snoozing"
         abandonAudioFocus()
         stopSelf()
     }
@@ -656,11 +671,13 @@ class SoundscapeService : MediaSessionService(), GeoEngineListener, MediaControl
             audioManager = getSystemService(AUDIO_SERVICE) as AudioManager
             audioMenu = AudioMenu(
                 this,
-                MarkersAndRoutesDatabaseProvider.getInstance(applicationContext).routeDao()
+                MarkersAndRoutesDatabaseProvider.getInstance(applicationContext).routeDao(),
+                AnalyticsProvider.getInstance()
             )
             routePlayer = RoutePlayer(
                 this,
-                MarkersAndRoutesDatabaseProvider.getInstance(applicationContext).routeDao()
+                MarkersAndRoutesDatabaseProvider.getInstance(applicationContext).routeDao(),
+                AnalyticsProvider.getInstance()
             )
             actions = SoundscapeActionExecutor(
                 this,
@@ -718,11 +735,23 @@ class SoundscapeService : MediaSessionService(), GeoEngineListener, MediaControl
         }
     }
 
+    /**
+     * The user swiped Soundscape away from recents, or something removed the task for them (a
+     * task cleaner, an OEM battery manager). The service stops with the app, as it always has,
+     * but here rather than through android:stopWithTask, which stops it without calling this -
+     * leaving a support log that can't tell a removed task from the system killing the service.
+     */
     override fun onTaskRemoved(rootIntent: Intent?) {
-        logger.d { "onTaskRemoved for service - ignoring, as we want to keep running" }
+        logger.i { "onTaskRemoved: the app's task was removed (swiped from recents or a task cleaner)" }
+        stopForegroundService(reason = "task removed")
     }
 
     override fun onDestroy() {
+        val ranForSeconds = (SystemClock.elapsedRealtime() - createdAtMillis) / 1000
+        logger.i {
+            "onDestroy after ${ranForSeconds / 60}m ${ranForSeconds % 60}s: " +
+                (stopReason ?: "no stop was requested, so the system stopped the service")
+        }
         // Guarded in case a replacement instance has already registered itself.
         if (runningInstance === this) runningInstance = null
         suppressionJob?.cancel()
@@ -738,13 +767,13 @@ class SoundscapeService : MediaSessionService(), GeoEngineListener, MediaControl
         }
         super.onDestroy()
 
-        logger.d { "onDestroy" }
         audioMenu?.destroy()
         audioEngine.destroyBeacon(audioBeacon)
         audioBeacon = 0
         audioEngine.destroy()
 
         headsetBatteryMonitor.stop()
+        stepProvider.stop()
         headHeadingForwarderJob?.cancel()
         headHeadingForwarderJob = null
         headTrackingProvider?.destroy()
@@ -833,7 +862,10 @@ class SoundscapeService : MediaSessionService(), GeoEngineListener, MediaControl
      * @param forSleep If true, the current route/beacon playback state is persisted so it can be
      * automatically resumed when the service is next started (used by sleep mode).
      */
-    fun stopForegroundService(forSleep: Boolean = false) {
+    fun stopForegroundService(forSleep: Boolean = false, reason: String = "stop requested") {
+        logger.i { "stopForegroundService: $reason" }
+        // The first reason given is the real one: exiting the app removes its task as well
+        if (stopReason == null) stopReason = reason
         if (forSleep) {
             saveSleepPlaybackState()
         }
@@ -1060,6 +1092,12 @@ class SoundscapeService : MediaSessionService(), GeoEngineListener, MediaControl
         return geoEngine.getOfflineAddress(location)
     }
 
+    override suspend fun saveLastJourney(): JourneySaveResult {
+        val routeDao = MarkersAndRoutesDatabaseProvider.getInstance(applicationContext).routeDao()
+        val dateStamp = DateFormat.getMediumDateFormat(applicationContext).format(Date())
+        return geoEngine.saveLastJourney(routeDao, dateStamp)
+    }
+
     override fun startBeacon(location: LngLatAlt, name: String) {
         // RoutePlayer.startBeacon() makes blocking audio engine calls (WAV decode, native
         // lock), so it's dispatched off the caller's thread to avoid blocking the main thread
@@ -1101,6 +1139,10 @@ class SoundscapeService : MediaSessionService(), GeoEngineListener, MediaControl
 
                 // Toggle the beacon mute
                 val muteState = audioEngine.toggleBeaconMute()
+                SharedAnalytics.logEvent(
+                    "routePlayback",
+                    mapOf("action" to if (muteState) "mute" else "unmute")
+                )
                 // Update the beacon flow with the new mute state
                 _beaconFlow.value = _beaconFlow.value.copy(muteState = muteState)
             }
@@ -1143,6 +1185,7 @@ class SoundscapeService : MediaSessionService(), GeoEngineListener, MediaControl
             logger.w { "speak2dText: Could not get audio focus." }
             return
         }
+        logger.d { "speak2dText $text" }
         if (clearQueue)
             audioEngine.clearTextToSpeechQueue()
         if (earcon != null) {
@@ -1272,8 +1315,8 @@ class SoundscapeService : MediaSessionService(), GeoEngineListener, MediaControl
                     logger.d { "Audio focus request granted." }
                     true
                 } else {
-                    // Assume loss if not granted
-                    logger.e { "Audio focus request failed." }
+                    // Assume loss if not granted (AUDIOFOCUS_REQUEST_DELAYED is 2, e.g. during a call)
+                    logger.e { "Audio focus request failed, result $result." }
                     audioFocusGained = false
                     false
                 }

@@ -82,6 +82,7 @@ class NativeAudioEngine(val service: SoundscapeService? = null) : AudioEngine {
 
     private external fun clearNativeTextToSpeechQueue(engineHandle: Long)
     private external fun getQueueDepth(engineHandle: Long): Long
+    private external fun describeAudioStream(engineHandle: Long): String
     private external fun isHandleActive(engineHandle: Long, handle: Long): Boolean
     private external fun updateGeometry(
         engineHandle: Long,
@@ -136,6 +137,8 @@ class NativeAudioEngine(val service: SoundscapeService? = null) : AudioEngine {
             if (engineHandle == 0L) {
                 return
             }
+            audioOutputLogger?.stop()
+            audioOutputLogger = null
             clearBeaconEventsListener(engineHandle)
             destroy(engineHandle)
             engineHandle = 0
@@ -146,6 +149,7 @@ class NativeAudioEngine(val service: SoundscapeService? = null) : AudioEngine {
     }
 
     private var sharedPreferences: SharedPreferences? = null
+    private var audioOutputLogger: AudioOutputLogger? = null
     private lateinit var sharedPreferencesListener: SharedPreferences.OnSharedPreferenceChangeListener
 
     fun initialize(context: Context) {
@@ -225,6 +229,7 @@ class NativeAudioEngine(val service: SoundscapeService? = null) : AudioEngine {
                 return
             }
             engineHandle = this.create(context.assets)
+            audioOutputLogger = AudioOutputLogger(context.applicationContext).also { it.start() }
             logger.d { "Create TTS engine from NativeAudioEngine initialize" }
             ttsEngine = TtsEngine(
                 this,
@@ -245,6 +250,30 @@ class NativeAudioEngine(val service: SoundscapeService? = null) : AudioEngine {
                 logger.e { "Failed to create native audio engine instance." }
             }
         }
+    }
+
+    /**
+     * Speaks a sample in [voiceName] for the voice picker, leaving the engine on it. Either the
+     * picker then stores that voice, which the preference listener finds already in place, or it
+     * cancels and [restoreSpeechVoice] puts the stored one back.
+     */
+    fun previewSpeechVoice(voiceName: String) {
+        if (!ttsEngine.checkTextToSpeechInitialization(false)) return
+        ttsEngine.applyVoice(voiceName)
+        if (service?.requestAudioFocus() == true) {
+            clearTextToSpeechQueue()
+            val testString =
+                kotlinx.coroutines.runBlocking { getString(Res.string.first_launch_callouts_example_3) }
+            createTextToSpeech(testString, AudioType.STANDARD)
+        }
+    }
+
+    /** Puts the engine back on the stored voice, after previews the user didn't confirm. */
+    fun restoreSpeechVoice() {
+        val preferences = sharedPreferences ?: return
+        if (!ttsEngine.checkTextToSpeechInitialization(false)) return
+        clearTextToSpeechQueue()
+        ttsEngine.updateSpeech(preferences)
     }
 
     fun textToSpeechAudioConfigCallback(
@@ -367,6 +396,16 @@ class NativeAudioEngine(val service: SoundscapeService? = null) : AudioEngine {
         }
     }
 
+    /** Rows for the Contact Support report: the output stream and the TTS engine in use. */
+    fun describeForSupport(): List<Pair<String, String>> {
+        val stream = synchronized(engineMutex) {
+            if (engineHandle != 0L) describeAudioStream(engineHandle) else "no audio engine"
+        }
+        val tts = if (::ttsEngine.isInitialized) ttsEngine.describe()
+                  else listOf("TTS engine" to "not created")
+        return listOf("Audio stream" to stream) + tts
+    }
+
     override fun getQueueDepth(): Long {
         synchronized(engineMutex) {
             if (engineHandle != 0L) {
@@ -487,6 +526,16 @@ class NativeAudioEngine(val service: SoundscapeService? = null) : AudioEngine {
 
         init {
             System.loadLibrary("soundscape-audio")
+        }
+
+        /**
+         * Called from native code (SUPPORT_LOG in the audio engine) so that audio output events
+         * such as the Oboe stream opening, disconnecting or failing to restart reach the support
+         * log, which only captures Kotlin logging.
+         */
+        @JvmStatic
+        fun nativeLog(message: String) {
+            logger.i { "Native: $message" }
         }
 
         // Earcon asset filenames

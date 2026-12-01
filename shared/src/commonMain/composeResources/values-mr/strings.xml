@@ -781,6 +781,8 @@
     <string name="first_launch_permissions_notification">सूचना</string>
     <string name="first_launch_permissions_record_audio">ऑडिओ रेकॉर्ड करा</string>
     <string name="first_launch_permissions_required_for_voice_control">ही परवानगी ऐच्छिक आहे, परंतु अॅप नियंत्रित करण्यासाठी व्हॉइस कमांड वापरायच्या असल्यास आवश्यक आहे</string>
+    <string name="first_launch_permissions_physical_activity">शारीरिक हालचाल</string>
+    <string name="first_launch_permissions_physical_activity_disclosure">आवश्यक. तुम्ही कधी चालत आहात हे ओळखण्यासाठी Soundscape तुमच्या फोनचा स्टेप काउंटर वापरते, उदाहरणार्थ तुम्ही वाहनातून उतरला असाल किंवा थांबला असाल तेव्हा. तुमच्या पावलांचा डेटा तुमच्या फोनवरच राहतो.</string>
     <string name="battery_optimization_title">बॅकग्राउंड बॅटरी वापर</string>
     <string name="battery_optimization_message">तुमचा फोन लॉक असतानाही ऑडिओ नेव्हिगेशन सुरू ठेवण्यासाठी Soundscape ला अनिर्बंधित बॅटरी वापराची आवश्यकता आहे. कृपया पुढील डायलॉगमध्ये अनिर्बंधित बॅटरी वापराला परवानगी द्या. जर तुम्ही Soundscape बंद केले, तर सर्व सेवा थांबतील आणि अ‍ॅप यापुढे बॅटरी वापरणार नाही.</string>
     <string name="notification_text">फोन लॉक असतानाही Soundscape स्थान सेवा सुरू राहते.</string>
@@ -812,6 +814,7 @@
     <string name="settings_use_value">वापरा</string>
     <string name="street_preview_exit">स्थान सिम्युलेशनमधून बाहेर पडा</string>
     <string name="settings_travel_recording">प्रवासाचे रेकॉर्डिंग सक्षम करा</string>
+    <string name="settings_travel_recording_description">गेल्या एका तासात तुम्ही कुठे कुठे होता याची नोंद ठेवते, जेणेकरून आम्हाला समस्यांचा तपास करण्यास मदत होईल. सपोर्टशी संपर्क साधताना तुम्ही ती जोडण्याचे निवडल्याशिवाय ती तुमच्या फोनवरच राहते.</string>
     <string name="settings_alpha_features">अल्फा चाचणी वैशिष्ट्ये सक्षम करा</string>
     <string name="settings_alpha_features_description">अजूनही चाचणी सुरू असलेल्या वैशिष्ट्यांची सेटिंग्ज दाखवा. ती अपूर्ण किंवा अविश्वसनीय असू शकतात.</string>
     <string name="settings_record_head_tracker_input">हेड ट्रॅकरचा डेटा रेकॉर्ड करा</string>
@@ -833,7 +836,6 @@
     <string name="settings_debug_heading">डीबग पर्याय</string>
     <string name="settings_search_results_language">शोध भाषा</string>
     <string name="settings_search_results_language_description">तुम्ही ऑनलाइन शोधाला निकालाची स्थानिक भाषा वापरू देऊ शकता, किंवा इंग्रजी, फ्रेंच किंवा जर्मनमध्ये निकाल देण्यासाठी सक्ती करू शकता.</string>
-    <string name="menu_share_recorded_route">प्रवासाचे रेकॉर्डिंग शेअर करा</string>
     <string name="confect_name_to_via">%3$s मार्गे %2$s कडे जाणारा %1$s</string>
     <string name="confect_name_to">%2$s कडे जाणारा %1$s</string>
     <string name="confect_name_joins">%2$s आणि %3$s यांना जोडणारा %1$s</string>
@@ -906,6 +908,7 @@
     <string name="new_version_info_text">नवीन आवृत्तीची माहिती</string>
     <string name="new_version_info_completed">नवीन आवृत्ती डायलॉग बंद करा</string>
     <string name="menu_open_source_licenses">ओपन सोर्स परवाने</string>
+    <string name="menu_privacy_policy">गोपनीयता धोरण</string>
     <string name="new_version_info_details">
 हे Soundscape चे एक मोठे बीटा रिलीज आहे, ज्यामध्ये अनेक सुधारणा आणि बदल आहेत.
 
@@ -1073,6 +1076,7 @@
     <string name="voice_settings_speaking_rate">बोलण्याचा वेग</string>
     <string name="voice_engine">टेक्स्ट-टू-स्पीच इंजिन</string>
     <string name="voice_voices">आवाज</string>
+    <string name="voice_other_voices">इतर आवाज</string>
     <string name="beacon_settings_style">ऑडिओ बीकन शैली</string>
     <string name="beacon_settings_style_description">तुम्हाला वापरायची ऑडिओ बीकन शैली निवडा</string>
     <string name="beacon_styles_current">सध्याचे</string>
@@ -1238,7 +1242,7 @@
     <string name="directions_away_from_settlement">%1$s पासून दूर, %2$s तुमच्या मागे</string>
     <string name="directions_near_settlement_inline">%1$s जवळ</string>
     <string name="directions_close_to_settlement_inline">%1$s च्या जवळपास</string>
-    <string name="directions_generic_train">ट्रेन</string>
+    <string name="directions_generic_train">रेल्वे मार्ग</string>
     <string name="directions_crossing_waterway">%1$sच्या वरून जात आहे</string>
     <string name="directions_crossing_railway_generic">रेल्वे मार्गाच्या वरून जात आहे</string>
     <string name="directions_going_under_railway">%1$sच्या खालून जात आहे</string>
@@ -1402,6 +1406,10 @@
     <string name="menu_help">मदत</string>
     <string name="menu_rate">रेट करा</string>
     <string name="menu_contact_support">सपोर्टशी संपर्क साधा</string>
+    <string name="contact_support_recording_title">तुमचे प्रवासाचे रेकॉर्डिंग जोडायचे?</string>
+    <string name="contact_support_recording_message">प्रवासाच्या रेकॉर्डिंगमध्ये गेल्या एका तासात तुम्ही कुठे कुठे होता ते दिसते. ते तुमच्या ईमेलमध्ये जोडल्यास आम्हाला समस्या समजण्यास मदत होते.</string>
+    <string name="contact_support_recording_include">रेकॉर्डिंग जोडा</string>
+    <string name="contact_support_recording_exclude">जोडू नका</string>
     <string name="menu_advanced_markers_and_routes">प्रगत मार्कर आणि मार्ग</string>
     <string name="advanced_markers_and_routes_description">या स्क्रीनवरून तुम्ही मार्कर आणि मार्ग एक्सपोर्ट किंवा इम्पोर्ट करू शकता, आणि सर्व विद्यमान मार्कर आणि मार्ग हटवू शकता.</string>
     <string name="ui_back_button_title">मागे</string>
@@ -1463,6 +1471,9 @@
     <string name="first_launch_permissions_required">ही परवानगी आवश्यक आहे</string>
     <string name="first_launch_permissions_granted">परवानगी दिली आहे</string>
     <string name="first_launch_permissions_not_granted">अद्याप दिलेली नाही</string>
+    <string name="first_launch_permissions_denied">नाकारली. सेटिंग्जमध्ये परवानगी देण्यासाठी टॅप करा.</string>
+    <string name="first_launch_permissions_location_always">iOS तुमच्या स्थानाबद्दल विचारेल तेव्हा “ॲप वापरताना अनुमती द्या” निवडा. नंतर iOS विचारेल की तुम्ही अ‍ॅप वापरत नसतानाही Soundscape तुमचे स्थान वापरू शकते का. तेव्हा “‘कायम अनुमती द्या’ ला बदला” निवडा, नाहीतर फोन लॉक असताना Soundscape काम करणे थांबवेल.</string>
+    <string name="first_launch_permissions_location_denied">“नेहमी” वर सेट केलेले नाही. सेटिंग्ज उघडण्यासाठी टॅप करा, नंतर “स्थान” निवडा, “नेहमी” निवडा आणि “अचूक स्थान” चालू करा.</string>
     <string name="permissions_required">अॅप चालण्यासाठी स्थान परवानग्या आवश्यक आहेत.</string>
     <string name="permissions_button">अॅप सेटिंग्जमध्ये परवानग्या बदला</string>
     <string name="first_launch_beacon_title">ऑडिओ बीकन निवडा</string>
@@ -1629,10 +1640,10 @@
     <string name="callouts_bus_and_tram_stops">बस आणि ट्राम थांबे</string>
     <string name="callouts_bus_and_tram_stops_description">जवळून जाताना बस थांबे आणि ट्राम थांबे जाहीर करा</string>
     <string name="directions_approaching_name">%1$s जवळ येत आहे</string>
-    <string name="directions_generic_tram">ट्राम</string>
+    <string name="directions_generic_tram">ट्राम मार्ग</string>
     <string name="ios_permission_location_when_in_use">ऑडिओ नेव्हिगेशन देण्यासाठी आणि तुमच्या परिसराचे वर्णन करण्यासाठी Soundscape ला तुमच्या स्थानाची आवश्यकता आहे.</string>
     <string name="ios_permission_location_always">अ‍ॅप पार्श्वभूमीत असतानाही ऑडिओ नेव्हिगेशन देण्यासाठी Soundscape ला तुमच्या स्थानाची आवश्यकता आहे.</string>
-    <string name="ios_permission_motion">तुमचे तोंड कोणत्या दिशेला आहे हे ओळखण्यासाठी आणि ध्वनी सूचना तुमच्या परिसरानुसार दिशाबद्ध करण्यासाठी Soundscape गती डेटा वापरते.</string>
+    <string name="ios_permission_motion">तुमचे तोंड कोणत्या दिशेला आहे हे ओळखण्यासाठी, तुम्ही कधी चालत आहात हे समजण्यासाठी आणि ध्वनी सूचना तुमच्या परिसरानुसार दिशाबद्ध करण्यासाठी Soundscape गती डेटा वापरते.</string>
     <string name="ios_permission_bluetooth">हेड ट्रॅकिंग असलेले हेडफोन आणि इतर ऑडिओ उपकरणे शोधण्यासाठी व त्यांच्याशी जोडण्यासाठी Soundscape ब्लूटूथ वापरते.</string>
     <string name="route_detail_edit_remove_waypoint_hint">हा मार्ग बिंदू मार्गातून काढण्या</string>
     <string name="route_detail_edit_remove_waypoint_alert_message">%1$s हा मार्ग बिंदू या मार्गातून काढला जाईल. मार्कर स्वतः कायम राहील. तुम्हाला पुढे सुरू ठेवायचे आहे का?</string>

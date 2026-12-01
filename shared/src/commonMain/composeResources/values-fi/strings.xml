@@ -9,6 +9,7 @@
     <string name="settings_about_app">Tietoja Soundscapesta</string>
     <string name="voice_settings_speaking_rate">Puhenopeus</string>
     <string name="voice_voices">Puheen äänet</string>
+    <string name="voice_other_voices">Muut äänet</string>
     <string name="beacon_settings_style">Äänimajakan tyylit</string>
     <string name="beacon_styles_current">Nykyinen</string>
     <string name="beacon_styles_original">Alkuperäinen</string>
@@ -490,6 +491,10 @@
     <string name="directions_cardinal_west_abb">L</string>
     <string name="directions_cardinal_north_west_abb">Lu</string>
     <string name="menu_contact_support">Ota yhteyttä tukeen</string>
+    <string name="contact_support_recording_title">Liitetäänkö matkan tallennus?</string>
+    <string name="contact_support_recording_message">Matkan tallennus näyttää, missä olet ollut viimeisen tunnin aikana. Kun liität sen sähköpostiisi, ymmärrämme ongelman paremmin.</string>
+    <string name="contact_support_recording_include">Liitä tallennus</string>
+    <string name="contact_support_recording_exclude">Älä liitä</string>
     <string name="permissions_required">Sovellus tarvitsee sijaintiluvat toimiakseen.</string>
     <string name="permissions_button">Muuta sovelluksen käyttöoikeuksia asetuksissa</string>
     <string name="first_launch_change_language">Vaihda kieltä</string>
@@ -524,6 +529,7 @@
     <string name="settings_use_value">käytä</string>
     <string name="street_preview_exit">Poistu sijainnin esikatselusta</string>
     <string name="settings_travel_recording">Ota matkojen tallennus käyttöön</string>
+    <string name="settings_travel_recording_description">Tallentaa, missä olet ollut viimeisen tunnin aikana, jotta voimme selvittää ongelmia. Tallennus pysyy puhelimessasi, ellet päätä liittää sitä, kun otat yhteyttä tukeen.</string>
     <string name="settings_alpha_features">Ota alfatestauksen ominaisuudet käyttöön</string>
     <string name="settings_alpha_features_description">Näytä asetukset ominaisuuksille, joita vielä testataan. Ne voivat olla keskeneräisiä tai epäluotettavia.</string>
     <string name="settings_record_head_tracker_input">Tallenna pään seurantalaitteen tiedot</string>
@@ -531,7 +537,6 @@
     <string name="settings_show_map">Näytä kartta näytöllä</string>
     <string name="settings_debug_heading">Virheenkorjausasetukset</string>
     <string name="settings_search_results_language">Hakutulosten kieli</string>
-    <string name="menu_share_recorded_route">Jaa matkan tallenne</string>
     <string name="confect_name_to_via">%1$s kohteeseen %2$s kulkien %3$s kautta</string>
     <string name="confect_name_to">%1$s kohteeseen %2$s</string>
     <string name="confect_name_joins">%1$s, joka yhdistää tiet %2$s ja %3$s</string>
@@ -600,6 +605,7 @@ Pyrimme jatkuvasti parantamaan käännöksiämme, ja samalla verkkosivustolla ku
 Ilmoita meille jatkossakin kaikista ongelmista, olivatpa ne kuinka pieniä tahansa, päävalikon ”Ota yhteyttä tukeen” -vaihtoehdon kautta.
 </string>
     <string name="menu_open_source_licenses">Avoimen lähdekoodin lisenssit</string>
+    <string name="menu_privacy_policy">Tietosuojakäytäntö</string>
     <string name="osm_tag_ferry_terminal">Lauttaterminaali</string>
     <string name="osm_tag_ferry_terminal_named">%1$s lauttaterminaali</string>
     <string name="osm_office">Toimisto</string>
@@ -1370,6 +1376,8 @@ Ilmoita meille jatkossakin kaikista ongelmista, olivatpa ne kuinka pieniä tahan
     <string name="menu_main_menu">Päävalikko</string>
     <string name="first_launch_permissions_record_audio">Äänen tallennus</string>
     <string name="first_launch_permissions_required_for_voice_control">Tämä käyttöoikeus on valinnainen, mutta se tarvitaan, jos haluat käyttää puhekomentoja sovelluksen ohjaamiseen</string>
+    <string name="first_launch_permissions_physical_activity">Fyysinen aktiivisuus</string>
+    <string name="first_launch_permissions_physical_activity_disclosure">Pakollinen. Soundscape käyttää puhelimesi askelmittaria tunnistaakseen, milloin kävelet, esimerkiksi kun olet noussut ajoneuvosta tai pysähtynyt. Askeltietosi pysyvät puhelimessasi.</string>
     <string name="menu_media_controls">Mediasäätimet</string>
     <string name="settings_section_media_controls">Mediasäätimien tila</string>
     <string name="settings_section_media_controls_description">Tämä asetus määrittää, miten kuulokkeidesi tai kauko-ohjaimesi mediasäätöpainikkeet toimivat.</string>
@@ -1546,7 +1554,7 @@ Ilmoita meille jatkossakin kaikista ongelmista, olivatpa ne kuinka pieniä tahan
     <string name="directions_away_from_settlement">poispäin kohteesta %1$s, %2$s takanasi</string>
     <string name="directions_near_settlement_inline">lähellä kohdetta %1$s</string>
     <string name="directions_close_to_settlement_inline">lähellä kohdetta %1$s</string>
-    <string name="directions_generic_train">juna</string>
+    <string name="directions_generic_train">rautatie</string>
     <string name="directions_crossing_waterway">Ylitetään %1$s</string>
     <string name="directions_crossing_railway_generic">Ylitetään rautatie</string>
     <string name="directions_going_under_railway">Alitetaan %1$s</string>
@@ -1561,6 +1569,9 @@ Ilmoita meille jatkossakin kaikista ongelmista, olivatpa ne kuinka pieniä tahan
     <string name="directions_cardinal_north_west_bound">Suuntana luode</string>
     <string name="first_launch_permissions_granted">Käyttöoikeus myönnetty</string>
     <string name="first_launch_permissions_not_granted">Ei vielä myönnetty</string>
+    <string name="first_launch_permissions_denied">Estetty. Napauta salliaksesi sen Asetuksissa.</string>
+    <string name="first_launch_permissions_location_always">Kun iOS kysyy sijaintiasi, valitse ”Salli käytettäessä”. Myöhemmin iOS kysyy, saako Soundscape käyttää sijaintiasi myös silloin, kun et käytä sovellusta. Valitse ”Käytä ’Salli aina’”, muuten Soundscape lakkaa toimimasta, kun puhelin on lukittu.</string>
+    <string name="first_launch_permissions_location_denied">Asetuksena ei ole ”Aina”. Napauta avataksesi Asetukset, valitse sitten ”Sijainti”, valitse ”Aina” ja ota ”Tarkka sijainti” käyttöön.</string>
     <string name="talkback_double_tap_template">Kaksoisnapauta %1$s</string>
     <string name="menu_manage_locale">Alueasetukset</string>
     <string name="callouts_audio_beacon_distance">Majakka on tällä hetkellä %1$s päässä</string>
@@ -1629,10 +1640,10 @@ Ilmoita meille jatkossakin kaikista ongelmista, olivatpa ne kuinka pieniä tahan
     <string name="callouts_bus_and_tram_stops">Linja-auto- ja raitiovaunupysäkit</string>
     <string name="callouts_bus_and_tram_stops_description">Ilmoita linja-auto- ja raitiovaunupysäkeistä, kun ohitat ne</string>
     <string name="directions_approaching_name">Lähestytään kohdetta %1$s</string>
-    <string name="directions_generic_tram">raitiovaunu</string>
+    <string name="directions_generic_tram">raitiotie</string>
     <string name="ios_permission_location_when_in_use">Soundscape tarvitsee sijaintisi tarjotakseen ääninavigointia ja kuvaillakseen ympäristöäsi.</string>
     <string name="ios_permission_location_always">Soundscape tarvitsee sijaintisi tarjotakseen ääninavigointia myös silloin, kun sovellus on taustalla.</string>
-    <string name="ios_permission_motion">Soundscape käyttää liikedataa tunnistaakseen, mihin suuntaan olet kääntyneenä, ja suunnatakseen ääni-ilmoitukset ympäristöösi.</string>
+    <string name="ios_permission_motion">Soundscape käyttää liikedataa tunnistaakseen, mihin suuntaan olet kääntyneenä, milloin kävelet, ja suunnatakseen ääni-ilmoitukset ympäristöösi.</string>
     <string name="ios_permission_bluetooth">Soundscape käyttää Bluetoothia löytääkseen pään seurantaa tukevat kuulokkeet ja muut äänilaitteet ja muodostaakseen niihin yhteyden.</string>
     <string name="route_detail_edit_remove_waypoint_hint">poistaaksesi tämän reittipisteen reitiltä</string>
     <string name="route_detail_edit_remove_waypoint_alert_message">%1$s poistetaan tältä reitiltä. Itse merkitsintä ei poisteta. Haluatko jatkaa?</string>

@@ -394,6 +394,7 @@
     <string name="voice_settings_speaking_rate">Брзина говора</string>
     <string name="voice_engine">Систем за претварање текста у говор</string>
     <string name="voice_voices">Гласови</string>
+    <string name="voice_other_voices">Остали гласови</string>
     <string name="beacon_settings_style">Стилови звучног бакена</string>
     <string name="beacon_settings_style_description">Изаберите стил звучног бакена који желите да користите</string>
     <string name="beacon_styles_current">Тренутни</string>
@@ -738,6 +739,10 @@
     <string name="menu_help">Помоћ</string>
     <string name="menu_rate">Оцени</string>
     <string name="menu_contact_support">Контактирај подршку</string>
+    <string name="contact_support_recording_title">Приложити снимак путовања?</string>
+    <string name="contact_support_recording_message">Снимак путовања показује где сте били током последњег сата. Ако га приложите имејлу, помоћи ћете нам да разумемо проблем.</string>
+    <string name="contact_support_recording_include">Приложи снимак</string>
+    <string name="contact_support_recording_exclude">Немој приложити</string>
     <string name="menu_advanced_markers_and_routes">Напредна подешавања маркера и рута</string>
     <string name="advanced_markers_and_routes_description">Овај екран вам омогућава да извезете или увезете маркере и руте и да обришете све постојеће маркере и руте.</string>
     <string name="ui_back_button_title">Назад</string>
@@ -1174,6 +1179,9 @@
     <string name="first_launch_permissions_required">Ова дозвола је обавезна</string>
     <string name="first_launch_permissions_granted">Дозвола одобрена</string>
     <string name="first_launch_permissions_not_granted">Још није одобрена</string>
+    <string name="first_launch_permissions_denied">Одбијена. Додирните да бисте је дозволили у Подешавањима.</string>
+    <string name="first_launch_permissions_location_always">Када iOS пита за вашу локацију, изаберите „Allow While Using App”. Касније ће iOS питати да ли Soundscape може да користи вашу локацију и када не користите апликацију. Изаберите „Change to Always Allow”, иначе Soundscape престаје да ради када је телефон закључан.</string>
+    <string name="first_launch_permissions_location_denied">Није подешено на „Always”. Додирните да бисте отворили Подешавања, затим изаберите „Location”, изаберите „Always” и укључите „Precise Location”.</string>
     <string name="permissions_required">Апликацији су потребне дозволе за локацију да би могла да ради.</string>
     <string name="permissions_button">Промените дозволе у подешавањима апликације</string>
     <string name="first_launch_beacon_title">Изаберите звучни бакен</string>
@@ -1285,6 +1293,8 @@
     <string name="first_launch_permissions_notification">Обавештења</string>
     <string name="first_launch_permissions_record_audio">Снимање звука</string>
     <string name="first_launch_permissions_required_for_voice_control">Ова дозвола није обавезна, али је потребна ако желите да користите гласовне команде за управљање апликацијом</string>
+    <string name="first_launch_permissions_physical_activity">Физичка активност</string>
+    <string name="first_launch_permissions_physical_activity_disclosure">Обавезно. Soundscape користи бројач корака на вашем телефону да би препознао када ходате, на пример када сте изашли из возила или стали. Подаци о вашим корацима остају на вашем телефону.</string>
     <string name="battery_optimization_title">Позадинска потрошња батерије</string>
     <string name="battery_optimization_message">Soundscape-у је потребна неограничена употреба батерије да би наставио да пружа звучну навигацију када је ваш телефон закључан. Дозволите неограничену употребу батерије у следећем дијалогу. Ако затворите Soundscape, све услуге ће се зауставити и апликација више неће трошити батерију.</string>
     <string name="notification_text">Услуга локације Soundscape-а ради чак и када је телефон закључан.</string>
@@ -1316,6 +1326,7 @@
     <string name="settings_use_value">користи</string>
     <string name="street_preview_exit">Изађи из симулације локације</string>
     <string name="settings_travel_recording">Омогући снимање путовања</string>
+    <string name="settings_travel_recording_description">Чува запис о томе где сте били током последњег сата како би нам помогао да истражимо проблеме. Остаје на вашем телефону, осим ако одлучите да га приложите када контактирате подршку.</string>
     <string name="settings_alpha_features">Омогући функције за алфа тестирање</string>
     <string name="settings_alpha_features_description">Приказује подешавања функција које се још тестирају. Могу бити недовршене или непоуздане.</string>
     <string name="settings_record_head_tracker_input">Снимај податке сензора за праћење покрета главе</string>
@@ -1337,7 +1348,6 @@
     <string name="settings_debug_heading">Опције за отклањање грешака</string>
     <string name="settings_search_results_language">Језик претраге</string>
     <string name="settings_search_results_language_description">Можете дозволити претрази на мрежи да користи локални језик резултата, или је приморати да враћа резултате на енглеском, француском или немачком.</string>
-    <string name="menu_share_recorded_route">Подели снимљено путовање</string>
     <string name="confect_name_to_via">%1$s до %2$s преко %3$s</string>
     <string name="confect_name_to">%1$s до %2$s</string>
     <string name="confect_name_joins">%1$s што спаја %2$s и %3$s</string>
@@ -1410,6 +1420,7 @@
     <string name="new_version_info_text">Информације о новом издању</string>
     <string name="new_version_info_completed">Затвори дијалог о новом издању</string>
     <string name="menu_open_source_licenses">Лиценце отвореног кода</string>
+    <string name="menu_privacy_policy">Политика приватности</string>
     <string name="new_version_info_details">
 Ово је велико бета издање апликације Soundscape са много побољшања и измена.
 
@@ -1648,7 +1659,7 @@
     <string name="directions_generic_tram">трамвај</string>
     <string name="ios_permission_location_when_in_use">Soundscape-у је потребна ваша локација да би пружао звучну навигацију и описивао вашу околину.</string>
     <string name="ios_permission_location_always">Soundscape-у је потребна ваша локација да би пружао звучну навигацију и када је апликација у позадини.</string>
-    <string name="ios_permission_motion">Soundscape користи податке о кретању да би открио правац у коме сте окренути и ускладио звучне најаве са вашом околином.</string>
+    <string name="ios_permission_motion">Soundscape користи податке о кретању да би открио правац у коме сте окренути, препознао када ходате и ускладио звучне најаве са вашом околином.</string>
     <string name="ios_permission_bluetooth">Soundscape користи Bluetooth за проналажење слушалица са праћењем покрета главе и других звучних уређаја и повезивање са њима.</string>
     <string name="route_detail_edit_remove_waypoint_hint">уклоните ову путну тачку са руте</string>
     <string name="route_detail_edit_remove_waypoint_alert_message">Путна тачка %1$s биће уклоњена са ове руте. Сам маркер неће бити избрисан. Да ли желите да наставите?</string>

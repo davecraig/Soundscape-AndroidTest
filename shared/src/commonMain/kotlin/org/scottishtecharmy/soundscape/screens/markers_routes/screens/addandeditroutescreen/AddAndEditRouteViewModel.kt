@@ -1,5 +1,6 @@
 package org.scottishtecharmy.soundscape.screens.markers_routes.screens.addandeditroutescreen
 
+import org.scottishtecharmy.soundscape.utils.SharedAnalytics
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -48,7 +49,7 @@ open class AddAndEditRouteViewModel(
 
     fun loadMarkers() {
         viewModelScope.launch {
-            routeDao.getAllMarkersFlow().collect { markers ->
+            routeDao.getUserMarkersFlow().collect { markers ->
                 val markerVMs = markers.map {
                     LocationDescription(
                         name = it.name,
@@ -166,7 +167,8 @@ open class AddAndEditRouteViewModel(
     fun deleteRoute(objectId: Long) {
         viewModelScope.launch {
             try {
-                routeDao.removeRoute(objectId)
+                routeDao.removeRouteAndItsWaypoints(objectId)
+                SharedAnalytics.logEvent("route", mapOf("op" to "delete"))
                 _uiState.value = _uiState.value.copy(
                     doneActionCompleted = true,
                     actionType = ActionType.DELETE,
@@ -198,7 +200,7 @@ open class AddAndEditRouteViewModel(
                 description = _uiState.value.description,
             )
             if (_uiState.value.actionType == ActionType.DELETE) {
-                routeDao.removeRoute(_uiState.value.routeObjectId ?: 0L)
+                routeDao.removeRouteAndItsWaypoints(_uiState.value.routeObjectId ?: 0L)
                 return@launch
             }
             val markers = mutableListOf<MarkerEntity>()
@@ -217,6 +219,13 @@ open class AddAndEditRouteViewModel(
             try {
                 if (newMarkers) routeDao.insertRouteWithNewMarkers(routeData, markers)
                 else routeDao.insertRouteWithExistingMarkers(routeData, markers)
+                SharedAnalytics.logEvent(
+                    "route",
+                    mapOf(
+                        "op" to if (routeData.routeId == 0L) "create" else "edit",
+                        "waypoints" to markers.size,
+                    )
+                )
                 _uiState.value = _uiState.value.copy(
                     doneActionCompleted = true,
                     actionType = ActionType.UPDATE,

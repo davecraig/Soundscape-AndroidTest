@@ -9,6 +9,7 @@
     <string name="settings_about_app">Σχετικά με το Soundscape</string>
     <string name="voice_settings_speaking_rate">Ταχύτητα εκφώνησης</string>
     <string name="voice_voices">Φωνές</string>
+    <string name="voice_other_voices">Άλλες φωνές</string>
     <string name="beacon_settings_style">Στυλ ηχητικού σήματος</string>
     <string name="beacon_styles_current">Τρέχον</string>
     <string name="beacon_styles_original">Αρχικό</string>
@@ -490,6 +491,10 @@
     <string name="directions_cardinal_west_abb">Δ</string>
     <string name="directions_cardinal_north_west_abb">ΒΔ</string>
     <string name="menu_contact_support">Επικοινωνία με την υποστήριξη</string>
+    <string name="contact_support_recording_title">Να συμπεριληφθεί η καταγραφή της πορείας σας;</string>
+    <string name="contact_support_recording_message">Η καταγραφή της πορείας μετακίνησης δείχνει πού βρεθήκατε την τελευταία ώρα. Αν τη συμπεριλάβετε στο email σας, θα μας βοηθήσει να κατανοήσουμε το πρόβλημα.</string>
+    <string name="contact_support_recording_include">Συμπερίληψη καταγραφής</string>
+    <string name="contact_support_recording_exclude">Χωρίς καταγραφή</string>
     <string name="permissions_required">Η εφαρμογή απαιτεί άδειες τοποθεσίας για να μπορέσει να λειτουργήσει.</string>
     <string name="permissions_button">Αλλάξτε τις άδειες στις ρυθμίσεις της εφαρμογής</string>
     <string name="first_launch_change_language">Αλλαγή γλώσσας</string>
@@ -524,6 +529,7 @@
     <string name="settings_use_value">Χρήση</string>
     <string name="street_preview_exit">Έξοδος από την προσομοίωση τοποθεσίας</string>
     <string name="settings_travel_recording">Ενεργοποίηση καταγραφής της πορείας μετακίνησης</string>
+    <string name="settings_travel_recording_description">Κρατά καταγραφή των σημείων όπου βρεθήκατε την τελευταία ώρα, για να μας βοηθά να διερευνούμε προβλήματα. Παραμένει στο τηλέφωνό σας, εκτός αν επιλέξετε να τη συμπεριλάβετε όταν επικοινωνείτε με την υποστήριξη.</string>
     <string name="settings_alpha_features">Ενεργοποίηση λειτουργιών δοκιμής άλφα</string>
     <string name="settings_alpha_features_description">Εμφανίζει ρυθμίσεις για λειτουργίες που βρίσκονται ακόμη σε δοκιμή. Μπορεί να είναι ημιτελείς ή αναξιόπιστες.</string>
     <string name="settings_record_head_tracker_input">Καταγραφή δεδομένων αισθητήρα παρακολούθησης κεφαλής</string>
@@ -531,7 +537,6 @@
     <string name="settings_show_map">Εμφάνιση χαρτών στην οθόνη</string>
     <string name="settings_debug_heading">Επιλογές αποσφαλμάτωσης</string>
     <string name="settings_search_results_language">Γλώσσα αναζήτησης</string>
-    <string name="menu_share_recorded_route">Κοινή χρήση καταγεγραμμένης πορείας μετακίνησης</string>
     <string name="confect_name_to_via">%1$s προς %2$s μέσω %3$s</string>
     <string name="confect_name_to">%1$s προς %2$s</string>
     <string name="confect_name_joins">%1$s που ενώνει %2$s και %3$s</string>
@@ -600,6 +605,7 @@
 Παρακαλούμε συνεχίστε να αναφέρετε τυχόν προβλήματα, όσο μικρά κι αν είναι, μέσω της επιλογής «Επικοινωνία με την υποστήριξη» στο κύριο μενού.
 </string>
     <string name="menu_open_source_licenses">Άδειες ανοιχτού κώδικα</string>
+    <string name="menu_privacy_policy">Πολιτική απορρήτου</string>
     <string name="osm_tag_ferry_terminal">Τερματικός σταθμός φέρι</string>
     <string name="osm_tag_ferry_terminal_named">Τερματικός σταθμός φέρι %1$s</string>
     <string name="osm_office">Γραφείο</string>
@@ -1370,6 +1376,8 @@
     <string name="menu_main_menu">Κύριο μενού</string>
     <string name="first_launch_permissions_record_audio">Καταγραφή ήχου</string>
     <string name="first_launch_permissions_required_for_voice_control">Αυτή η άδεια είναι προαιρετική, αλλά απαιτείται εάν θέλετε να χρησιμοποιήσετε φωνητικές εντολές για να ελέγξετε την εφαρμογή</string>
+    <string name="first_launch_permissions_physical_activity">Σωματική δραστηριότητα</string>
+    <string name="first_launch_permissions_physical_activity_disclosure">Απαιτείται. Το Soundscape χρησιμοποιεί τον μετρητή βημάτων του τηλεφώνου σας για να καταλαβαίνει πότε περπατάτε, για παράδειγμα όταν έχετε κατέβει από ένα όχημα ή έχετε σταματήσει. Τα δεδομένα των βημάτων σας παραμένουν στο τηλέφωνό σας.</string>
     <string name="menu_media_controls">Στοιχεία ελέγχου πολυμέσων</string>
     <string name="settings_section_media_controls">Λειτουργία ελέγχου πολυμέσων</string>
     <string name="settings_section_media_controls_description">Αυτή η ρύθμιση καθορίζει τον τρόπο λειτουργίας των κουμπιών ελέγχου πολυμέσων στα ακουστικά ή στο τηλεχειριστήριό σας.</string>
@@ -1561,6 +1569,9 @@
     <string name="directions_cardinal_north_west_bound">Κατεύθυνση βορειοδυτικά</string>
     <string name="first_launch_permissions_granted">Η άδεια χορηγήθηκε</string>
     <string name="first_launch_permissions_not_granted">Δεν έχει χορηγηθεί ακόμα</string>
+    <string name="first_launch_permissions_denied">Απορρίφθηκε. Πατήστε για να την επιτρέψετε από τις Ρυθμίσεις.</string>
+    <string name="first_launch_permissions_location_always">Όταν το iOS σάς ρωτήσει για την τοποθεσία σας, επιλέξτε «Κατά τη χρήση της εφαρμογής». Αργότερα, το iOS θα σάς ρωτήσει αν το Soundscape μπορεί να χρησιμοποιεί την τοποθεσία σας και όταν δεν χρησιμοποιείτε την εφαρμογή. Επιλέξτε «Αλλαγή σε “Επιτρέπεται πάντα”», διαφορετικά το Soundscape σταματά να λειτουργεί όταν το τηλέφωνό σας είναι κλειδωμένο.</string>
+    <string name="first_launch_permissions_location_denied">Δεν έχει οριστεί σε «Πάντα». Πατήστε για να ανοίξετε τις Ρυθμίσεις, μετά επιλέξτε «Τοποθεσία», επιλέξτε «Πάντα» και ενεργοποιήστε την «Ακριβής τοποθεσία».</string>
     <string name="talkback_double_tap_template">Πατήστε δύο φορές για να %1$s</string>
     <string name="menu_manage_locale">Τοπικές ρυθμίσεις</string>
     <string name="callouts_audio_beacon_distance">Το ηχητικό σήμα βρίσκεται αυτήν τη στιγμή σε απόσταση %1$s</string>
@@ -1632,7 +1643,7 @@
     <string name="directions_generic_tram">τραμ</string>
     <string name="ios_permission_location_when_in_use">Το Soundscape χρειάζεται την τοποθεσία σας για να παρέχει ηχητική πλοήγηση και να περιγράφει το περιβάλλον σας.</string>
     <string name="ios_permission_location_always">Το Soundscape χρειάζεται την τοποθεσία σας για να παρέχει ηχητική πλοήγηση ακόμη και όταν η εφαρμογή βρίσκεται στο παρασκήνιο.</string>
-    <string name="ios_permission_motion">Το Soundscape χρησιμοποιεί δεδομένα κίνησης για να εντοπίζει την κατεύθυνση προς την οποία κοιτάτε και να προσανατολίζει τις ηχητικές επεξηγήσεις ως προς το περιβάλλον σας.</string>
+    <string name="ios_permission_motion">Το Soundscape χρησιμοποιεί δεδομένα κίνησης για να εντοπίζει την κατεύθυνση προς την οποία κοιτάτε, να καταλαβαίνει πότε περπατάτε και να προσανατολίζει τις ηχητικές επεξηγήσεις ως προς το περιβάλλον σας.</string>
     <string name="ios_permission_bluetooth">Το Soundscape χρησιμοποιεί Bluetooth για να εντοπίζει ακουστικά με παρακολούθηση κεφαλής και άλλες συσκευές ήχου και να συνδέεται σε αυτά.</string>
     <string name="route_detail_edit_remove_waypoint_hint">αφαιρέσετε αυτό το σημείο πορείας από τη διαδρομή</string>
     <string name="route_detail_edit_remove_waypoint_alert_message">Το σημείο %1$s θα αφαιρεθεί από αυτή τη διαδρομή. Ο ίδιος ο δείκτης δεν θα διαγραφεί. Θέλετε να συνεχίσετε;</string>

@@ -2,6 +2,7 @@ package org.scottishtecharmy.soundscape.database.local.dao
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 import org.scottishtecharmy.soundscape.database.local.model.MarkerEntity
 import org.scottishtecharmy.soundscape.database.local.model.RouteEntity
 import org.scottishtecharmy.soundscape.database.local.model.RouteMarkerCrossRef
@@ -20,7 +21,10 @@ internal class FakeRouteDao : RouteDao {
 
     override suspend fun insertMarker(marker: MarkerEntity): Long {
         val id = if (marker.markerId != 0L) marker.markerId else nextMarkerId++
-        val stored = MarkerEntity(id, marker.name, marker.longitude, marker.latitude, marker.fullAddress)
+        val stored = MarkerEntity(
+            id, marker.name, marker.longitude, marker.latitude, marker.fullAddress,
+            marker.source, marker.reverseDirection,
+        )
         markersFlow.value = markersFlow.value.filterNot { it.markerId == id } + stored
         return id
     }
@@ -33,20 +37,33 @@ internal class FakeRouteDao : RouteDao {
         markersFlow.value.find { it.markerId == markerId }
 
     override suspend fun getMarkerByLocation(longitude: Double, latitude: Double): MarkerEntity? =
-        markersFlow.value.find { it.longitude == longitude && it.latitude == latitude }
+        markersFlow.value.find {
+            it.longitude == longitude && it.latitude == latitude && it.source == null
+        }
 
     override suspend fun getAllMarkers(): List<MarkerEntity> = markersFlow.value
 
     override fun getAllMarkersFlow(): Flow<List<MarkerEntity>> = markersFlow
 
+    override suspend fun getUserMarkers(): List<MarkerEntity> =
+        markersFlow.value.filter { it.source == null }
+
+    override fun getUserMarkersFlow(): Flow<List<MarkerEntity>> =
+        markersFlow.map { markers -> markers.filter { it.source == null } }
+
     override suspend fun insertRoute(route: RouteEntity): Long {
         val id = if (route.routeId != 0L) route.routeId else nextRouteId++
         val stored = RouteEntity(id, route.name, route.description)
+        // Room's REPLACE is a delete and an insert, and the delete cascades: replacing a route
+        // takes its cross references with it. Editing a route relies on that.
+        if (routesFlow.value.any { it.routeId == id }) crossRefs.removeAll { it.routeId == id }
         routesFlow.value = routesFlow.value.filterNot { it.routeId == id } + stored
         return id
     }
 
     override suspend fun addMarkerToRoute(crossRef: RouteMarkerCrossRef) {
+        // (route, marker) is the primary key, and the insert is a REPLACE.
+        crossRefs.removeAll { it.routeId == crossRef.routeId && it.markerId == crossRef.markerId }
         crossRefs.add(crossRef)
     }
 
@@ -71,6 +88,11 @@ internal class FakeRouteDao : RouteDao {
     override suspend fun removeRoute(routeId: Long) {
         routesFlow.value = routesFlow.value.filterNot { it.routeId == routeId }
         crossRefs.removeAll { it.routeId == routeId }
+    }
+
+    override suspend fun deleteOrphanedJourneyMarkers() {
+        val inUse = crossRefs.map { it.markerId }.toSet()
+        markersFlow.value = markersFlow.value.filter { it.source == null || it.markerId in inUse }
     }
 
     override suspend fun removeMarker(markerId: Long) {

@@ -59,6 +59,26 @@ class TtsEngine(
         return textToSpeechVoiceType
     }
 
+    // For the Contact Support report: the last language asked for and what the engine said
+    @Volatile private var speechLanguage = "not set"
+    @Volatile private var initFailedStatus: Int? = null
+
+    /**
+     * What this engine is actually using, as rows for the Contact Support report. Read from the
+     * state kept as it is set rather than by asking the TTS service, which can block.
+     */
+    fun describe(): List<Pair<String, String>> = listOf(
+        "TTS engine" to (engineLabelAndName?.takeIf { it.isNotEmpty() } ?: "system default"),
+        "TTS state" to when {
+            textToSpeechInitialized -> "initialised"
+            initFailedStatus != null -> "failed to initialise (status $initFailedStatus)"
+            else -> "not initialised yet"
+        },
+        "TTS language" to speechLanguage,
+        "TTS voice" to textToSpeechVoiceType,
+        "Speech rate" to textToSpeechRate.toString(),
+    )
+
     fun getCurrentRate(): Float {
         return textToSpeechRate
     }
@@ -136,26 +156,7 @@ class TtsEngine(
             MainActivity.VOICE_TYPE_KEY,
             MainActivity.VOICE_TYPE_DEFAULT
         ) ?: MainActivity.VOICE_TYPE_DEFAULT
-        // textToSpeech.voices is a platform getter (getVoices()) that is re-invoked on every
-        // access and can return null, so capture it once rather than checking and iterating
-        // separately (which crashed when the second read returned null).
-        val voices = textToSpeech.voices
-        if (voices != null) {
-            for (voice in voices) {
-                if (voice == null) continue
-                if (voice.name == voiceType) {
-                    if (textToSpeechVoiceType != voice.name) {
-                        logger.d {
-                            "Voice changed from $textToSpeechVoiceType to ${voice.name} on $this"
-                        }
-                        textToSpeech.voice = voice
-                        textToSpeechVoiceType = voice.name
-                        change = true
-                    }
-                    break
-                }
-            }
-        }
+        if (applyVoice(voiceType)) change = true
         // Check for change in rate preference
         val rate = sharedPreferences.getFloat(
             MainActivity.SPEECH_RATE_KEY,
@@ -170,9 +171,44 @@ class TtsEngine(
         return change
     }
 
+    /**
+     * Puts the engine on the voice called [voiceName], or for [MainActivity.VOICE_TYPE_DEFAULT]
+     * (Auto in the voice picker) on the engine's default voice for the app's language. Returns
+     * whether the voice changed. A voice that's no longer installed leaves the current one alone.
+     *
+     * Used both for the stored preference and for previews in the picker, which leave the engine
+     * on a voice that isn't the stored one until updateSpeech puts it back.
+     */
+    fun applyVoice(voiceName: String): Boolean {
+        if (voiceName == textToSpeechVoiceType) return false
+        if (voiceName == MainActivity.VOICE_TYPE_DEFAULT) {
+            // setLanguage() also moves the engine onto its default voice for the language, which
+            // is what Auto means - and why it follows the app into a new language, as onInit sets
+            // the language afresh each time the engine starts.
+            setSpeechLanguage(getCurrentLocale().toLanguageTag())
+        } else {
+            // textToSpeech.voices is a platform getter (getVoices()) that is re-invoked on every
+            // access and can return null, so capture it once rather than checking and iterating
+            // separately (which crashed when the second read returned null).
+            val voice = textToSpeech.voices?.firstOrNull { it?.name == voiceName } ?: return false
+            textToSpeech.voice = voice
+        }
+        logger.d { "Voice changed from $textToSpeechVoiceType to $voiceName on $this" }
+        textToSpeechVoiceType = voiceName
+        return true
+    }
+
     fun setSpeechLanguage(language: String): Boolean {
         logger.d { "setSpeechLanguage to \"$language\"" }
         val result = textToSpeech.setLanguage(Locale.forLanguageTag(language))
+        speechLanguage = "$language: " + when (result) {
+            TextToSpeech.LANG_AVAILABLE -> "available"
+            TextToSpeech.LANG_COUNTRY_AVAILABLE -> "available (country)"
+            TextToSpeech.LANG_COUNTRY_VAR_AVAILABLE -> "available (country and variant)"
+            TextToSpeech.LANG_MISSING_DATA -> "missing data"
+            TextToSpeech.LANG_NOT_SUPPORTED -> "not supported"
+            else -> "result $result"
+        }
         if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
             logger.e { "The Language not supported!" }
             return false
@@ -328,6 +364,7 @@ class TtsEngine(
             textToSpeechInitialized = true
             audioEngine.ttsRunningStateChanged(true)
         } else {
+            initFailedStatus = status
             logger.w {
                 "onInit failed with status $status, $engineLabelAndName, $textToSpeechVoiceType"
             }

@@ -9,6 +9,7 @@
     <string name="settings_about_app">Over Soundscape</string>
     <string name="voice_settings_speaking_rate">Spreeksnelheid</string>
     <string name="voice_voices">Stemmen</string>
+    <string name="voice_other_voices">Andere stemmen</string>
     <string name="beacon_settings_style">Audiobakenstijlen</string>
     <string name="beacon_styles_current">Huidig</string>
     <string name="beacon_styles_original">Oorspronkelijk</string>
@@ -490,6 +491,10 @@
     <string name="directions_cardinal_west_abb">W</string>
     <string name="directions_cardinal_north_west_abb">NW</string>
     <string name="menu_contact_support">Contact opnemen met ondersteuning</string>
+    <string name="contact_support_recording_title">Reisregistratie bijvoegen?</string>
+    <string name="contact_support_recording_message">Uw reisregistratie laat zien waar u het afgelopen uur bent geweest. Als u die bij uw e-mail voegt, helpt dat ons het probleem te begrijpen.</string>
+    <string name="contact_support_recording_include">Registratie bijvoegen</string>
+    <string name="contact_support_recording_exclude">Niet bijvoegen</string>
     <string name="permissions_required">De app heeft locatie-machtigingen nodig om te kunnen werken.</string>
     <string name="permissions_button">Wijzig de machtigingen in de app-instellingen</string>
     <string name="first_launch_change_language">Taal wijzigen</string>
@@ -524,6 +529,7 @@
     <string name="settings_use_value">gebruiken</string>
     <string name="street_preview_exit">Locatiesimulatie afsluiten</string>
     <string name="settings_travel_recording">Reisregistratie inschakelen</string>
+    <string name="settings_travel_recording_description">Houdt bij waar u het afgelopen uur bent geweest, zodat wij problemen kunnen onderzoeken. De registratie blijft op uw telefoon, tenzij u ervoor kiest die bij te voegen wanneer u contact opneemt met ondersteuning.</string>
     <string name="settings_alpha_features">Functies voor alfatest inschakelen</string>
     <string name="settings_alpha_features_description">Toon instellingen voor functies die nog worden getest. Ze kunnen onvolledig of onbetrouwbaar zijn.</string>
     <string name="settings_record_head_tracker_input">Gegevens van de hoofdtracker vastleggen</string>
@@ -531,7 +537,6 @@
     <string name="settings_show_map">Kaarten op het scherm weergeven</string>
     <string name="settings_debug_heading">Debugopties</string>
     <string name="settings_search_results_language">Taal van zoekresultaten</string>
-    <string name="menu_share_recorded_route">Reisopname delen</string>
     <string name="confect_name_to_via">%1$s naar %2$s via %3$s</string>
     <string name="confect_name_to">%1$s naar %2$s</string>
     <string name="confect_name_joins">%1$s tussen %2$s en %3$s</string>
@@ -600,6 +605,7 @@ We willen onze vertalingen altijd verbeteren en op dezelfde website als de relea
 Meld eventuele problemen, hoe klein ook, via “Contact opnemen met ondersteuning” in het hoofdmenu.
 </string>
     <string name="menu_open_source_licenses">Open-sourcelicenties</string>
+    <string name="menu_privacy_policy">Privacybeleid</string>
     <string name="osm_tag_ferry_terminal">Veerterminal</string>
     <string name="osm_tag_ferry_terminal_named">Veerterminal %1$s</string>
     <string name="osm_office">Kantoor</string>
@@ -1370,6 +1376,8 @@ Meld eventuele problemen, hoe klein ook, via “Contact opnemen met ondersteunin
     <string name="menu_main_menu">Hoofdmenu</string>
     <string name="first_launch_permissions_record_audio">Audio opnemen</string>
     <string name="first_launch_permissions_required_for_voice_control">Deze toestemming is optioneel, maar is vereist als u spraakopdrachten wilt gebruiken om de app te bedienen</string>
+    <string name="first_launch_permissions_physical_activity">Fysieke activiteit</string>
+    <string name="first_launch_permissions_physical_activity_disclosure">Verplicht. Soundscape gebruikt de stappenteller van uw telefoon om te weten wanneer u loopt, bijvoorbeeld als u uit een voertuig bent gestapt of bent blijven staan. Uw stapgegevens blijven op uw telefoon.</string>
     <string name="menu_media_controls">Mediaregelaars</string>
     <string name="settings_section_media_controls">Modus voor mediaregelaars</string>
     <string name="settings_section_media_controls_description">Deze instelling bepaalt hoe de mediaknoppen op uw koptelefoon of afstandsbediening werken.</string>
@@ -1546,7 +1554,7 @@ Meld eventuele problemen, hoe klein ook, via “Contact opnemen met ondersteunin
     <string name="directions_away_from_settlement">weg van %1$s, %2$s achter u</string>
     <string name="directions_near_settlement_inline">nabij %1$s</string>
     <string name="directions_close_to_settlement_inline">dicht bij %1$s</string>
-    <string name="directions_generic_train">trein</string>
+    <string name="directions_generic_train">het spoor</string>
     <string name="directions_crossing_waterway">Over %1$s heen</string>
     <string name="directions_crossing_railway_generic">Over de spoorlijn heen</string>
     <string name="directions_going_under_railway">Onder %1$s door</string>
@@ -1561,6 +1569,9 @@ Meld eventuele problemen, hoe klein ook, via “Contact opnemen met ondersteunin
     <string name="directions_cardinal_north_west_bound">Richting noordwesten</string>
     <string name="first_launch_permissions_granted">Toestemming verleend</string>
     <string name="first_launch_permissions_not_granted">Nog niet verleend</string>
+    <string name="first_launch_permissions_denied">Geweigerd. Tik om het toe te staan in Instellingen.</string>
+    <string name="first_launch_permissions_location_always">Wanneer iOS naar uw locatie vraagt, kiest u ‘Bij gebruik van app’. Later vraagt iOS of Soundscape uw locatie ook mag gebruiken wanneer u de app niet gebruikt. Kies ‘Wijzig in “Altijd”’, anders werkt Soundscape niet meer wanneer uw telefoon vergrendeld is.</string>
+    <string name="first_launch_permissions_location_denied">Niet ingesteld op ‘Altijd’. Tik om Instellingen te openen, kies dan ‘Locatie’, selecteer ‘Altijd’ en schakel ‘Exacte locatie’ in.</string>
     <string name="talkback_double_tap_template">Dubbeltik: %1$s</string>
     <string name="menu_manage_locale">Landinstellingen</string>
     <string name="callouts_audio_beacon_distance">Het baken is momenteel %1$s verwijderd</string>
@@ -1629,10 +1640,10 @@ Meld eventuele problemen, hoe klein ook, via “Contact opnemen met ondersteunin
     <string name="callouts_bus_and_tram_stops">Bus- en tramhaltes</string>
     <string name="callouts_bus_and_tram_stops_description">Bushaltes en tramhaltes aankondigen wanneer u er langs komt</string>
     <string name="directions_approaching_name">U nadert %1$s</string>
-    <string name="directions_generic_tram">tram</string>
+    <string name="directions_generic_tram">de tramlijn</string>
     <string name="ios_permission_location_when_in_use">Soundscape heeft uw locatie nodig om audio-navigatie te bieden en uw omgeving te beschrijven.</string>
     <string name="ios_permission_location_always">Soundscape heeft uw locatie nodig om audio-navigatie te bieden, zelfs wanneer de app op de achtergrond draait.</string>
-    <string name="ios_permission_motion">Soundscape gebruikt bewegingsgegevens om te bepalen welke richting u op kijkt en om de audio-aankondigingen op uw omgeving af te stemmen.</string>
+    <string name="ios_permission_motion">Soundscape gebruikt bewegingsgegevens om te bepalen welke richting u op kijkt, wanneer u loopt, en om de audio-aankondigingen op uw omgeving af te stemmen.</string>
     <string name="ios_permission_bluetooth">Soundscape gebruikt Bluetooth om koptelefoons met hoofdtracking en andere audioapparaten te vinden en er verbinding mee te maken.</string>
     <string name="route_detail_edit_remove_waypoint_hint">dit routepunt uit de route verwijderen</string>
     <string name="route_detail_edit_remove_waypoint_alert_message">%1$s wordt uit deze route verwijderd. De markering zelf blijft bestaan. Wilt u doorgaan?</string>

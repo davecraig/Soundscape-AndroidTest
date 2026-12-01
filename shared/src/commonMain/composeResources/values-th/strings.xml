@@ -232,6 +232,7 @@
     <string name="voice_settings_speaking_rate">อัตราความเร็วในการพูด</string>
     <string name="voice_engine">เอนจินแปลงข้อความเป็นเสียง</string>
     <string name="voice_voices">เสียงพูด</string>
+    <string name="voice_other_voices">เสียงพูดอื่น ๆ</string>
     <string name="beacon_settings_style">รูปแบบบีคอนเสียง</string>
     <string name="beacon_settings_style_description">เลือกรูปแบบบีคอนเสียงที่คุณต้องการใช้</string>
     <string name="beacon_styles_current">ปัจจุบัน</string>
@@ -575,7 +576,7 @@
     <string name="directions_away_from_settlement">ออกห่างจาก %1$s ซึ่งอยู่ด้านหลังคุณ %2$s</string>
     <string name="directions_near_settlement_inline">ใกล้ %1$s</string>
     <string name="directions_close_to_settlement_inline">ใกล้กับ %1$s</string>
-    <string name="directions_generic_train">รถไฟ</string>
+    <string name="directions_generic_train">ทางรถไฟ</string>
     <string name="directions_crossing_waterway">ผ่านเหนือ %1$s</string>
     <string name="directions_crossing_railway_generic">ผ่านเหนือทางรถไฟ</string>
     <string name="directions_going_under_railway">ผ่านใต้ %1$s</string>
@@ -724,6 +725,10 @@
     <string name="menu_help">ความช่วยเหลือ</string>
     <string name="menu_rate">ให้คะแนน</string>
     <string name="menu_contact_support">ติดต่อฝ่ายสนับสนุน</string>
+    <string name="contact_support_recording_title">แนบการบันทึกการเดินทางของคุณไหม</string>
+    <string name="contact_support_recording_message">การบันทึกการเดินทางแสดงว่าคุณอยู่ที่ใดบ้างในช่วงหนึ่งชั่วโมงที่ผ่านมา การแนบไว้ในอีเมลจะช่วยให้เราเข้าใจปัญหาได้</string>
+    <string name="contact_support_recording_include">แนบการบันทึก</string>
+    <string name="contact_support_recording_exclude">ไม่แนบ</string>
     <string name="menu_advanced_markers_and_routes">หมุดและเส้นทางขั้นสูง</string>
     <string name="advanced_markers_and_routes_description">หน้าจอนี้ให้คุณส่งออกหรือนำเข้าหมุดและเส้นทาง รวมถึงลบหมุดและเส้นทางทั้งหมดที่มีอยู่ได้</string>
     <string name="ui_back_button_title">ย้อนกลับ</string>
@@ -838,6 +843,7 @@
     <string name="new_version_info_text">ข้อมูลเวอร์ชันใหม่</string>
     <string name="new_version_info_completed">ปิดหน้าต่างข้อมูลเวอร์ชันใหม่</string>
     <string name="menu_open_source_licenses">ใบอนุญาตโอเพนซอร์ส</string>
+    <string name="menu_privacy_policy">นโยบายความเป็นส่วนตัว</string>
     <string name="new_version_info_details">
 นี่คือ Soundscape รุ่นเบต้าครั้งใหญ่ที่มาพร้อมการปรับปรุงและการเปลี่ยนแปลงมากมาย
 
@@ -1378,6 +1384,9 @@
     <string name="first_launch_permissions_required">จำเป็นต้องได้รับสิทธิ์นี้</string>
     <string name="first_launch_permissions_granted">ได้รับสิทธิ์แล้ว</string>
     <string name="first_launch_permissions_not_granted">ยังไม่ได้รับสิทธิ์</string>
+    <string name="first_launch_permissions_denied">ถูกปฏิเสธ แตะเพื่ออนุญาตในการตั้งค่า</string>
+    <string name="first_launch_permissions_location_always">เมื่อ iOS ถามเกี่ยวกับตำแหน่งของคุณ ให้เลือก “อนุญาตในระหว่างใช้งานแอป” หลังจากนั้น iOS จะถามว่าจะให้ Soundscape ใช้ตำแหน่งของคุณได้ด้วยหรือไม่ในขณะที่คุณไม่ได้ใช้งานแอป ให้เลือก “เปลี่ยนเป็นอนุญาตเสมอ” มิฉะนั้น Soundscape จะหยุดทำงานเมื่อโทรศัพท์ล็อกอยู่</string>
+    <string name="first_launch_permissions_location_denied">ไม่ได้ตั้งค่าเป็น “ตลอดเวลา” แตะเพื่อเปิดการตั้งค่า จากนั้นเลือก “ตำแหน่งที่ตั้ง” เลือก “ตลอดเวลา” และเปิด “ตำแหน่งที่ตั้งจริง”</string>
     <string name="permissions_required">แอปต้องการสิทธิ์เข้าถึงตำแหน่งที่ตั้งจึงจะทำงานได้</string>
     <string name="permissions_button">เปลี่ยนสิทธิ์ในการตั้งค่าแอป</string>
     <string name="first_launch_beacon_title">เลือกบีคอนเสียง</string>
@@ -1489,6 +1498,8 @@
     <string name="first_launch_permissions_notification">การแจ้งเตือน</string>
     <string name="first_launch_permissions_record_audio">บันทึกเสียง</string>
     <string name="first_launch_permissions_required_for_voice_control">สิทธิ์นี้ไม่บังคับ แต่จำเป็นหากคุณต้องการใช้คำสั่งเสียงเพื่อควบคุมแอป</string>
+    <string name="first_launch_permissions_physical_activity">กิจกรรมทางกาย</string>
+    <string name="first_launch_permissions_physical_activity_disclosure">จำเป็น Soundscape ใช้ตัวนับก้าวในโทรศัพท์ของคุณเพื่อรู้ว่าคุณกำลังเดินอยู่หรือไม่ เช่น เมื่อคุณลงจากยานพาหนะหรือหยุดเดิน ข้อมูลก้าวเดินของคุณจะอยู่ในโทรศัพท์ของคุณเท่านั้น</string>
     <string name="battery_optimization_title">การใช้แบตเตอรี่เบื้องหลัง</string>
     <string name="battery_optimization_message">Soundscape ต้องการการใช้แบตเตอรี่แบบไม่จำกัดเพื่อให้บริการนำทางด้วยเสียงต่อไปได้แม้ในขณะที่โทรศัพท์ของคุณล็อกอยู่ กรุณาอนุญาตการใช้แบตเตอรี่แบบไม่จำกัดในกล่องโต้ตอบถัดไป หากคุณปิด Soundscape บริการทั้งหมดจะหยุดทำงานและแอปจะไม่ใช้แบตเตอรี่อีกต่อไป</string>
     <string name="notification_text">บริการตำแหน่งที่ตั้งของ Soundscape ทำงานแม้ในขณะที่โทรศัพท์ล็อกอยู่</string>
@@ -1520,6 +1531,7 @@
     <string name="settings_use_value">ใช้</string>
     <string name="street_preview_exit">ออกจากการจำลองตำแหน่ง</string>
     <string name="settings_travel_recording">เปิดใช้งานการบันทึกการเดินทาง</string>
+    <string name="settings_travel_recording_description">เก็บบันทึกว่าคุณอยู่ที่ใดบ้างในช่วงหนึ่งชั่วโมงที่ผ่านมา เพื่อช่วยเราตรวจสอบปัญหา บันทึกจะอยู่ในโทรศัพท์ของคุณเท่านั้น เว้นแต่คุณจะเลือกแนบไปด้วยเมื่อติดต่อฝ่ายสนับสนุน</string>
     <string name="settings_alpha_features">เปิดใช้งานฟีเจอร์สำหรับการทดสอบอัลฟ่า</string>
     <string name="settings_alpha_features_description">แสดงการตั้งค่าของฟีเจอร์ที่ยังอยู่ระหว่างการทดสอบ ฟีเจอร์เหล่านี้อาจยังไม่สมบูรณ์หรือไม่เสถียร</string>
     <string name="settings_record_head_tracker_input">บันทึกข้อมูลจากอุปกรณ์ติดตามการเคลื่อนไหวศีรษะ</string>
@@ -1541,7 +1553,6 @@
     <string name="settings_debug_heading">ตัวเลือกดีบัก</string>
     <string name="settings_search_results_language">ภาษาในการค้นหา</string>
     <string name="settings_search_results_language_description">การค้นหาออนไลน์สามารถใช้ภาษาท้องถิ่นของผลลัพธ์ หรือบังคับให้แสดงผลเป็นภาษาอังกฤษ ฝรั่งเศส หรือเยอรมันได้</string>
-    <string name="menu_share_recorded_route">แชร์บันทึกการเดินทาง</string>
     <string name="confect_name_to_via">%1$s ไปยัง %2$s ผ่าน %3$s</string>
     <string name="confect_name_to">%1$s ไปยัง %2$s</string>
     <string name="confect_name_joins">%1$s ที่เชื่อมระหว่าง %2$s และ %3$s</string>
@@ -1613,10 +1624,10 @@
     <string name="callouts_bus_and_tram_stops">ป้ายรถประจำทางและป้ายรถราง</string>
     <string name="callouts_bus_and_tram_stops_description">ประกาศป้ายรถประจำทางและป้ายรถรางเมื่อคุณผ่าน</string>
     <string name="directions_approaching_name">กำลังใกล้ถึง %1$s</string>
-    <string name="directions_generic_tram">รถราง</string>
+    <string name="directions_generic_tram">ทางรถราง</string>
     <string name="ios_permission_location_when_in_use">Soundscape ต้องการตำแหน่งที่ตั้งของคุณเพื่อให้บริการนำทางด้วยเสียงและอธิบายสภาพแวดล้อมรอบตัวคุณ</string>
     <string name="ios_permission_location_always">Soundscape ต้องการตำแหน่งที่ตั้งของคุณเพื่อให้บริการนำทางด้วยเสียงแม้ในขณะที่แอปทำงานอยู่เบื้องหลัง</string>
-    <string name="ios_permission_motion">Soundscape ใช้ข้อมูลการเคลื่อนไหวเพื่อตรวจจับทิศทางที่คุณหันหน้าไป และจัดวางการแจ้งเตือนด้วยเสียงให้สอดคล้องกับสภาพแวดล้อมรอบตัวคุณ</string>
+    <string name="ios_permission_motion">Soundscape ใช้ข้อมูลการเคลื่อนไหวเพื่อตรวจจับทิศทางที่คุณหันหน้าไป รู้ว่าคุณกำลังเดินอยู่หรือไม่ และจัดวางการแจ้งเตือนด้วยเสียงให้สอดคล้องกับสภาพแวดล้อมรอบตัวคุณ</string>
     <string name="ios_permission_bluetooth">Soundscape ใช้บลูทูธเพื่อค้นหาและเชื่อมต่อกับหูฟังที่รองรับการติดตามการเคลื่อนไหวศีรษะและอุปกรณ์เสียงอื่นๆ</string>
     <string name="route_detail_edit_remove_waypoint_hint">นำจุดผ่านทางนี้ออกจากเส้นทาง</string>
     <string name="route_detail_edit_remove_waypoint_alert_message">%1$s จะถูกนำออกจากเส้นทางนี้ หมุดจะไม่ถูกลบ คุณต้องการดำเนินการต่อหรือไม่?</string>

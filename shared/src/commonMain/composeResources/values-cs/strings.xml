@@ -770,6 +770,7 @@
     <string name="voice_settings_speaking_rate">Rychlost řeči</string>
     <string name="voice_engine">Modul převodu textu na řeč</string>
     <string name="voice_voices">Hlasy</string>
+    <string name="voice_other_voices">Ostatní hlasy</string>
     <string name="beacon_settings_style">Styly zvukového majáku</string>
     <string name="beacon_settings_style_description">Vyberte styl zvukového majáku, který chcete používat</string>
     <string name="beacon_styles_current">Aktuální</string>
@@ -1129,6 +1130,10 @@
     <string name="menu_help">Nápověda</string>
     <string name="menu_rate">Ohodnotit</string>
     <string name="menu_contact_support">Kontaktovat podporu</string>
+    <string name="contact_support_recording_title">Přiložit záznam cesty?</string>
+    <string name="contact_support_recording_message">Záznam cesty ukazuje, kde jste byli za poslední hodinu. Když ho přiložíte k e‑mailu, pomůžete nám problém pochopit.</string>
+    <string name="contact_support_recording_include">Přiložit záznam</string>
+    <string name="contact_support_recording_exclude">Nepřikládat</string>
     <string name="menu_advanced_markers_and_routes">Pokročilá správa značek a tras</string>
     <string name="advanced_markers_and_routes_description">Na této obrazovce můžete exportovat nebo importovat značky a trasy a odstranit všechny existující značky a trasy.</string>
     <string name="ui_back_button_title">Zpět</string>
@@ -1190,6 +1195,9 @@
     <string name="first_launch_permissions_required">Toto oprávnění je vyžadováno</string>
     <string name="first_launch_permissions_granted">Oprávnění uděleno</string>
     <string name="first_launch_permissions_not_granted">Zatím neuděleno</string>
+    <string name="first_launch_permissions_denied">Zamítnuto. Klepnutím ho povolíte v Nastavení.</string>
+    <string name="first_launch_permissions_location_always">Když se iOS zeptá na vaši polohu, zvolte „Povolit jen při používání aplikace“. Později se iOS zeptá, jestli může Soundscape používat vaši polohu i tehdy, když aplikaci nepoužíváte. Zvolte „Změnit na trvalé povolení“, jinak Soundscape přestane fungovat, když je telefon zamčený.</string>
+    <string name="first_launch_permissions_location_denied">Není nastaveno na „Trvale“. Klepnutím otevřete Nastavení, pak zvolte „Poloha“, vyberte „Trvale“ a zapněte „Přesná poloha“.</string>
     <string name="permissions_required">Aplikace ke svému fungování vyžaduje oprávnění k poloze.</string>
     <string name="permissions_button">Změnit oprávnění v nastavení aplikace</string>
     <string name="first_launch_beacon_title">Vyberte zvukový maják</string>
@@ -1301,6 +1309,8 @@
     <string name="first_launch_permissions_notification">Oznámení</string>
     <string name="first_launch_permissions_record_audio">Nahrávat zvuk</string>
     <string name="first_launch_permissions_required_for_voice_control">Toto oprávnění je volitelné, ale je vyžadováno, pokud chcete aplikaci ovládat pomocí hlasových příkazů</string>
+    <string name="first_launch_permissions_physical_activity">Fyzická aktivita</string>
+    <string name="first_launch_permissions_physical_activity_disclosure">Vyžadováno. Soundscape používá krokoměr ve vašem telefonu, aby poznal, kdy jdete pěšky, například když jste vystoupili z vozidla nebo se zastavili. Údaje o vašich krocích zůstávají ve vašem telefonu.</string>
     <string name="battery_optimization_title">Spotřeba baterie na pozadí</string>
     <string name="battery_optimization_message">Soundscape vyžaduje neomezené používání baterie, aby mohl i nadále poskytovat zvukovou navigaci, když je telefon uzamčený. Povolte prosím neomezené používání baterie v následujícím dialogu. Pokud Soundscape zavřete, všechny služby se zastaví a aplikace přestane spotřebovávat baterii.</string>
     <string name="notification_text">Služba určování polohy Soundscape běží i tehdy, když je telefon uzamčený.</string>
@@ -1332,6 +1342,7 @@
     <string name="settings_use_value">použít</string>
     <string name="street_preview_exit">Ukončit simulaci polohy</string>
     <string name="settings_travel_recording">Povolit záznam cesty</string>
+    <string name="settings_travel_recording_description">Uchovává záznam o tom, kde jste byli za poslední hodinu, aby nám pomohl při řešení problémů. Zůstává ve vašem telefonu, dokud se ho nerozhodnete přiložit, když kontaktujete podporu.</string>
     <string name="settings_alpha_features">Povolit funkce pro alfa testování</string>
     <string name="settings_alpha_features_description">Zobrazí nastavení funkcí, které se stále testují. Mohou být nedokončené nebo nespolehlivé.</string>
     <string name="settings_record_head_tracker_input">Zaznamenávat data ze snímače polohy hlavy</string>
@@ -1353,7 +1364,6 @@
     <string name="settings_debug_heading">Ladicí možnosti</string>
     <string name="settings_search_results_language">Jazyk vyhledávání</string>
     <string name="settings_search_results_language_description">Můžete nechat online vyhledávání používat místní jazyk výsledku, nebo jej přinutit vracet angličtinu, francouzštinu či němčinu.</string>
-    <string name="menu_share_recorded_route">Sdílet záznam cesty</string>
     <string name="confect_name_to_via">%1$s do %2$s přes %3$s</string>
     <string name="confect_name_to">%1$s do %2$s</string>
     <string name="confect_name_joins">%1$s spojující %2$s a %3$s</string>
@@ -1426,6 +1436,7 @@
     <string name="new_version_info_text">Informace o nové verzi</string>
     <string name="new_version_info_completed">Zavřít dialog o nové verzi</string>
     <string name="menu_open_source_licenses">Licence open source</string>
+    <string name="menu_privacy_policy">Zásady ochrany osobních údajů</string>
     <string name="new_version_info_details">
 Toto je velká beta verze aplikace Soundscape se spoustou vylepšení a změn.
 
@@ -1664,7 +1675,7 @@ Nahlašujte nám prosím i nadále jakékoli problémy, ať jsou sebemenší, pr
     <string name="directions_generic_tram">tramvajové trati</string>
     <string name="ios_permission_location_when_in_use">Soundscape potřebuje vaši polohu, aby mohl poskytovat zvukovou navigaci a popisovat vaše okolí.</string>
     <string name="ios_permission_location_always">Soundscape potřebuje vaši polohu, aby mohl poskytovat zvukovou navigaci, i když je aplikace na pozadí.</string>
-    <string name="ios_permission_motion">Soundscape používá pohybová data k rozpoznání směru, kterým jste otočeni, a k nasměrování zvukových hlášení podle vašeho okolí.</string>
+    <string name="ios_permission_motion">Soundscape používá pohybová data k rozpoznání směru, kterým jste otočeni, k poznání, kdy jdete pěšky, a k nasměrování zvukových hlášení podle vašeho okolí.</string>
     <string name="ios_permission_bluetooth">Soundscape používá Bluetooth k vyhledání sluchátek se sledováním polohy hlavy a dalších zvukových zařízení a k připojení k nim.</string>
     <string name="route_detail_edit_remove_waypoint_hint">odeberete tento trasový bod z trasy</string>
     <string name="route_detail_edit_remove_waypoint_alert_message">Bod %1$s bude odebrán z této trasy. Samotná značka nebude smazána. Chcete pokračovat?</string>

@@ -38,6 +38,7 @@
     <string name="voice_settings_speaking_rate">Velocitat de veu</string>
     <string name="voice_engine">Motor de conversió de text a veu</string>
     <string name="voice_voices">Veus</string>
+    <string name="voice_other_voices">Altres veus</string>
     <string name="beacon_settings_style">Estils de balisa sonora</string>
     <string name="beacon_settings_style_description">Tria l'estil de balisa sonora que vulguis utilitzar</string>
     <string name="beacon_styles_current">Actual</string>
@@ -203,7 +204,7 @@
     <string name="directions_away_from_settlement">allunyant-te de %1$s, a %2$s darrere teu</string>
     <string name="directions_near_settlement_inline">prop de %1$s</string>
     <string name="directions_close_to_settlement_inline">a prop de %1$s</string>
-    <string name="directions_generic_train">tren</string>
+    <string name="directions_generic_train">la via del tren</string>
     <string name="directions_crossing_waterway">Passant per sobre de %1$s</string>
     <string name="directions_crossing_railway_generic">Passant per sobre de la via del tren</string>
     <string name="directions_going_under_railway">Passant per sota de %1$s</string>
@@ -382,6 +383,10 @@
     <string name="menu_help">Ajuda</string>
     <string name="menu_rate">Valora</string>
     <string name="menu_contact_support">Contacta amb el suport</string>
+    <string name="contact_support_recording_title">Vols incloure l'enregistrament del trajecte?</string>
+    <string name="contact_support_recording_message">L'enregistrament de trajectes mostra on has estat durant l'última hora. Incloure'l al correu ens ajuda a entendre el problema.</string>
+    <string name="contact_support_recording_include">Inclou l'enregistrament</string>
+    <string name="contact_support_recording_exclude">No l'incloguis</string>
     <string name="menu_advanced_markers_and_routes">Marcadors i rutes avançats</string>
     <string name="advanced_markers_and_routes_description">Aquesta pantalla et permet exportar o importar marcadors i rutes, i suprimir tots els marcadors i rutes existents.</string>
     <string name="ui_back_button_title">Enrere</string>
@@ -443,6 +448,9 @@
     <string name="first_launch_permissions_required">Aquest permís és obligatori</string>
     <string name="first_launch_permissions_granted">Permís concedit</string>
     <string name="first_launch_permissions_not_granted">Encara no concedit</string>
+    <string name="first_launch_permissions_denied">Denegat. Toca per permetre-ho a Configuració.</string>
+    <string name="first_launch_permissions_location_always">Quan l’iOS et pregunti per la teva ubicació, tria «Permet amb l’app en ús». Més endavant, l’iOS et preguntarà si Soundscape també pot fer servir la teva ubicació quan no utilitzes l'aplicació. Tria «Canvia a “Permet sempre”»; si no, Soundscape deixarà de funcionar quan el telèfon estigui bloquejat.</string>
+    <string name="first_launch_permissions_location_denied">No està configurat a «Sempre». Toca per obrir Configuració i, després, tria «Ubicació», selecciona «Sempre» i activa «Ubicació exacta».</string>
     <string name="permissions_required">L'aplicació necessita permisos d'ubicació per poder funcionar.</string>
     <string name="permissions_button">Canvia els permisos a la configuració de l'aplicació</string>
     <string name="first_launch_beacon_title">Tria una balisa sonora</string>
@@ -554,6 +562,8 @@
     <string name="first_launch_permissions_notification">Notificacions</string>
     <string name="first_launch_permissions_record_audio">Enregistrament d'àudio</string>
     <string name="first_launch_permissions_required_for_voice_control">Aquest permís és opcional, però és necessari si voleu utilitzar ordres de veu per controlar l'aplicació</string>
+    <string name="first_launch_permissions_physical_activity">Activitat física</string>
+    <string name="first_launch_permissions_physical_activity_disclosure">Obligatori. Soundscape fa servir el comptador de passos del telèfon per saber quan camines, per exemple quan has baixat d’un vehicle o t’has aturat. Les dades dels teus passos es queden al telèfon.</string>
     <string name="battery_optimization_title">Ús de la bateria en segon pla</string>
     <string name="battery_optimization_message">Soundscape necessita un ús de bateria sense restriccions per continuar proporcionant navegació per àudio quan el telèfon estigui bloquejat. Permeteu l'ús de bateria sense restriccions al següent diàleg. Si tanqueu Soundscape, tots els serveis s'aturaran i l'aplicació deixarà d'utilitzar bateria.</string>
     <string name="notification_text">El servei d'ubicació de Soundscape s'executa fins i tot quan el telèfon està bloquejat.</string>
@@ -585,6 +595,7 @@
     <string name="settings_use_value">utilitza</string>
     <string name="street_preview_exit">Surt de la simulació d'ubicació</string>
     <string name="settings_travel_recording">Activa l'enregistrament de trajectes</string>
+    <string name="settings_travel_recording_description">Desa un registre d'on has estat durant l'última hora, per ajudar-nos a investigar problemes. Es queda al teu telèfon tret que decideixis incloure'l quan contactis amb el suport.</string>
     <string name="settings_alpha_features">Activa les funcions de prova alfa</string>
     <string name="settings_alpha_features_description">Mostra la configuració de funcions que encara s'estan provant. Poden estar incompletes o no ser fiables.</string>
     <string name="settings_record_head_tracker_input">Enregistra les dades del sensor de seguiment del cap</string>
@@ -606,7 +617,6 @@
     <string name="settings_debug_heading">Opcions de depuració</string>
     <string name="settings_search_results_language">Idioma de cerca</string>
     <string name="settings_search_results_language_description">Podeu deixar que la cerca en línia utilitzi l'idioma local del resultat, o forçar-la a retornar resultats en anglès, francès o alemany.</string>
-    <string name="menu_share_recorded_route">Comparteix l'enregistrament del trajecte</string>
     <string name="confect_name_to_via">%1$s a %2$s per %3$s</string>
     <string name="confect_name_to">%1$s a %2$s</string>
     <string name="confect_name_joins">%1$s que uneix %2$s i %3$s</string>
@@ -679,6 +689,7 @@
     <string name="new_version_info_text">Informació de la nova versió</string>
     <string name="new_version_info_completed">Tanca el diàleg de la nova versió</string>
     <string name="menu_open_source_licenses">Llicències de codi obert</string>
+    <string name="menu_privacy_policy">Política de privadesa</string>
     <string name="new_version_info_details">
 Aquesta és una versió beta important de Soundscape amb moltes millores i canvis.
 
@@ -1645,10 +1656,10 @@ Continua informant-nos de qualsevol problema, per petit que sigui, mitjançant �
     <string name="callouts_bus_and_tram_stops">Parades d'autobús i de tramvia</string>
     <string name="callouts_bus_and_tram_stops_description">Anuncia les parades d'autobús i de tramvia quan hi passis a prop</string>
     <string name="directions_approaching_name">T'acostes a %1$s</string>
-    <string name="directions_generic_tram">tramvia</string>
+    <string name="directions_generic_tram">la via del tramvia</string>
     <string name="ios_permission_location_when_in_use">Soundscape necessita la teva ubicació per proporcionar navegació per àudio i descriure el teu entorn.</string>
     <string name="ios_permission_location_always">Soundscape necessita la teva ubicació per proporcionar navegació per àudio fins i tot quan l'aplicació està en segon pla.</string>
-    <string name="ios_permission_motion">Soundscape utilitza dades de moviment per detectar cap a on estàs orientat i orientar els avisos de veu respecte al teu entorn.</string>
+    <string name="ios_permission_motion">Soundscape utilitza dades de moviment per detectar cap a on estàs orientat, saber quan camines i orientar els avisos de veu respecte al teu entorn.</string>
     <string name="ios_permission_bluetooth">Soundscape utilitza el Bluetooth per detectar auriculars amb seguiment del cap i altres dispositius d'àudio, i connectar-s'hi.</string>
     <string name="route_detail_edit_remove_waypoint_hint">treure aquest punt de ruta de la ruta</string>
     <string name="route_detail_edit_remove_waypoint_alert_message">%1$s es traurà d'aquesta ruta. El marcador en si no se suprimirà. Voleu continuar?</string>
