@@ -10,6 +10,7 @@ import org.scottishtecharmy.soundscape.audio.AudioType
 import org.scottishtecharmy.soundscape.audio.EARCON_MODE_ENTER
 import org.scottishtecharmy.soundscape.audio.EARCON_MODE_EXIT
 import org.scottishtecharmy.soundscape.database.local.dao.RouteDao
+import org.scottishtecharmy.soundscape.geoengine.journey.RouteEnd
 import org.scottishtecharmy.soundscape.geoengine.journey.spokenText
 import org.scottishtecharmy.soundscape.geojsonparser.geojson.LngLatAlt
 import org.scottishtecharmy.soundscape.platform.appNameCollator
@@ -27,6 +28,8 @@ import org.scottishtecharmy.soundscape.resources.menu_beacon_info
 import org.scottishtecharmy.soundscape.resources.menu_main_menu
 import org.scottishtecharmy.soundscape.resources.menu_no_routes
 import org.scottishtecharmy.soundscape.resources.menu_route
+import org.scottishtecharmy.soundscape.resources.menu_route_end_here
+import org.scottishtecharmy.soundscape.resources.menu_route_start_here
 import org.scottishtecharmy.soundscape.resources.menu_save_last_journey
 import org.scottishtecharmy.soundscape.resources.menu_route_next_waypoint
 import org.scottishtecharmy.soundscape.resources.menu_route_previous_waypoint
@@ -207,6 +210,12 @@ class AudioMenu(
                 },
                 MenuItem.Action(kotlinx.coroutines.runBlocking { getString(Res.string.route_detail_action_stop_route) }) {
                     service.routeStop()
+                },
+                MenuItem.Action(kotlinx.coroutines.runBlocking { getString(Res.string.menu_route_start_here) }) {
+                    scope.launch { service.speak2dText(service.trimRouteHere(RouteEnd.START), true) }
+                },
+                MenuItem.Action(kotlinx.coroutines.runBlocking { getString(Res.string.menu_route_end_here) }) {
+                    scope.launch { service.speak2dText(service.trimRouteHere(RouteEnd.END), true) }
                 },
                 mainMenuAction(),
             )

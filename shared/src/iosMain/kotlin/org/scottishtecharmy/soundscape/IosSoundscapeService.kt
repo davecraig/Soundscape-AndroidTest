@@ -38,6 +38,7 @@ import org.scottishtecharmy.soundscape.geoengine.callouts.CalloutVerbosity
 import org.scottishtecharmy.soundscape.geoengine.callouts.cycleCalloutVerbosity
 import org.scottishtecharmy.soundscape.geoengine.filters.TrackedCallout
 import org.scottishtecharmy.soundscape.geoengine.journey.JourneySaveResult
+import org.scottishtecharmy.soundscape.geoengine.journey.RouteEnd
 import org.scottishtecharmy.soundscape.geoengine.utils.GpxRecorder
 import org.scottishtecharmy.soundscape.geoengine.utils.geocoders.IosGeocoder
 import org.scottishtecharmy.soundscape.geoengine.utils.getCompassLabel
@@ -968,6 +969,11 @@ class IosSoundscapeService : GeoEngineListener, MediaControllableService, Servic
             timeStyle = NSDateFormatterNoStyle
         }.stringFromDate(NSDate())
         return geoEngine.saveLastJourney(routeDao, dateStamp)
+    }
+
+    override suspend fun trimRouteHere(end: RouteEnd): String {
+        val here = filteredLocationFlow.value?.let { LngLatAlt(it.longitude, it.latitude) }
+        return routePlayer.trimHere(end, here) { point -> geoEngine.geocodedName(point) }
     }
 
     override suspend fun searchResult(query: String): List<LocationDescription>? {

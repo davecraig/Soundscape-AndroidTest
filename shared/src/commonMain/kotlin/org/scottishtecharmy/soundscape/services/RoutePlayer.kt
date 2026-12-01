@@ -15,9 +15,19 @@ import org.scottishtecharmy.soundscape.database.local.model.RouteWithMarkers
 import org.scottishtecharmy.soundscape.geoengine.formatDistanceAndDirection
 import org.scottishtecharmy.soundscape.geoengine.utils.distance
 import org.scottishtecharmy.soundscape.geoengine.utils.rulers.createCheapRuler
+import org.scottishtecharmy.soundscape.geoengine.journey.RouteEnd
+import org.scottishtecharmy.soundscape.geoengine.journey.RouteTrimResult
+import org.scottishtecharmy.soundscape.geoengine.journey.trimRoute
 import org.scottishtecharmy.soundscape.geojsonparser.geojson.LngLatAlt
 import org.scottishtecharmy.soundscape.i18n.ComposeLocalizedStrings
 import org.scottishtecharmy.soundscape.resources.Res
+import org.scottishtecharmy.soundscape.resources.journey_end
+import org.scottishtecharmy.soundscape.resources.journey_start
+import org.scottishtecharmy.soundscape.resources.route_trim_no_route
+import org.scottishtecharmy.soundscape.resources.route_trimmed_end
+import org.scottishtecharmy.soundscape.resources.route_trimmed_start
+import org.scottishtecharmy.soundscape.resources.route_trim_not_on_route
+import org.scottishtecharmy.soundscape.resources.route_trim_too_short
 import org.scottishtecharmy.soundscape.resources.behavior_scavenger_hunt_callout_next_flag
 import org.scottishtecharmy.soundscape.resources.behavior_scavenger_hunt_callout_next_flag_short_route
 import org.scottishtecharmy.soundscape.resources.journey_waypoint_with_direction
@@ -308,6 +318,45 @@ class RoutePlayer(
             }
         }
         return false
+    }
+
+    /**
+     * Moves the [end] of the route playing - as it is being played, so the start of a route played
+     * in reverse is its end - to [at], where the user is, and says what came of it. See trimRoute.
+     *
+     * Ending it here finishes it, since this is where it now ends. Starting it here carries on
+     * playing it from the waypoint after the new start.
+     *
+     * @param at where the user is, or null if that isn't known - which can't be on the route
+     * @param nameFor names the new end, as saving a journey names its ends, or returns null
+     */
+    suspend fun trimHere(
+        end: RouteEnd,
+        at: LngLatAlt?,
+        nameFor: suspend (LngLatAlt) -> String?,
+    ): String {
+        val route = currentRouteData ?: return getString(Res.string.route_trim_no_route)
+        if (at == null) return getString(Res.string.route_trim_not_on_route, route.route.name)
+        val routeId = route.route.routeId
+        val reverse = reversePlayback
+        val stored = if (reverse) end.opposite else end
+        val name = nameFor(at)
+            ?: getString(if (stored == RouteEnd.END) Res.string.journey_end else Res.string.journey_start)
+        return when (val result = trimRoute(routeDao, routeId, at, stored, name)) {
+            is RouteTrimResult.Trimmed -> {
+                logPlayback(if (end == RouteEnd.END) "endHere" else "startHere")
+                if (end == RouteEnd.END) {
+                    endPlayback()
+                    getString(Res.string.route_trimmed_end, result.routeName)
+                } else {
+                    startRoute(routeId, reverse, startWaypoint = 1)
+                    getString(Res.string.route_trimmed_start, result.routeName)
+                }
+            }
+            is RouteTrimResult.NotOnRoute -> getString(Res.string.route_trim_not_on_route, result.routeName)
+            is RouteTrimResult.TooShort -> getString(Res.string.route_trim_too_short, result.routeName)
+            RouteTrimResult.NoRoute -> getString(Res.string.route_trim_no_route)
+        }
     }
 
     fun isPlaying(): Boolean {

@@ -26,6 +26,10 @@ import org.scottishtecharmy.soundscape.geoengine.callouts.toPreference
 import org.scottishtecharmy.soundscape.geoengine.callouts.junctionSearchTrace
 import org.scottishtecharmy.soundscape.database.local.model.MarkerEntity
 import org.scottishtecharmy.soundscape.geoengine.journey.JourneyEvent
+import org.scottishtecharmy.soundscape.geoengine.journey.journeyPath
+import org.scottishtecharmy.soundscape.geoengine.journey.refineWithHindsight
+import org.scottishtecharmy.soundscape.geoengine.utils.PersonalRouteSegment
+import org.scottishtecharmy.soundscape.geoengine.utils.PersonalRouteIndex
 import org.scottishtecharmy.soundscape.geoengine.journey.JourneyRecorder
 import org.scottishtecharmy.soundscape.geoengine.journey.JourneySegmenter
 import org.scottishtecharmy.soundscape.geoengine.journey.JourneyToRoute
@@ -4601,10 +4605,15 @@ class MvtTileTest {
         journeyFileRoot: String? = null,
         // The route the replayed walk follows - see GridState.followedRoute
         followedRoute: FollowedRoute? = null,
+        // The user's saved journeys - see GridState.personalRoutes
+        personalRoutes: PersonalRouteIndex = PersonalRouteIndex.EMPTY,
+        // Passed in to read what was recorded afterwards
+        journeyRecorder: JourneyRecorder = JourneyRecorder(),
     ): Int {
 
         val gridState = FileGridState()
         gridState.followedRoute = followedRoute
+        gridState.personalRoutes = personalRoutes
         gridState.start(extractPath)
         val settlementGrid = FileGridState(12, 3)
         settlementGrid.start(extractPath)
@@ -4627,7 +4636,6 @@ class MvtTileTest {
         // The journey recorder is driven from the same loop so that what it sees is exactly what
         // the app would see on this route: the same fixes, past the same accuracy gate, with the
         // same matched Way. Landmarks reach it through AutoCallout, as they do in production.
-        val journeyRecorder = JourneyRecorder()
         autoCallout.journeyRecorder = journeyRecorder
         val callOutText = FileOutputStream(testOutputFile(calloutFilename))
         var calloutCount = 0
@@ -4937,7 +4945,7 @@ class MvtTileTest {
         }
         callOutText.close()
 
-        journeyFileRoot?.let { writeJourneyReport(it, journeyRecorder, journeyTrack) }
+        journeyFileRoot?.let { writeJourneyReport(it, journeyRecorder, journeyTrack, extractPath) }
 
         val adapter = GeoJsonObjectMoshiAdapter()
         val mapMatchingOutput = FileOutputStream(testOutputFile(geojsonFilename))
@@ -4961,9 +4969,12 @@ class MvtTileTest {
         fileRoot: String,
         recorder: JourneyRecorder,
         track: ArrayList<LngLatAlt>,
+        extractPath: String,
     ) {
         val events = recorder.snapshot()
-        val journey = JourneySegmenter.lastJourney(events)
+        // As the app saves it: matched again with hindsight where it can be - see refineWithHindsight
+        val recorded = JourneySegmenter.lastJourney(events)
+        val journey = recorded?.let { refinedWithHindsight(it, extractPath) ?: it }
         val report = StringBuilder()
 
         val turns = events.filterIsInstance<JourneyEvent.Turn>()
@@ -4984,6 +4995,12 @@ class MvtTileTest {
 
         report.append("Last journey: ${journey.size} events, ")
         report.append("${JourneySegmenter.travelledMetres(journey).toInt()}m\n")
+        // What live recording made of it, before the hindsight match, to compare against
+        recorded?.let { live ->
+            val livePath = journeyPath(live)
+            report.append("Recorded live: ${live.count { it is JourneyEvent.Turn && !it.inVehicle }} turns, ")
+            report.append("path of ${livePath.size} stretches with ${pathGaps(livePath)} gaps\n")
+        }
 
         report.append("\nTurns detected\n")
         for (turn in journey.filterIsInstance<JourneyEvent.Turn>()) {
@@ -4992,7 +5009,8 @@ class MvtTileTest {
             )
         }
 
-        val waypoints = JourneyToRoute.waypoints(journey, strings = null)
+        // Ending where the replay ends, as saving in the app ends the route where the user is
+        val waypoints = JourneyToRoute.waypoints(journey, strings = null, endLocation = track.lastOrNull())
         report.append("\nRoute (${waypoints.size} waypoints)\n")
         val ruler = waypoints.firstOrNull()?.getLngLatAlt()?.createCheapRuler()
         var previous: LngLatAlt? = null
@@ -5010,7 +5028,71 @@ class MvtTileTest {
             addWaypoint(map, waypoint, index, waypoints.size, gap)
         }
 
+        // The path saved with the route, which is what it can be followed along afterwards
+        val path = journeyPath(journey)
+        report.append("\nPath (${path.size} stretches, ${path.sumOf { it.wayLength }.toInt()}m, ")
+        report.append("${pathGaps(path)} gaps)\n")
+        for ((a, b) in path.zipWithNext()) {
+            if (pathGaps(listOf(a, b)) == 0) continue
+            val ruler = a.coordinates.first().createCheapRuler()
+            val apart = minOf(
+                ruler.distance(a.coordinates.last(), b.coordinates.first()),
+                ruler.distance(a.coordinates.last(), b.coordinates.last()),
+                ruler.distance(a.coordinates.first(), b.coordinates.first()),
+                ruler.distance(a.coordinates.first(), b.coordinates.last()),
+            ).toInt()
+            report.append("\tgap of ${apart}m and ${(b.timestampMillis - a.timestampMillis) / 1000}s ")
+            report.append("after osm ${a.osmId} at ${a.coordinates.last().latitude},${a.coordinates.last().longitude}\n")
+        }
+        for ((index, way) in path.withIndex()) {
+            report.append("\t${index + 1}. ${way.wayName ?: "unnamed"} ${way.wayClass ?: ""} ")
+            report.append("osm ${way.osmId}, walked ${way.walkedMetres.toInt()}m of ${way.wayLength.toInt()}m\n")
+            map.addFeature(Feature().apply {
+                geometry = LineString(*way.coordinates.toTypedArray())
+                properties = HashMap<String, Any?>().apply {
+                    set("journey-path", index + 1)
+                    set("title", "${index + 1}. ${way.wayName ?: "unnamed"} ${way.wayClass ?: ""}".trim())
+                    // As a string: the GeoJSON adapter doesn't write a Long
+                    set("osmId", way.osmId.toString())
+                    set("walked", way.walkedMetres.toInt())
+                    set("length", way.wayLength.toInt())
+                    set("stroke", "#9c36b5")
+                    set("stroke-width", 5)
+                }
+            })
+        }
+
         writeJourneyFiles(fileRoot, report, map)
+    }
+
+    /**
+     * How many times the path doesn't join up: a stretch that shares no end with the one before.
+     * See refineWithHindsight, which is what should make this nought. Within a few metres is
+     * joined: the Way that stitches two tiles together has no OSM id, so isn't saved, and the ends
+     * it joins can be a metre or two apart.
+     */
+    private fun pathGaps(path: List<JourneyEvent.WayWalked>): Int {
+        fun ends(way: JourneyEvent.WayWalked) = listOf(way.coordinates.first(), way.coordinates.last())
+        return path.zipWithNext().count { (a, b) ->
+            val ruler = a.coordinates.first().createCheapRuler()
+            ends(a).none { x -> ends(b).any { y -> ruler.distance(x, y) < 3.0 } }
+        }
+    }
+
+    private companion object {
+        const val WOODBURN_WAY = 18132L
+        const val FOOTWAY_TO_THE_STATION = 114783122L
+    }
+
+    /** [journey] matched again with hindsight, on a grid of its own as GeoEngine does it. */
+    private fun refinedWithHindsight(journey: List<JourneyEvent>, extractPath: String): List<JourneyEvent>? {
+        val grid = FileGridState()
+        grid.start(extractPath)
+        return try {
+            runBlocking { refineWithHindsight(journey, grid, null, CalloutPoiSelection.EVERYTHING) }
+        } finally {
+            grid.stop()
+        }
     }
 
     /**
@@ -5430,9 +5512,10 @@ class MvtTileTest {
      */
     /**
      * Replays a GPX from anywhere, e.g. a recording a user has emailed in, against whichever
-     * extracts are in REPLAY_EXTRACTS. Skipped unless REPLAY_GPX is set; scripts/replay-gpx.py
-     * picks and downloads the extracts, runs this, and opens the output on a map.
-     * REPLAY_START / REPLAY_END optionally limit it to a range of GPX points.
+     * extracts are in REPLAY_EXTRACTS, and writes the journey "Save my last journey" would make of
+     * it alongside the callouts. Skipped unless REPLAY_GPX is set; scripts/replay-gpx.py picks and
+     * downloads the extracts, runs this, and opens the output on a map. REPLAY_START / REPLAY_END
+     * optionally limit it to a range of GPX points.
      */
     @Test
     fun replayExternalGpx() {
@@ -5447,6 +5530,8 @@ class MvtTileTest {
             startIndex = System.getenv("REPLAY_START")?.toIntOrNull() ?: 0,
             endIndex = System.getenv("REPLAY_END")?.toIntOrNull() ?: Int.MAX_VALUE,
             extractPath = extracts,
+            // The journey "Save my last journey" would make of it: <name>.journey.txt and .geojson
+            journeyFileRoot = "replay/$name.journey",
         )
         println("replayExternalGpx: $count callouts from $gpx")
     }
@@ -5464,6 +5549,146 @@ class MvtTileTest {
                 )
             }
         }
+    }
+
+    /**
+     * A recorded walk saved as a journey, as the app would save it: the Ways walked, in order, as
+     * the stretches of a path to follow - see JourneySaver and PersonalRouteIndex.
+     */
+    private fun savedJourney(recorder: JourneyRecorder, routeId: Long, name: String): PersonalRouteIndex {
+        val walked = recorder.snapshot().filterIsInstance<JourneyEvent.WayWalked>()
+            .filter { !it.inVehicle && it.walkedProperly }
+        // The saved path, to look at against the replays
+        val path = FeatureCollection()
+        for ((index, way) in walked.withIndex()) {
+            path.addFeature(Feature().apply {
+                geometry = LineString(*way.coordinates.toTypedArray())
+                properties = hashMapOf("order" to index, "osmId" to way.osmId.toString(), "walked" to way.walkedMetres)
+            })
+        }
+        FileOutputStream(testOutputFile("gpxFiles/saved/$name-path.geojson")).use {
+            it.write(GeoJsonObjectMoshiAdapter().toJson(path).toByteArray())
+        }
+        return PersonalRouteIndex(
+            walked.mapIndexed { index, way ->
+                PersonalRouteSegment(
+                    routeId, name, index, way.osmId, way.wayClass, way.wayName,
+                    LineString(*way.coordinates.toTypedArray()),
+                )
+            }
+        )
+    }
+
+    private fun replay(
+        gpx: String,
+        output: String,
+        personalRoutes: PersonalRouteIndex = PersonalRouteIndex.EMPTY,
+        followedRoute: FollowedRoute? = null,
+        journeyRecorder: JourneyRecorder = JourneyRecorder(),
+    ): String {
+        testMovingGrid(
+            "src/test/res/org/scottishtecharmy/soundscape/gpxFiles/$gpx.gpx",
+            "gpxFiles/saved/$output.txt",
+            "gpxFiles/saved/$output.geojson",
+            followedRoute = followedRoute,
+            personalRoutes = personalRoutes,
+            journeyRecorder = journeyRecorder,
+        )
+        return testOutputFile("gpxFiles/saved/$output.txt").readText()
+    }
+
+    /**
+     * A walk to Tesco in Milngavie, through the precinct and along the paths by the Allander,
+     * saved as a journey and walked again: it's offered once, and followed it is never left. The
+     * paths it takes are unnamed, and followed they're named after it.
+     *
+     * The walk back from Tesco, recorded on another phone and only partly the same way, is
+     * replayed following it too, to see where the two part.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun testASavedJourneyCanBeFollowedWhenWalkedAgain() {
+        val name = "Journey to Tesco"
+        val recorder = JourneyRecorder()
+        replay("WalkToTesco-samsung", "tesco-recorded", journeyRecorder = recorder)
+        val saved = savedJourney(recorder, 1, name)
+        println("Saved ${saved.segments.size} stretches")
+        assertTrue("Expected the walk to be saved as a path", saved.segments.size > 5)
+
+        val offered = replay("WalkToTesco-samsung", "tesco-offered", personalRoutes = saved)
+        val offers = Regex("You're on $name\\.").findAll(offered).count()
+        assertEquals("Offered once", 1, offers)
+
+        val following = replay(
+            "WalkToTesco-samsung", "tesco-following", personalRoutes = saved,
+            followedRoute = FollowedRoute(-1, name)
+        )
+        println("Named after the journey: ${Regex(name).findAll(following).count()}")
+        assertEquals("Never left while walking it again", 0, Regex("Leaving $name").findAll(following).count())
+
+        val back = replay(
+            "WalkFromTesco-pixel", "tesco-back-following", personalRoutes = saved,
+            followedRoute = FollowedRoute(-1, name)
+        )
+        println("Walking back: ${Regex("Leaving $name").findAll(back).count()} times left, " +
+            "${Regex("Back on $name").findAll(back).count()} times back on")
+    }
+
+    /**
+     * The 2026-11-20 walk along the West Highland Way, saved as a journey and walked again: the
+     * journey and the West Highland Way are offered together, as two routes sharing the path.
+     *
+     * The committed test extracts predate route relations in the tiles, so this needs a newer
+     * Scotland extract through SOUNDSCAPE_TEST_EXTRACTS, and is skipped without one.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun testASavedJourneyIsOfferedAlongsideTheRelationItShares() {
+        val name = "Journey to Mugdock"
+        val recorder = JourneyRecorder()
+        val recorded = replay("mugdock-whw", "mugdock-recorded", journeyRecorder = recorder)
+        org.junit.Assume.assumeTrue(
+            "No route relations in these tiles", recorded.contains("West Highland Way")
+        )
+        val saved = savedJourney(recorder, 1, name)
+
+        val offered = replay("mugdock-whw", "mugdock-offered", personalRoutes = saved)
+        val offers = offered.lines().filter { it.contains("You're on") || it.contains("Several walking routes") }
+        println("Offers: $offers")
+        assertTrue(offers.toString(), offers.any { it.contains(name) })
+        assertTrue(offers.toString(), offers.any { it.contains("West Highland Way") })
+    }
+
+    /**
+     * WalkToTesco-samsung.gpx comes down Buchanan Street in Milngavie and takes the footway off it
+     * towards the station, but the GPS runs between the footway and Woodburn Way, nearer the road,
+     * and the live map match takes the road. Matched again with hindsight on saving, the walk goes
+     * on down a path that only the footway leads to, so the saved path is the footway - and it
+     * joins up all the way, so there's a turn at every junction it needs one.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun testHindsightTakesTheFootwayNotWoodburnWay() {
+        val recorder = JourneyRecorder()
+        replay("WalkToTesco-samsung", "tesco-hindsight", journeyRecorder = recorder)
+        val recorded = JourneySegmenter.lastJourney(recorder.snapshot())!!
+        val live = journeyPath(recorded).map { it.osmId }
+        assertTrue("The live match took Woodburn Way", WOODBURN_WAY in live)
+
+        val refined = refinedWithHindsight(recorded, offlineExtractPath)!!
+        val path = journeyPath(refined)
+        val ids = path.map { it.osmId }
+        println("Hindsight path: ${path.map { "${it.wayName ?: it.wayClass} ${it.osmId}" }}")
+        assertFalse("Still on Woodburn Way: $ids", WOODBURN_WAY in ids)
+        assertTrue("Not on the footway: $ids", FOOTWAY_TO_THE_STATION in ids)
+        assertEquals("The path has gaps", 0, pathGaps(path))
+
+        val turns = refined.filterIsInstance<JourneyEvent.Turn>()
+        println("Hindsight turns: ${turns.map { "${it.signedAngleDegrees.toInt()} ${it.fromRoad} -> ${it.toRoad}" }}")
+        assertTrue(
+            "No turn off Buchanan Street onto the footway",
+            turns.any { it.fromRoad == "Buchanan Street" && it.signedAngleDegrees > 0 },
+        )
     }
 
     /**

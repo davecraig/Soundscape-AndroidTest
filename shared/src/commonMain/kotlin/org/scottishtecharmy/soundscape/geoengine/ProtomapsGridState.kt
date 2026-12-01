@@ -135,6 +135,7 @@ open class ProtomapsGridState(
                             transitIntersectionMap = transitIntersectionMap,
                             nameKeys = nameKeys,
                             followedRoute = followedRoute?.key,
+                            personalRoutes = personalRoutes,
                         )
                     }
                     val addTime = measureTime {

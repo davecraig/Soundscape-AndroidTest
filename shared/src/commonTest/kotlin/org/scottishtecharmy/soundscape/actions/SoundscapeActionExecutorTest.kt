@@ -3,6 +3,7 @@
 package org.scottishtecharmy.soundscape.actions
 
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -13,6 +14,7 @@ import org.scottishtecharmy.soundscape.database.local.model.MarkerEntity
 import org.scottishtecharmy.soundscape.database.local.model.RouteEntity
 import org.scottishtecharmy.soundscape.database.local.model.RouteMarkerCrossRef
 import org.scottishtecharmy.soundscape.database.local.model.RouteWithMarkers
+import org.scottishtecharmy.soundscape.database.local.model.RouteWayEntity
 import org.scottishtecharmy.soundscape.geoengine.GridState
 import org.scottishtecharmy.soundscape.geoengine.journey.JourneySaveResult
 import org.scottishtecharmy.soundscape.geoengine.filters.TrackedCallout
@@ -84,6 +86,10 @@ private class FakeRouteDao(
 
     override fun getAllRoutesFlow(): Flow<List<RouteEntity>> = unused()
     override suspend fun removeRoute(routeId: Long): Unit = unused()
+    override suspend fun insertRouteWays(ways: List<RouteWayEntity>) {}
+    override suspend fun deleteRouteWays(routeId: Long) {}
+    override suspend fun deleteAllRouteWays() {}
+    override fun getAllRouteWaysFlow(): Flow<List<RouteWayEntity>> = flowOf(emptyList())
     override suspend fun deleteOrphanedJourneyMarkers(): Unit = unused()
     override suspend fun removeMarker(markerId: Long): Unit = unused()
     override suspend fun deleteAllRouteMarkerCrossRefs(): Unit = unused()

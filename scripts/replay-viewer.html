@@ -36,6 +36,17 @@
   .maplibregl-popup-content table { border-collapse: collapse; }
   .maplibregl-popup-content td { padding: 1px 4px; vertical-align: top; }
   #toggles .inspect { font-weight: 600; }
+  #journey { border-top: none; border-bottom: 1px solid #ddd; max-height: 35vh; }
+  #journey summary { font-weight: 600; }
+  #journey ol { margin: 4px 0; padding-left: 0; list-style: none; }
+  #journey li { padding: 3px 0; cursor: pointer; }
+  #journey li:hover { background: #f6f6f6; }
+  #journey .dot { display: inline-block; min-width: 18px; text-align: center; color: #fff;
+                  border-radius: 9px; font: 600 11px system-ui; padding: 1px 4px; margin-right: 6px; }
+  #journey .dir { color: var(--muted); }
+  .wp { color: #fff; border-radius: 50%; width: 22px; height: 22px; line-height: 20px;
+        text-align: center; font: 700 12px system-ui; border: 2px solid #fff; cursor: pointer;
+        box-shadow: 0 1px 3px rgba(0,0,0,.4); }
   body.inspecting #map canvas { cursor: crosshair !important; }
   .inspect-popup .maplibregl-popup-content { max-width: 420px; max-height: 60vh; overflow-y: auto; }
   .inspect-popup section { border-top: 1px solid #ddd; padding: 3px 0; }
@@ -57,10 +68,17 @@
       <label><input type="checkbox" data-layers="gps" checked> GPS fixes</label>
       <label><input type="checkbox" data-layers="matched" checked> Map matched</label>
       <label><input type="checkbox" data-layers="fov,fov-line,fov-point" checked> Callouts</label>
+      <label class="journey-only" hidden><input type="checkbox" id="journey-waypoints" checked> Journey waypoints</label>
+      <label class="journey-only" hidden><input type="checkbox" data-layers="journey-path" checked> Saved path</label>
       <label class="inspect" title="Click the map to list the pmtiles features there, with their tags">
         <input type="checkbox" id="inspect"> Inspect</label>
     </div>
   </header>
+  <details id="journey" open hidden><summary>Journey it would save</summary>
+    <div id="journey-summary" class="dir"></div>
+    <ol id="journey-list"></ol>
+    <details><summary>Journey report</summary><pre id="journey-log"></pre></details>
+  </details>
   <ol id="list"></ol>
   <details><summary>Full callout log</summary><pre id="log"></pre></details>
 </div>
@@ -82,6 +100,14 @@ for (const f of features) {
 }
 callouts.forEach((f, i) => { f.properties.n = i + 1; f.id = i + 1; });
 
+// The journey "Save my last journey" would make: its waypoints, and the path saved with it that it
+// can be followed along afterwards. The journey's own copy of the track is left out - it's the
+// track already drawn.
+const journeyFeatures = DATA.journey?.features || [];
+const waypoints = journeyFeatures.filter(f => f.geometry?.type === 'Point' && 'waypoint' in (f.properties || {}))
+  .sort((a, b) => a.properties.waypoint - b.properties.waypoint);
+const journeyPath = journeyFeatures.filter(f => 'journey-path' in (f.properties || {}));
+
 const lines = p => Object.keys(p).filter(k => k.startsWith('Callout '))
   .sort((a, b) => +a.slice(8) - +b.slice(8)).map(k => p[k]);
 
@@ -89,6 +115,39 @@ document.getElementById('title').textContent = DATA.name;
 document.getElementById('stats').textContent =
   `${DATA.track.length} track points · ${callouts.length} callouts`;
 document.getElementById('log').textContent = DATA.log;
+
+const wpMarkers = [];
+if (DATA.journey) {
+  document.getElementById('journey').hidden = false;
+  document.querySelectorAll('.journey-only').forEach(el => el.hidden = false);
+  document.getElementById('journey-log').textContent = DATA.journeyLog;
+  const pathMetres = journeyPath.reduce((sum, f) => sum + (f.properties.length || 0), 0);
+  document.getElementById('journey-summary').textContent = waypoints.length
+    ? `${waypoints.length} waypoints · path of ${journeyPath.length} stretches, ${pathMetres}m`
+    : 'No journey worth saving';
+  const jl = document.getElementById('journey-list');
+  waypoints.forEach((f, i) => {
+    const p = f.properties;
+    const li = document.createElement('li');
+    const dot = document.createElement('span');
+    dot.className = 'dot';
+    dot.style.background = p['marker-color'] || '#1565c0';
+    dot.textContent = p.waypoint;
+    li.appendChild(dot);
+    li.appendChild(document.createTextNode(p.name || ''));
+    if (p.direction) {
+      const d = document.createElement('span');
+      d.className = 'dir';
+      d.textContent = ` - ${p.direction}`;
+      li.appendChild(d);
+    }
+    li.onclick = () => {
+      map.easeTo({ center: f.geometry.coordinates, zoom: Math.max(map.getZoom(), 17) });
+      wpMarkers[i]?.togglePopup();
+    };
+    jl.appendChild(li);
+  });
+}
 
 const list = document.getElementById('list');
 callouts.forEach(f => {
@@ -183,7 +242,12 @@ map.on('load', () => {
   map.addSource('gps', { type: 'geojson', data: fc(gps) });
   map.addSource('matched', { type: 'geojson', data: fc(matched) });
   map.addSource('callouts', { type: 'geojson', data: fc(callouts) });
+  map.addSource('journey-path', { type: 'geojson', data: fc(journeyPath) });
 
+  // Under the track, so the track still reads where the two run together
+  map.addLayer({ id: 'journey-path', type: 'line', source: 'journey-path',
+    layout: { 'line-cap': 'round', 'line-join': 'round' },
+    paint: { 'line-color': '#9c36b5', 'line-width': 7, 'line-opacity': 0.45 } });
   map.addLayer({ id: 'track', type: 'line', source: 'track',
     paint: { 'line-color': '#1c7ed6', 'line-width': 2, 'line-opacity': 0.7 } });
   map.addLayer({ id: 'fov', type: 'fill', source: 'callouts',
@@ -220,6 +284,30 @@ map.on('load', () => {
     markers[f.properties.n] = new maplibregl.Marker({ element: el }).setLngLat(at).addTo(map);
   }
 
+  // The journey's waypoints, coloured as the journey report colours them: start, turn, landmark
+  // passed, destination
+  for (const f of waypoints) {
+    const p = f.properties;
+    const el = document.createElement('div');
+    el.className = 'wp';
+    el.style.background = p['marker-color'] || '#1565c0';
+    el.textContent = p.waypoint;
+    const popup = new maplibregl.Popup({ offset: 14 }).setHTML(
+      `<b>${esc(p.title || p.name || '')}</b><br><span style="color:#666">${esc(p.description || '')}</span>`);
+    wpMarkers.push(new maplibregl.Marker({ element: el }).setLngLat(f.geometry.coordinates)
+      .setPopup(popup).addTo(map));
+  }
+  document.getElementById('journey-waypoints').onchange = e =>
+    wpMarkers.forEach(m => m.getElement().style.display = e.target.checked ? '' : 'none');
+
+  map.on('click', 'journey-path', e => {
+    if (inspecting) return;
+    const p = e.features[0].properties;
+    new maplibregl.Popup().setLngLat(e.lngLat).setHTML(
+      `<b>Saved path ${esc(p.title)}</b><br>osm ${esc(p.osmId)}<br>walked ${p.walked}m of ${p.length}m`)
+      .addTo(map);
+  });
+
   const updateFar = () => document.body.classList.toggle('far', map.getZoom() < 16);
   map.on('zoom', updateFar);
   updateFar();
@@ -236,7 +324,7 @@ map.on('load', () => {
       }).join('');
     new maplibregl.Popup().setLngLat(e.lngLat).setHTML(`<table>${rows}</table>`).addTo(map);
   });
-  for (const l of ['fov', 'fov-point', 'gps', 'matched']) {
+  for (const l of ['fov', 'fov-point', 'gps', 'matched', 'journey-path']) {
     map.on('mouseenter', l, () => map.getCanvas().style.cursor = 'pointer');
     map.on('mouseleave', l, () => map.getCanvas().style.cursor = '');
   }

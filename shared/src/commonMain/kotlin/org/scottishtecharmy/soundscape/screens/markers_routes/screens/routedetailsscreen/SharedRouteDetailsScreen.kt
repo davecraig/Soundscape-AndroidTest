@@ -17,6 +17,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.FirstPage
+import androidx.compose.material.icons.filled.LastPage
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Stop
@@ -46,9 +48,13 @@ import org.scottishtecharmy.soundscape.preferences.PreferencesProvider
 import org.scottishtecharmy.soundscape.preferences.rememberBooleanPreference
 import org.scottishtecharmy.soundscape.resources.Res
 import org.scottishtecharmy.soundscape.resources.behavior_experiences_route_nav_title
+import org.scottishtecharmy.soundscape.resources.menu_route_end_here
+import org.scottishtecharmy.soundscape.resources.menu_route_start_here
 import org.scottishtecharmy.soundscape.resources.route_detail_action_edit
 import org.scottishtecharmy.soundscape.resources.route_detail_action_edit_hint
+import org.scottishtecharmy.soundscape.resources.route_detail_action_end_here_hint
 import org.scottishtecharmy.soundscape.resources.route_detail_action_share_hint
+import org.scottishtecharmy.soundscape.resources.route_detail_action_start_here_hint
 import org.scottishtecharmy.soundscape.resources.route_detail_action_start_route
 import org.scottishtecharmy.soundscape.resources.route_detail_action_start_route_hint
 import org.scottishtecharmy.soundscape.resources.route_detail_action_start_route_reverse
@@ -80,6 +86,9 @@ fun SharedRouteDetailsScreen(
     onStartRouteInReverse: () -> Unit,
     onStopRoute: () -> Unit,
     onEditRoute: () -> Unit,
+    // While it plays, make the route start or end where the user is standing - see trimRoute
+    onStartRouteHere: (() -> Unit)? = null,
+    onEndRouteHere: (() -> Unit)? = null,
     onShareRoute: (() -> Unit)? = null,
     /**
      * Opens the location details for a waypoint. The original iOS app allowed this too, though
@@ -192,6 +201,33 @@ fun SharedRouteDetailsScreen(
                                 color = MaterialTheme.colorScheme.onSurface
                             ) {
                                 onStopRoute()
+                            }
+                            if (onStartRouteHere != null) {
+                                IconWithTextButton(
+                                    modifier = Modifier.fillMaxWidth().testTag("routeDetailsStartHereButton"),
+                                    icon = Icons.Default.FirstPage,
+                                    textModifier = Modifier.padding(horizontal = spacing.extraSmall),
+                                    text = stringResource(Res.string.menu_route_start_here),
+                                    talkbackHint = stringResource(Res.string.route_detail_action_start_here_hint),
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    // Says what came of it
+                                    startsSpeech = true,
+                                ) {
+                                    onStartRouteHere()
+                                }
+                            }
+                            if (onEndRouteHere != null) {
+                                IconWithTextButton(
+                                    modifier = Modifier.fillMaxWidth().testTag("routeDetailsEndHereButton"),
+                                    icon = Icons.Default.LastPage,
+                                    textModifier = Modifier.padding(horizontal = spacing.extraSmall),
+                                    text = stringResource(Res.string.menu_route_end_here),
+                                    talkbackHint = stringResource(Res.string.route_detail_action_end_here_hint),
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    startsSpeech = true,
+                                ) {
+                                    onEndRouteHere()
+                                }
                             }
                         } else {
                             IconWithTextButton(

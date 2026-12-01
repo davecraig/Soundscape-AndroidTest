@@ -2,6 +2,7 @@
 
 package org.scottishtecharmy.soundscape.geoengine.mvttranslation
 
+import org.scottishtecharmy.soundscape.geoengine.utils.PersonalRouteIndex
 import org.scottishtecharmy.soundscape.geoengine.MAX_ZOOM_LEVEL
 import org.scottishtecharmy.soundscape.geoengine.MIN_MAX_ZOOM_LEVEL
 import org.scottishtecharmy.soundscape.geoengine.TreeId
@@ -773,6 +774,9 @@ fun vectorTileToGeoJson(
     // The OsmRoute.followKey of the route the user is following, which names every unnamed way on
     // it - see nameFromRoutes
     followedRoute: Long? = null,
+    // The user's saved journeys, attached to the Ways they were walked along - see
+    // PersonalRouteIndex.attach
+    personalRoutes: PersonalRouteIndex? = null,
 ): Array<FeatureCollection> {
 
     val collection = FeatureCollection()
@@ -951,6 +955,10 @@ fun vectorTileToGeoJson(
                 // junction search, the confected names, the callouts - as it was when the name was
                 // on the way. A pavement is still named after the road it runs beside.
                 name = nameFromRoutes(routes, isCycleway = (featureSubClass == "cycleway"), followedRoute)
+                if (name != null) {
+                    if (properties == null) properties = HashMap()
+                    properties[NAME_FROM_ROUTE] = true
+                }
             }
             val translatedName = translation.translationOf(name)
 
@@ -1301,6 +1309,15 @@ fun vectorTileToGeoJson(
         collection,
         intersectionMap,
         tileX, tileY, tileZoom
+    )
+
+    // Only now that the tile is split into Ways is it known which stretches the user walked
+    personalRoutes?.attach(
+        tileData[TreeId.ROADS_AND_PATHS.id],
+        followedRoute,
+        getLatLonTileWithOffset(tileX, tileY, tileZoom, 0.5, 0.5).createCheapRuler(),
+        getLatLonTileWithOffset(tileX, tileY, tileZoom, 0.0, 0.0) to
+            getLatLonTileWithOffset(tileX, tileY, tileZoom, 1.0, 1.0),
     )
 
     // We don't need an INTERSECTIONS-style output collection or a roads-only split for transit,

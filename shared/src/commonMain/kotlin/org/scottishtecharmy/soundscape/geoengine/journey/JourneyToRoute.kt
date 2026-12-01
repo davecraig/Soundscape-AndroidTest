@@ -76,7 +76,8 @@ object JourneyToRoute {
      * @param startName what to call the place the journey set off from, or null for a plain default
      * @param endName what to call where it finished, or null for a plain default
      * @param endLocation where the user actually is, which is where the last beacon belongs -
-     * anchors are only laid down every hundred metres, so the last one can be a street behind them
+     * anchors are only laid down every hundred metres, so the last one can be a street behind them.
+     * Without it, the last place the journey records - see [lastRecordedLocation].
      */
     fun waypoints(
         journey: List<JourneyEvent>,
@@ -105,6 +106,11 @@ object JourneyToRoute {
         val middle = journey.mapNotNull { event ->
             when (event) {
                 is JourneyEvent.Anchor -> null
+
+                // The path walked, which is saved alongside the waypoints rather than as them -
+                // see JourneySaver
+                is JourneyEvent.WayWalked -> null
+                is JourneyEvent.TrackPoint -> null
 
                 // A leg travelled at speed earns no waypoints of its own: you can't walk to a
                 // landmark you were driven past, and the turns the bus took aren't yours to take.
@@ -166,7 +172,7 @@ object JourneyToRoute {
         val end = Candidate(
             marker(
                 endName ?: strings.orFallback(StringKey.JourneyEnd, "Destination"),
-                endLocation ?: anchors.last().location,
+                endLocation ?: lastRecordedLocation(journey),
             ),
             isTurn = false,
         )
@@ -327,3 +333,12 @@ object JourneyToRoute {
     private fun LocalizedStrings?.orFallback(key: StringKey, fallback: String) =
         this?.get(key) ?: fallback
 }
+
+/**
+ * The last place [journey] records the user at: the latest of its track points and anchors. Track
+ * points come every ten metres, anchors only every hundred, so it is usually a track point - and
+ * within a few metres of where the journey really ended, rather than up to a street behind it.
+ */
+fun lastRecordedLocation(journey: List<JourneyEvent>): LngLatAlt =
+    journey.filter { it is JourneyEvent.TrackPoint || it is JourneyEvent.Anchor }
+        .maxBy { it.timestampMillis }.location

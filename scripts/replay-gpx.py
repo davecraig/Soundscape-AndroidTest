@@ -9,7 +9,9 @@ callouts on a map.
 2. downloads them once into ~/.cache/soundscape-replay/extracts (keyed by build, so a new
    extract build is a new file and old ones can be deleted by hand);
 3. runs MvtTileTest.replayExternalGpx, the same production-equivalent replay the GPX unit tests
-   use, which writes app/build/test-output/replay/<name>.geojson and <name>.txt;
+   use, which writes app/build/test-output/replay/<name>.geojson and <name>.txt, and the
+   journey "Save my last journey" would make of the recording as <name>.journey.geojson and
+   <name>.journey.txt;
 4. writes <name>.html next to them and opens it: a self-contained map page with the replay
    embedded, over a base map drawn from the same extract (see replay_basemap.py).
 
@@ -247,7 +249,7 @@ def _json_for_html(value):
     return json.dumps(value, separators=(",", ":"), ensure_ascii=False).replace("<", "\\u003c")
 
 
-def write_viewer(name, gpx_points, geojson_path, txt_path, extracts):
+def write_viewer(name, gpx_points, geojson_path, txt_path, journey_geojson, journey_txt, extracts):
     basemap = _basemap_module()
     print("Building the map page", flush=True)
     data = {
@@ -255,6 +257,9 @@ def write_viewer(name, gpx_points, geojson_path, txt_path, extracts):
         "track": gpx_points,
         "geojson": json.loads(geojson_path.read_text()),
         "log": txt_path.read_text() if txt_path.exists() else "",
+        # The saved route: its waypoints, and the path it can be followed along afterwards
+        "journey": json.loads(journey_geojson.read_text()) if journey_geojson.exists() else None,
+        "journeyLog": journey_txt.read_text() if journey_txt.exists() else "",
     }
     lib = basemap.maplibre(CACHE / "basemap")
     values = {
@@ -314,15 +319,24 @@ def main():
         name = gpx.stem
         geojson = OUTPUT / f"{name}.geojson"
         txt = OUTPUT / f"{name}.txt"
+        journey_geojson = OUTPUT / f"{name}.journey.geojson"
+        journey_txt = OUTPUT / f"{name}.journey.txt"
         # A skipped test still passes, so stale output must not look like a result
-        for old in (geojson, txt):
+        for old in (geojson, txt, journey_geojson, journey_txt):
             old.unlink(missing_ok=True)
         run_replay(gpx, extract_dir, args.start, args.end)
 
     if not geojson.exists():
         sys.exit(f"The replay didn't write {geojson} (was the test skipped?)")
-    page = write_viewer(name, points, geojson, txt, files)
-    print(f"\nCallouts: {txt}\nGeoJSON:  {geojson}\nMap:      {page}")
+    page = write_viewer(name, points, geojson, txt, journey_geojson, journey_txt, files)
+    print(f"\nCallouts: {txt}\nGeoJSON:  {geojson}")
+    if journey_txt.exists():
+        print(f"Journey:  {journey_txt}")
+        # The headline of what would be saved, so it can be reported without opening anything
+        for line in journey_txt.read_text().splitlines():
+            if line.startswith(("Last journey", "No journey", "Route (", "Path (")):
+                print(f"          {line.strip()}")
+    print(f"Map:      {page}")
     if not args.no_open and shutil.which("xdg-open"):
         subprocess.Popen(["xdg-open", str(page)], stdout=subprocess.DEVNULL,
                          stderr=subprocess.DEVNULL)
