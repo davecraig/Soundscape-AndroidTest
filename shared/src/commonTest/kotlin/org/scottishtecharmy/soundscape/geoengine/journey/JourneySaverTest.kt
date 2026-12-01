@@ -131,6 +131,8 @@ class JourneySaverTest {
                 is JourneyEvent.Turn -> it.copy(timestampMillis = it.timestampMillis + 3_600_000L)
                 is JourneyEvent.Landmark -> it.copy(timestampMillis = it.timestampMillis + 3_600_000L)
                 is JourneyEvent.Alighting -> it.copy(timestampMillis = it.timestampMillis + 3_600_000L)
+                is JourneyEvent.WayWalked -> it.copy(timestampMillis = it.timestampMillis + 3_600_000L)
+                is JourneyEvent.TrackPoint -> it.copy(timestampMillis = it.timestampMillis + 3_600_000L)
             }
         }
         val second = assertIs<JourneySaveResult.Saved>(saver(dao).saveNamed(later))
@@ -227,5 +229,45 @@ class JourneySaverTest {
         assertEquals("Beech Avenue and Roselea Drive", turn.name)
         assertEquals("Turn left", turn.fullAddress)
         assertEquals("Turn right", turn.reverseDirection)
+    }
+
+    // --- the path walked, for following the journey afterwards ----------------------------
+
+    private fun wayWalked(osmId: Long, fromNorth: Double, toNorth: Double, atMillis: Long, inVehicle: Boolean = false) =
+        JourneyEvent.WayWalked(
+            location = at(toNorth),
+            timestampMillis = atMillis,
+            osmId = osmId,
+            coordinates = listOf(at(fromNorth), at(toNorth)),
+            wayClass = "path",
+            wayName = null,
+            walkedMetres = toNorth - fromNorth,
+            wayLength = toNorth - fromNorth,
+            inVehicle = inVehicle,
+        )
+
+    @Test
+    fun savesThePathWalkedWithTheRoute() = runTest {
+        val dao = FakeRouteDao()
+        val events = (aJourney() + listOf(
+            wayWalked(1, 0.0, 400.0, 4_000L),
+            // The same Way again straight after - there and back along a spur - is kept once
+            wayWalked(1, 0.0, 400.0, 4_500L),
+            wayWalked(2, 400.0, 700.0, 7_000L, inVehicle = true),
+            wayWalked(3, 700.0, 1000.0, 9_999L),
+            // Only touched: 5m of a 300m Way
+            wayWalked(4, 700.0, 1000.0, 9_999L).copy(walkedMetres = 5.0),
+        )).sortedBy { it.timestampMillis }
+
+        val saved = assertIs<JourneySaveResult.Saved>(saver(dao).saveNamed(events))
+
+        val ways = dao.getAllRouteWaysFlow().first()
+        // A ride is no path to follow
+        assertEquals(listOf(1L, 3L), ways.map { it.osmId })
+        assertEquals(listOf(0, 1), ways.map { it.wayOrder })
+        assertTrue(ways.all { it.routeId == saved.routeId })
+
+        dao.removeRouteAndItsWaypoints(saved.routeId)
+        assertTrue(dao.getAllRouteWaysFlow().first().isEmpty())
     }
 }

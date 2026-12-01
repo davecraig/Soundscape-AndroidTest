@@ -18,6 +18,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.scottishtecharmy.soundscape.audio.AudioTour
 import org.scottishtecharmy.soundscape.audio.AudioType
+import org.scottishtecharmy.soundscape.geoengine.journey.RouteEnd
 import org.scottishtecharmy.soundscape.geoengine.journey.spokenText
 import org.scottishtecharmy.soundscape.geojsonparser.geojson.LngLatAlt
 import org.scottishtecharmy.soundscape.i18n.ComposeLocalizedStrings
@@ -190,6 +191,14 @@ open class HomeViewModel(
                 service.saveLastJourney().spokenText(ComposeLocalizedStrings()),
                 AudioType.STANDARD,
             )
+        }
+    }
+
+    /** Moves the start or end of the route playing to where the user is - see RoutePlayer.trimHere. */
+    fun trimRoute(end: RouteEnd) {
+        viewModelScope.launch(Dispatchers.Default) {
+            val service = connection.service ?: return@launch
+            service.speakText(service.trimRouteHere(end), AudioType.STANDARD)
         }
     }
 

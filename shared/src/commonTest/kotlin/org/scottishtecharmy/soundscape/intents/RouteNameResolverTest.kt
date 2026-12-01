@@ -1,11 +1,13 @@
 package org.scottishtecharmy.soundscape.intents
 
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.scottishtecharmy.soundscape.database.local.dao.RouteDao
 import org.scottishtecharmy.soundscape.database.local.model.MarkerEntity
 import org.scottishtecharmy.soundscape.database.local.model.RouteEntity
 import org.scottishtecharmy.soundscape.database.local.model.RouteMarkerCrossRef
+import org.scottishtecharmy.soundscape.database.local.model.RouteWayEntity
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -48,6 +50,10 @@ private class FakeRouteDao(
 
     override fun getAllRoutesFlow(): Flow<List<RouteEntity>> = unused()
     override suspend fun removeRoute(routeId: Long): Unit = unused()
+    override suspend fun insertRouteWays(ways: List<RouteWayEntity>) {}
+    override suspend fun deleteRouteWays(routeId: Long) {}
+    override suspend fun deleteAllRouteWays() {}
+    override fun getAllRouteWaysFlow(): Flow<List<RouteWayEntity>> = flowOf(emptyList())
     override suspend fun deleteOrphanedJourneyMarkers(): Unit = unused()
     override suspend fun removeMarker(markerId: Long): Unit = unused()
     override suspend fun deleteAllRouteMarkerCrossRefs(): Unit = unused()

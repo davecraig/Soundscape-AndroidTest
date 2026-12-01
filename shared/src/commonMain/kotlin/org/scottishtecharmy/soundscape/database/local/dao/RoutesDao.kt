@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.map
 import org.scottishtecharmy.soundscape.database.local.model.MarkerEntity
 import org.scottishtecharmy.soundscape.database.local.model.RouteEntity
 import org.scottishtecharmy.soundscape.database.local.model.RouteMarkerCrossRef
+import org.scottishtecharmy.soundscape.database.local.model.RouteWayEntity
 import org.scottishtecharmy.soundscape.database.local.model.RouteWithMarkers
 
 
@@ -153,12 +154,37 @@ interface RouteDao {
     )
     suspend fun deleteOrphanedJourneyMarkers()
 
-    /** Deletes a route, and with it any recorded waypoints that were only there for its sake. */
+    /**
+     * Deletes a route, and with it any recorded waypoints that were only there for its sake and the
+     * path it was recorded along.
+     */
     @Transaction
     suspend fun removeRouteAndItsWaypoints(routeId: Long) {
         removeMarkersForRoute(routeId)
         removeRoute(routeId)
         deleteOrphanedJourneyMarkers()
+        deleteRouteWays(routeId)
+    }
+
+    // --- The paths recorded routes were walked along - see RouteWayEntity ---
+    @Insert
+    suspend fun insertRouteWays(ways: List<RouteWayEntity>)
+
+    @Query("DELETE FROM route_ways WHERE route_id = :routeId")
+    suspend fun deleteRouteWays(routeId: Long)
+
+    @Query("DELETE FROM route_ways")
+    suspend fun deleteAllRouteWays()
+
+    /** Every recorded path, each route's stretches in the order they were walked. */
+    @Query("SELECT * FROM route_ways ORDER BY route_id, way_order")
+    fun getAllRouteWaysFlow(): Flow<List<RouteWayEntity>>
+
+    /** Replaces the path of [routeId] - see PersonalRouteRepair for when a path is repaired. */
+    @Transaction
+    suspend fun replaceRouteWays(routeId: Long, ways: List<RouteWayEntity>) {
+        deleteRouteWays(routeId)
+        insertRouteWays(ways)
     }
 
     @Query("DELETE FROM markers WHERE marker_id = :markerId")
@@ -178,6 +204,7 @@ interface RouteDao {
         deleteAllRouteMarkerCrossRefs()
         deleteAllRoutes()
         deleteAllMarkers()
+        deleteAllRouteWays()
     }
 
     @Transaction
@@ -249,12 +276,15 @@ interface RouteDao {
     @Transaction
     suspend fun insertRouteWithJourneyMarkers(
         route: RouteEntity,
-        markers: List<MarkerEntity>
+        markers: List<MarkerEntity>,
+        // The path it was walked along, with any routeId - they're given the new route's
+        ways: List<RouteWayEntity> = emptyList(),
     ): Long {
         val routeId = insertRoute(route)
         markers.forEachIndexed { index, marker ->
             addMarkerToRoute(RouteMarkerCrossRef(routeId, insertMarker(marker), index))
         }
+        if (ways.isNotEmpty()) insertRouteWays(ways.map { it.copy(routeId = routeId) })
         return routeId
     }
 }

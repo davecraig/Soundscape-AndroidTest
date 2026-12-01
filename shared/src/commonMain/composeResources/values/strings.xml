@@ -900,6 +900,24 @@
     <string name="menu_route">Route control</string>
     <string name="menu_route_next_waypoint">Next waypoint</string>
     <string name="menu_route_previous_waypoint">Previous waypoint</string>
+    <!-- Audio menu item, and button on the route details screen while the route is playing, which makes the route start where the user is standing, leaving out the part before it -->
+    <string name="menu_route_start_here">Start route here</string>
+    <!-- Audio menu item, and button on the route details screen while the route is playing, which makes the route end where the user is standing, leaving out the part after it. For example a walk recorded to a shop that ends with a wander round inside it can be made to end at the door -->
+    <string name="menu_route_end_here">End route here</string>
+    <!-- Talkback hint for menu_route_start_here on the route details screen. This is always preceded by "Double tap to " -->
+    <string name="route_detail_action_start_here_hint">make the route start where you are, leaving out the part before</string>
+    <!-- Talkback hint for menu_route_end_here on the route details screen. This is always preceded by "Double tap to " -->
+    <string name="route_detail_action_end_here_hint">make the route end where you are, leaving out the part after</string>
+    <!-- Spoken after menu_route_start_here has moved the start of a route. %1$s is the route's name, example: "Journey to Tesco now starts here" -->
+    <string name="route_trimmed_start">%1$s now starts here</string>
+    <!-- Spoken after menu_route_end_here has moved the end of a route. %1$s is the route's name, example: "Journey to Tesco now ends here" -->
+    <string name="route_trimmed_end">%1$s now ends here</string>
+    <!-- Spoken when menu_route_start_here or menu_route_end_here is used somewhere that isn't on the route. %1$s is the route's name -->
+    <string name="route_trim_not_on_route">You aren't on %1$s here, so it can't start or end here</string>
+    <!-- Spoken when menu_route_start_here or menu_route_end_here would leave nothing of the route, because the new end is at or before its start. %1$s is the route's name -->
+    <string name="route_trim_too_short">That would leave nothing of %1$s</string>
+    <!-- Spoken when menu_route_start_here or menu_route_end_here is used with no route playing -->
+    <string name="route_trim_no_route">There isn't a route playing</string>
     <string name="menu_no_routes">No routes saved</string>
     <string name="menu_main_menu">Top menu</string>
     <!-- Title for menu -->

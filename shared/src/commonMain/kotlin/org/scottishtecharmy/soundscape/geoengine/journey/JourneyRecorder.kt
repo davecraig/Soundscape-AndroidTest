@@ -3,8 +3,10 @@ package org.scottishtecharmy.soundscape.geoengine.journey
 import kotlin.concurrent.Volatile
 import org.scottishtecharmy.soundscape.geoengine.GridState
 import org.scottishtecharmy.soundscape.geoengine.UserGeometry
+import org.scottishtecharmy.soundscape.geoengine.mvttranslation.Way
 import org.scottishtecharmy.soundscape.geoengine.utils.circularDifferenceDegrees
 import org.scottishtecharmy.soundscape.geoengine.utils.rulers.createCheapRuler
+import org.scottishtecharmy.soundscape.geojsonparser.geojson.LineString
 import org.scottishtecharmy.soundscape.geojsonparser.geojson.LngLatAlt
 import org.scottishtecharmy.soundscape.i18n.LocalizedStrings
 import kotlin.math.abs
@@ -14,8 +16,19 @@ import kotlin.math.sign
 const val JOURNEY_ANCHOR_METRES = 100.0
 const val JOURNEY_ANCHOR_MILLIS = 60_000L
 
-/** Nothing useful is remembered from more than half a day ago, and the buffer is not a diary. */
-const val JOURNEY_MAX_EVENTS = 4000
+/**
+ * How far apart the track points are kept - see [JourneyEvent.TrackPoint]. Close enough that the
+ * hindsight match sees every short footway, far enough that a long walk fits. In a vehicle, where
+ * nothing is saved but the stop at the end, far fewer.
+ */
+const val JOURNEY_TRACK_METRES = 10.0
+const val JOURNEY_TRACK_VEHICLE_METRES = 200.0
+
+/**
+ * Nothing useful is remembered from more than half a day ago, and the buffer is not a diary. Most
+ * of it is track points, one every [JOURNEY_TRACK_METRES]: four hours' walking is about 2000.
+ */
+const val JOURNEY_MAX_EVENTS = 8000
 const val JOURNEY_MAX_AGE_MILLIS = 12 * 60 * 60 * 1000L
 
 /**
@@ -96,6 +109,21 @@ const val RETURNED_TO_ROAD_METRES = 150.0
 const val RETURNED_TO_ROAD_MILLIS = 120_000L
 
 /**
+ * How far along a Way the user has to have walked for it to count as part of the journey: this
+ * much, or half the Way if it is shorter than twice this. Map matching wobbles - onto a side path
+ * at a junction, between a road and its pavement - and a Way only touched for a few metres is not
+ * one the user walked. The same allowance as FOLLOWED_ROUTE_LEAVE_METRES.
+ */
+const val WAY_WALKED_MIN_METRES = 30.0
+
+/**
+ * How many events back a spell on a Way is added to an earlier one on the same Way, rather than
+ * recorded afresh - see [JourneyEvent.WayWalked]. Enough to reach back over the flipping between a
+ * handful of neighbouring Ways, without searching the whole buffer on every change of Way.
+ */
+const val WAY_WALKED_MERGE_EVENTS = 40
+
+/**
  * Keeps a running, in-memory account of the journey the user is on, so that afterwards they can say
  * "save the last journey" and get a Route out of it.
  *
@@ -106,8 +134,8 @@ const val RETURNED_TO_ROAD_MILLIS = 120_000L
  * accuracy gate, and is on by default - bad fixes are the main source of phantom turns, so they are
  * exactly what it does not want.
  *
- * Nothing here is written to disk. The account dies with the service, which is the honest cost of
- * recording all the time without persisting anything.
+ * Nothing here is written to disk. The account dies with the service unless the user saves it,
+ * which is the honest cost of recording all the time.
  *
  * Confined to GridState.treeContext - see [onLocation].
  */
@@ -135,6 +163,13 @@ class JourneyRecorder {
     private val turnDetector = TurnDetector()
 
     private var lastAnchor: JourneyEvent.Anchor? = null
+    private var lastTrackPoint: JourneyEvent.TrackPoint? = null
+
+    /**
+     * Whether the last minute was covered at vehicle speed - as against [travellingByVehicle],
+     * which stays set for [VEHICLE_QUIET_MILLIS] after a ride to be sure it's over.
+     */
+    private var carriedNow = false
 
     /** The last minute of positions, which is what says whether the user is being carried along. */
     private val recentPositions = ArrayDeque<Pair<Long, LngLatAlt>>()
@@ -157,6 +192,28 @@ class JourneyRecorder {
     private var lastFixMillis: Long? = null
 
     /**
+     * The Way the user is matched to now, and how far they have walked along it. See
+     * [JourneyEvent.WayWalked].
+     */
+    private var currentWay: WayInProgress? = null
+
+    private class WayInProgress(
+        val osmId: Long,
+        val coordinates: List<LngLatAlt>,
+        val wayClass: String?,
+        val wayName: String?,
+        val length: Double,
+        var walkedMetres: Double = 0.0,
+        var lastLocation: LngLatAlt,
+        var lastMillis: Long,
+    ) {
+        /** Whether [way] is this one - by what it is, as the grid makes new Way objects as it moves. */
+        fun isSameAs(way: Way, coordinates: List<LngLatAlt>): Boolean =
+            (way.osmId == osmId) && (coordinates.firstOrNull() == this.coordinates.firstOrNull()) &&
+                (coordinates.lastOrNull() == this.coordinates.lastOrNull())
+    }
+
+    /**
      * Called for every usable location update, on GridState.treeContext - Way.getName reaches into
      * the grid, and the names have to be resolved now because the Ways they come from will not
      * exist by the time the user saves.
@@ -177,13 +234,104 @@ class JourneyRecorder {
 
         turnDetector.update(userGeometry, gridState, localizedStrings)?.let { turn ->
             val stamped = turn.copy(inVehicle = travellingByVehicle)
-            if (!collapseIntoPreviousTurn(stamped)) {
+            if (!collapseIntoPreviousTurn(events, stamped)) {
                 add(stamped)
             }
         }
 
+        trackWay(userGeometry)
+        maybeTrackPoint(userGeometry)
         maybeAnchor(userGeometry)
     }
+
+    private fun maybeTrackPoint(userGeometry: UserGeometry) {
+        val previous = lastTrackPoint
+        // Spaced by whether the user is moving at vehicle speed now, not by whether they're still
+        // counted as on the ride: that lasts minutes past getting off, and the walk away from the
+        // stop would be recorded a point every couple of hundred metres - too few to match.
+        val spacing = if (carriedNow) JOURNEY_TRACK_VEHICLE_METRES else JOURNEY_TRACK_METRES
+        if (previous != null &&
+            userGeometry.ruler.distance(previous.location, userGeometry.location) < spacing
+        ) return
+        val point = JourneyEvent.TrackPoint(
+            location = userGeometry.location.clone(),
+            timestampMillis = userGeometry.timestampMilliseconds,
+            inVehicle = travellingByVehicle,
+        )
+        lastTrackPoint = point
+        add(point)
+    }
+
+    /**
+     * Follows which Way the user is walking along, and records each spell on one as they leave it -
+     * see [JourneyEvent.WayWalked]. Whether it was walked enough to be part of the journey is judged
+     * when the journey is saved, from all the spells on it together.
+     *
+     * A lost map match ends nothing and counts for nothing: in a forest that is often just the GPS,
+     * and the Way being walked is still the one it was.
+     */
+    private fun trackWay(userGeometry: UserGeometry) {
+        val way = userGeometry.mapMatchedWay ?: return
+        val location = userGeometry.location
+        val coordinates = (way.geometry as? LineString)?.coordinates ?: return
+        val current = currentWay
+        if (current != null && current.isSameAs(way, coordinates)) {
+            current.walkedMetres += userGeometry.ruler.distance(current.lastLocation, location)
+            current.lastLocation = location.clone()
+            current.lastMillis = userGeometry.timestampMilliseconds
+            return
+        }
+        finishWay()
+        if (way.osmId == 0L) return
+        currentWay = WayInProgress(
+            osmId = way.osmId,
+            coordinates = coordinates.map { it.clone() },
+            wayClass = way.featureValue,
+            // Not a name the Way only has because it is on one of the user's own saved journeys:
+            // that is ours, not the map's, and could never be matched against it - see PersonalRoutes
+            wayName = way.name?.takeIf { name -> way.routes.none { it.personal && it.name == name } },
+            length = way.length,
+            lastLocation = location.clone(),
+            lastMillis = userGeometry.timestampMilliseconds,
+        )
+    }
+
+    /** Records the spell on the Way in progress - see [mergeWayWalked]. */
+    private fun finishWay() {
+        val way = currentWay ?: return
+        currentWay = null
+        if (way.walkedMetres <= 0.0) return
+        val walked = wayWalked(way, travellingByVehicle)
+        if (!mergeWayWalked(events, walked)) add(walked)
+    }
+
+    /**
+     * Adds [walked] to a recent spell on the same Way in [into], returning whether there was one.
+     * The earlier event keeps its place and time; only the distance grows.
+     */
+    private fun mergeWayWalked(into: MutableList<JourneyEvent>, walked: JourneyEvent.WayWalked): Boolean {
+        val from = maxOf(0, into.size - WAY_WALKED_MERGE_EVENTS)
+        for (index in into.indices.reversed()) {
+            if (index < from) break
+            val earlier = into[index] as? JourneyEvent.WayWalked ?: continue
+            if (!earlier.isSameWayAs(walked)) continue
+            into[index] = earlier.copy(walkedMetres = earlier.walkedMetres + walked.walkedMetres)
+            return true
+        }
+        return false
+    }
+
+    private fun wayWalked(way: WayInProgress, inVehicle: Boolean) = JourneyEvent.WayWalked(
+        location = way.lastLocation,
+        timestampMillis = way.lastMillis,
+        osmId = way.osmId,
+        coordinates = way.coordinates,
+        wayClass = way.wayClass,
+        wayName = way.wayName,
+        walkedMetres = way.walkedMetres,
+        wayLength = way.length,
+        inVehicle = inVehicle,
+    )
 
     /**
      * How fast the user has been going over the last [VEHICLE_SPEED_WINDOW_MILLIS], or null until
@@ -222,11 +370,13 @@ class JourneyRecorder {
     private fun updateVehicleState(userGeometry: UserGeometry) {
         val carried = (windowedSpeed(userGeometry) ?: 0.0) >
             UserGeometry.VEHICLE_SPEED_THRESHOLD_MPS
+        carriedNow = carried
 
         val step = stepSpeed(userGeometry)
         previousFix = userGeometry.timestampMilliseconds to userGeometry.location.clone()
 
         if (carried) {
+            if (!travellingByVehicle) markRideStart(userGeometry.timestampMilliseconds)
             travellingByVehicle = true
             // Only while actually covering ground faster than walking, so the waypoint ends up on
             // the stop rather than a minute's walk past it - see WALKING_MAX_SPEED_MPS.
@@ -259,6 +409,24 @@ class JourneyRecorder {
     }
 
     /**
+     * The window that has just shown the user to be carried along was ridden all through, not just
+     * from now: the track points and stretches of path in it are re-marked as ridden, so the first
+     * minute of a drive isn't saved as a path that was walked. See [JourneyEvent.TrackPoint].
+     */
+    private fun markRideStart(nowMillis: Long) {
+        val from = nowMillis - VEHICLE_SPEED_WINDOW_MILLIS
+        for (index in events.indices.reversed()) {
+            val event = events[index]
+            if (event.timestampMillis < from) break
+            when (event) {
+                is JourneyEvent.TrackPoint -> events[index] = event.copy(inVehicle = true)
+                is JourneyEvent.WayWalked -> events[index] = event.copy(inVehicle = true)
+                else -> {}
+            }
+        }
+    }
+
+    /**
      * [events] with a ride that ended at [atMillis] written into it.
      *
      * Two things happen at once, and both are backdated. The waypoint goes in where the vehicle was
@@ -283,6 +451,8 @@ class JourneyRecorder {
                 if (!placed) event else when (event) {
                     is JourneyEvent.Turn -> event.copy(inVehicle = false)
                     is JourneyEvent.Landmark -> event.copy(inVehicle = false)
+                    is JourneyEvent.WayWalked -> event.copy(inVehicle = false)
+                    is JourneyEvent.TrackPoint -> event.copy(inVehicle = false)
                     else -> event
                 }
             )
@@ -327,6 +497,7 @@ class JourneyRecorder {
      */
     fun snapshot(): List<JourneyEvent> {
         if (!enabled) return emptyList()
+        val recorded = recordedWithWayInProgress()
 
         // A ride still open at the moment of asking is the ordinary case - get off the bus, walk
         // home, ask to save - so it is ended here too. Without this the walk since getting off is
@@ -339,21 +510,36 @@ class JourneyRecorder {
         val since = lastVehicleMillis
         val where = lastVehicleLocation
         val now = lastFixMillis
-        if (since == null || where == null || now == null) return events.toList()
-        if (now - since < VEHICLE_SETTLED_MILLIS) return events.toList()
-        return withRideEnded(events.toList(), since, where, lastTransitStopName)
+        if (since == null || where == null || now == null) return recorded
+        if (now - since < VEHICLE_SETTLED_MILLIS) return recorded
+        return withRideEnded(recorded, since, where, lastTransitStopName)
+    }
+
+    /**
+     * Everything recorded, with the Way the user is on now as though they had just left it: the
+     * last stretch of a journey is always still in progress when it is saved.
+     */
+    private fun recordedWithWayInProgress(): List<JourneyEvent> {
+        val recorded = events.toMutableList()
+        val way = currentWay?.takeIf { it.walkedMetres > 0.0 } ?: return recorded
+        val walked = wayWalked(way, travellingByVehicle)
+        if (!mergeWayWalked(recorded, walked)) recorded.add(walked)
+        return recorded
     }
 
     fun clear() {
         events.clear()
         lastAnchor = null
+        lastTrackPoint = null
         lastVehicleMillis = null
         lastVehicleLocation = null
         lastTransitStopName = null
         travellingByVehicle = false
+        carriedNow = false
         lastFixMillis = null
         recentPositions.clear()
         previousFix = null
+        currentWay = null
         turnDetector.reset()
     }
 
@@ -374,66 +560,6 @@ class JourneyRecorder {
         add(anchor)
     }
 
-    /**
-     * Fold a turn into the one before it when the two are really one manoeuvre. The combined turn
-     * keeps the *entry* location - that is where the user has to know which way to go - but takes
-     * its exit road from the turn being folded in.
-     */
-    private fun collapseIntoPreviousTurn(turn: JourneyEvent.Turn): Boolean {
-        val index = events.indexOfLast { it is JourneyEvent.Turn }
-        if (index == -1) return false
-        val previous = events[index] as JourneyEvent.Turn
-
-        val elapsed = turn.timestampMillis - previous.timestampMillis
-        val apart = previous.location.createCheapRuler()
-            .distance(previous.location, turn.location)
-
-        // Left a road and came back onto it: a detour the route has no reason to mention, and far
-        // more often the matcher dipping onto a side lane and back.
-        val returnedToTheRoadItLeft =
-            previous.fromRoad.isNotBlank() && turn.toRoad == previous.fromRoad
-
-        val foldable = if (returnedToTheRoadItLeft) {
-            elapsed <= RETURNED_TO_ROAD_MILLIS && apart <= RETURNED_TO_ROAD_METRES
-        } else {
-            // One gyratory: close together, and bending the same way throughout.
-            turn.signedAngleDegrees.sign == previous.signedAngleDegrees.sign &&
-                elapsed <= ROUNDABOUT_COLLAPSE_MILLIS &&
-                apart <= ROUNDABOUT_COLLAPSE_METRES
-        }
-        if (!foldable) return false
-
-        // The net change of heading, not the sum of two numbers: heading is circular, so three
-        // quarter-turns the same way around a gyratory leave you going a quarter-turn the other
-        // way, and that is what the instruction has to say.
-        val combined = circularDifferenceDegrees(
-            previous.signedAngleDegrees + turn.signedAngleDegrees,
-            0.0,
-        )
-        val folded = previous.copy(toRoad = turn.toRoad, signedAngleDegrees = combined)
-
-        // Folding can produce something that is not a manoeuvre at all: two turns that between them
-        // put the user back on the road they started on, or that cancel each other out. That is the
-        // matcher wobbling at a junction rather than a gyratory, so the whole thing goes - an
-        // instruction invented to paper over it is worse than no waypoint. Found on a bus route
-        // through Glasgow, where it produced "turn from Hope Street onto Hope Street" - see
-        // MvtTileTest.testJourneys.
-        val backOnTheSameRoad = folded.fromRoad.isNotBlank() && folded.fromRoad == folded.toRoad
-        val cancelledOut = abs(combined) < TURN_ANGLE_MIN_DEGREES
-        // A fold reaching the flip threshold means the matcher turned the user round, not the road.
-        // commit() rejects those for a single turn; a fold has to as well, or the check is simply
-        // bypassed by arriving in two pieces - which is how a 172 degree "sharp left" got into a
-        // walk across Glasgow.
-        val flipped = abs(combined) >= U_TURN_MAX_DEGREES
-        if (backOnTheSameRoad || cancelledOut || flipped) {
-            events.removeAt(index)
-            return true
-        }
-
-        events[index] = folded
-        return true
-    }
-
     private fun add(event: JourneyEvent) {
         events.addLast(event)
         while (events.size > JOURNEY_MAX_EVENTS) {
@@ -444,4 +570,80 @@ class JourneyRecorder {
             events.removeFirst()
         }
     }
+}
+
+/**
+ * Fold a turn into the one before it when the two are really one manoeuvre. The combined turn
+ * keeps the *entry* location - that is where the user has to know which way to go - but takes
+ * its exit road from the turn being folded in. Returns whether [turn] was folded into the last turn
+ * in [events], which is changed in place; if it wasn't, the caller adds it.
+ *
+ * Shared by the live recording and the hindsight match made when a journey is saved (see
+ * HindsightJourney), so both fold the same things.
+ */
+internal fun collapseIntoPreviousTurn(
+    events: MutableList<JourneyEvent>,
+    turn: JourneyEvent.Turn,
+    // The sharpest fold believed - see TurnDetector's maxTurnDegrees
+    maxTurnDegrees: Double = U_TURN_MAX_DEGREES,
+): Boolean {
+    val index = events.indexOfLast { it is JourneyEvent.Turn }
+    if (index == -1) return false
+    val previous = events[index] as JourneyEvent.Turn
+
+    val elapsed = turn.timestampMillis - previous.timestampMillis
+    val apart = previous.location.createCheapRuler()
+        .distance(previous.location, turn.location)
+
+    // Left a road and came back onto it: a detour the route has no reason to mention, and far
+    // more often the matcher dipping onto a side lane and back.
+    // Not when the road is only known by a route's name: left a path of the West Highland Way and
+    // back onto another of them is a dog-leg across a road, not a return to the same one.
+    val returnedToTheRoadItLeft = previous.fromRoad.isNotBlank() && turn.toRoad == previous.fromRoad &&
+        !previous.fromRoadIsRoute && !turn.toRoadIsRoute
+
+    val foldable = if (returnedToTheRoadItLeft) {
+        elapsed <= RETURNED_TO_ROAD_MILLIS && apart <= RETURNED_TO_ROAD_METRES
+    } else {
+        // One gyratory: close together, and bending the same way throughout.
+        turn.signedAngleDegrees.sign == previous.signedAngleDegrees.sign &&
+            elapsed <= ROUNDABOUT_COLLAPSE_MILLIS &&
+            apart <= ROUNDABOUT_COLLAPSE_METRES
+    }
+    if (!foldable) return false
+
+    // The net change of heading, not the sum of two numbers: heading is circular, so three
+    // quarter-turns the same way around a gyratory leave you going a quarter-turn the other
+    // way, and that is what the instruction has to say.
+    val combined = circularDifferenceDegrees(
+        previous.signedAngleDegrees + turn.signedAngleDegrees,
+        0.0,
+    )
+    val folded = previous.copy(
+        toRoad = turn.toRoad,
+        toRoadIsRoute = turn.toRoadIsRoute,
+        signedAngleDegrees = combined,
+    )
+
+    // Folding can produce something that is not a manoeuvre at all: two turns that between them
+    // put the user back on the road they started on, or that cancel each other out. That is the
+    // matcher wobbling at a junction rather than a gyratory, so the whole thing goes - an
+    // instruction invented to paper over it is worse than no waypoint. Found on a bus route
+    // through Glasgow, where it produced "turn from Hope Street onto Hope Street" - see
+    // MvtTileTest.testJourneys.
+    val backOnTheSameRoad = folded.fromRoad.isNotBlank() && folded.fromRoad == folded.toRoad &&
+        !folded.fromRoadIsRoute && !folded.toRoadIsRoute
+    val cancelledOut = abs(combined) < TURN_ANGLE_MIN_DEGREES
+    // A fold reaching the flip threshold means the matcher turned the user round, not the road.
+    // commit() rejects those for a single turn; a fold has to as well, or the check is simply
+    // bypassed by arriving in two pieces - which is how a 172 degree "sharp left" got into a
+    // walk across Glasgow.
+    val flipped = abs(combined) >= maxTurnDegrees
+    if (backOnTheSameRoad || cancelledOut || flipped) {
+        events.removeAt(index)
+        return true
+    }
+
+    events[index] = folded
+    return true
 }

@@ -199,6 +199,7 @@ fun HomeScreen(
                     ?.snoozing == true
             },
             onSaveLastJourney = { viewModel.saveLastJourney() },
+            onTrimRoute = { end -> viewModel.trimRoute(end) },
             onRateApp = rateSoundscape,
             onContactSupport = contactSupport,
             onToggleAudioTour = { audioTour.toggleState() },

@@ -15,6 +15,10 @@ package org.scottishtecharmy.soundscape.geoengine.mvttranslation
  * network:type, [role] the way's role in it (forward/backward on a one-way route), and
  * [rootId]/[rootName] the whole route when this relation is only a section of it - "West Highland
  * Way" for "West Highland Way (Milngavie to Drymen part 1)".
+ *
+ * A [personal] route isn't in OSM at all: it is one of the user's saved journeys, attached to the
+ * Ways it was walked along when the grid is built (see PersonalRoutes). Its [id] is the negated
+ * database id of the saved Route, so it can never be taken for a relation.
  */
 data class OsmRoute(
     val id: Long,
@@ -28,6 +32,7 @@ data class OsmRoute(
     val role: String? = null,
     val rootId: Long? = null,
     val rootName: String? = null,
+    val personal: Boolean = false,
 ) {
     /** What the route is called: the whole route rather than the section, then its ref. */
     val displayName: String?
@@ -121,7 +126,9 @@ fun nameFromRoutes(routes: List<OsmRoute>, isCycleway: Boolean, followedRoute: L
     // share it: that's the one they're keeping to
     if (followedRoute != null)
         routes.firstOrNull { it.followKey == followedRoute }?.displayName?.let { return it }
-    val named = routes.filterNot { it.isNodeNetworkStretch }
+    // A saved journey names nothing unless it is being followed: it's what the user called their
+    // walk, not what anyone calls the path
+    val named = routes.filterNot { it.isNodeNetworkStretch || it.personal }
     if (named.isEmpty()) return null
     val candidates = named.filter { it.isWalking }.ifEmpty {
         if (isCycleway) named else emptyList()
@@ -135,3 +142,18 @@ fun nameFromRoutes(routes: List<OsmRoute>, isCycleway: Boolean, followedRoute: L
  * [OsmRoute.followKey] of the ways on it, [name] what it's called.
  */
 data class FollowedRoute(val key: Long, val name: String)
+
+/**
+ * Set on the properties of a way whose name was taken from a route it is on rather than being its
+ * own - see nameFromRoutes and PersonalRouteIndex.attach.
+ */
+const val NAME_FROM_ROUTE = "name-from-route"
+
+/**
+ * Whether this feature's name is a route's rather than its own: "West Highland Way" on every path
+ * of the West Highland Way. Such a name says which route a path is on, but not which path it is, so
+ * it can't be used to tell whether two ways are the same road - a path and the one that branches
+ * off it can both be on the route. See TurnDetector.
+ */
+val MvtFeature.nameIsFromRoute: Boolean
+    get() = properties?.get(NAME_FROM_ROUTE) == true

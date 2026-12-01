@@ -21,8 +21,8 @@ sealed class JourneyEvent {
 
     /**
      * A downsampled position along the path. Used only to work out where one journey ends and the
-     * next begins, and to place the route's start and destination - the path itself is deliberately
-     * never persisted.
+     * next begins, and to place the route's start and destination. The path itself is kept as the
+     * [WayWalked] events, and only reaches the database if the user saves the journey.
      */
     data class Anchor(
         override val location: LngLatAlt,
@@ -48,6 +48,12 @@ sealed class JourneyEvent {
         val signedAngleDegrees: Double,
         /** Whether this was taken by bus, train or car rather than on foot - see [Alighting]. */
         val inVehicle: Boolean = false,
+        /**
+         * Whether [fromRoad] and [toRoad] are a route's name rather than the road's own - see
+         * nameIsFromRoute. Two ways with a route's name aren't the same road for having it.
+         */
+        val fromRoadIsRoute: Boolean = false,
+        val toRoadIsRoute: Boolean = false,
     ) : JourneyEvent()
 
     /**
@@ -79,5 +85,67 @@ sealed class JourneyEvent {
         override val timestampMillis: Long,
         /** The stop, where one was announced during the ride, or null to name it generically. */
         val stopName: String?,
+    ) : JourneyEvent()
+
+    /**
+     * One map Way the user walked along, recorded as they left it.
+     *
+     * This is what lets a saved journey be followed afterwards like a walking route relation - see
+     * PersonalRoutes. A relation lists whole OSM ways, but a Way is only the stretch of one between
+     * two junctions, so what was walked is kept as the Way's own geometry: [osmId] is a fast way to
+     * find candidates when the journey is followed again, while [coordinates] decide which of the
+     * Ways the tiles produce then actually lie along it. [wayClass] and [wayName] let a stretch be
+     * recognised by geometry alone after an OSM edit has given it a new id.
+     *
+     * Map matching flips between neighbouring Ways - in a pedestrian precinct, every few seconds -
+     * so the time spent on one Way can come in several short spells. They are added together into
+     * one of these, and whether the Way was walked enough to be part of the journey is only judged
+     * from the total, when it is saved: see [walkedProperly].
+     *
+     * [location] is where the user first left the Way.
+     */
+    data class WayWalked(
+        override val location: LngLatAlt,
+        override val timestampMillis: Long,
+        val osmId: Long,
+        val coordinates: List<LngLatAlt>,
+        val wayClass: String?,
+        val wayName: String?,
+        val walkedMetres: Double,
+        /** The Way's length, against which [walkedMetres] is judged. */
+        val wayLength: Double,
+        /** Whether this was ridden rather than walked - see [Alighting]. */
+        val inVehicle: Boolean = false,
+    ) : JourneyEvent() {
+        /**
+         * Whether this Way was walked along rather than only touched - see WAY_WALKED_MIN_METRES.
+         * A Way the map matcher strayed onto for a few metres isn't one the user walked.
+         */
+        val walkedProperly: Boolean
+            get() = walkedMetres >= minOf(WAY_WALKED_MIN_METRES, wayLength / 2)
+
+        /** Whether [other] is the same stretch of the same Way. */
+        fun isSameWayAs(other: WayWalked): Boolean =
+            osmId == other.osmId && inVehicle == other.inVehicle &&
+                coordinates.first() == other.coordinates.first() &&
+                coordinates.last() == other.coordinates.last()
+    }
+
+    /**
+     * A position along the way, thinned to one every [JOURNEY_TRACK_METRES] or so - the fix as
+     * taken, not the map matcher's idea of it.
+     *
+     * The live map match is a guess made with nothing but the past to go on, and where the GPS is
+     * poor it guesses wrong: a footway beside a road is matched to the road, and the stretches of
+     * path the journey is saved with then don't join up. Saving has hindsight - where the walk went
+     * next - so it matches the whole track again against the path network and keeps the route
+     * that is connected all the way. See HindsightJourney. Held in memory only, like everything
+     * else here, until the user saves.
+     */
+    data class TrackPoint(
+        override val location: LngLatAlt,
+        override val timestampMillis: Long,
+        /** Whether this was ridden rather than walked - see [Alighting]. */
+        val inVehicle: Boolean = false,
     ) : JourneyEvent()
 }
