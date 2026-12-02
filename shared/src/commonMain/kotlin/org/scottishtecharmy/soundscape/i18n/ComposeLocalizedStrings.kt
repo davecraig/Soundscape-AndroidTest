@@ -169,18 +169,11 @@ import org.scottishtecharmy.soundscape.resources.track_surface_earth
 import org.scottishtecharmy.soundscape.resources.track_surface_grass
 import org.scottishtecharmy.soundscape.resources.mountain_bike_trail
 import org.scottishtecharmy.soundscape.resources.mountain_bike_trail_destination
-import org.scottishtecharmy.soundscape.resources.journey_turn_left
-import org.scottishtecharmy.soundscape.resources.journey_turn_right
-import org.scottishtecharmy.soundscape.resources.journey_bear_left
-import org.scottishtecharmy.soundscape.resources.journey_bear_right
-import org.scottishtecharmy.soundscape.resources.journey_sharp_left
-import org.scottishtecharmy.soundscape.resources.journey_sharp_right
 import org.scottishtecharmy.soundscape.resources.journey_junction
 import org.scottishtecharmy.soundscape.resources.journey_junction_of
 import org.scottishtecharmy.soundscape.resources.journey_railway_crossing
 import org.scottishtecharmy.soundscape.resources.journey_end_of_ride
 import org.scottishtecharmy.soundscape.resources.journey_start
-import org.scottishtecharmy.soundscape.resources.journey_waypoint_with_direction
 import org.scottishtecharmy.soundscape.resources.journey_end
 import org.scottishtecharmy.soundscape.resources.journey_route_name
 import org.scottishtecharmy.soundscape.resources.journey_nothing_to_save
@@ -381,16 +374,9 @@ class ComposeLocalizedStrings : LocalizedStrings {
         StringKey.TrackGrass -> Res.string.track_surface_grass
         StringKey.MountainBikeTrail -> Res.string.mountain_bike_trail
         StringKey.MountainBikeTrailDestination -> Res.string.mountain_bike_trail_destination
-        StringKey.JourneyTurnLeft -> Res.string.journey_turn_left
-        StringKey.JourneyTurnRight -> Res.string.journey_turn_right
-        StringKey.JourneyBearLeft -> Res.string.journey_bear_left
-        StringKey.JourneyBearRight -> Res.string.journey_bear_right
-        StringKey.JourneySharpLeft -> Res.string.journey_sharp_left
-        StringKey.JourneySharpRight -> Res.string.journey_sharp_right
         StringKey.JourneyJunctionOf -> Res.string.journey_junction_of
         StringKey.JourneyJunction -> Res.string.journey_junction
         StringKey.JourneyRailwayCrossing -> Res.string.journey_railway_crossing
-        StringKey.JourneyWaypointWithDirection -> Res.string.journey_waypoint_with_direction
         StringKey.JourneyEndOfRide -> Res.string.journey_end_of_ride
         StringKey.JourneyStart -> Res.string.journey_start
         StringKey.JourneyEnd -> Res.string.journey_end

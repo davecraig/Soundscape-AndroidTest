@@ -297,7 +297,7 @@ class TurnDetector(private val maxTurnDegrees: Double = U_TURN_MAX_DEGREES) {
      * Stricter than a plain getName because an instruction is imperative: being told to "turn right
      * onto Path to dead end" is worse than being told to turn right and left to look. Replaying
      * real journeys produced exactly that, along with "Service to OSM Feature parking parking".
-     * JourneyToRoute.turnInstruction drops the road from the wording when this is empty.
+     * JourneyToRoute.junctionName leaves an empty one out of the junction's name.
      */
     private fun Way.roadNameForInstruction(
         direction: Boolean,
