@@ -1,6 +1,7 @@
 package org.scottishtecharmy.soundscape.intents
 
 import org.scottishtecharmy.soundscape.actions.SoundscapeAction
+import org.scottishtecharmy.soundscape.database.local.model.RouteWayEntity
 import org.scottishtecharmy.soundscape.database.local.model.RouteWithMarkers
 import org.scottishtecharmy.soundscape.screens.home.data.LocationDescription
 
@@ -25,7 +26,15 @@ sealed class IncomingIntent {
     /** tab is "routes" or "markers". */
     data class OpenFeature(val tab: String) : IncomingIntent()
 
-    data class ImportRoute(val route: RouteWithMarkers) : IncomingIntent()
+    /**
+     * A route to import. [path] is the path a saved journey was walked along, when the file carries
+     * one - see RouteWayEntity - with no route id yet; the route's own `checked` says whether its
+     * sender had checked it.
+     */
+    data class ImportRoute(
+        val route: RouteWithMarkers,
+        val path: List<RouteWayEntity> = emptyList(),
+    ) : IncomingIntent()
 
     data class StartRouteByName(val name: String) : IncomingIntent()
 

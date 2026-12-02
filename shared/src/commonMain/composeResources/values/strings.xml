@@ -504,6 +504,10 @@
     <string name="directions_leaving_route">Leaving %1$s</string>
     <!-- Said when someone following a waymarked walking or cycling route who had walked off it (directions_leaving_route) is on it again. %1$s is the route's name, e.g. "Back on Loch Ard Sculpture Trail". -->
     <string name="directions_back_on_route">Back on %1$s</string>
+    <!-- Said when someone following one of their own saved journeys reaches a stretch where the path saved could have been mistaken: another path could nearly as well have been walked there when it was recorded. %1$s is the journey's name, e.g. "Journey to Tesco isn't certain from here, so take care". Only said until the journey has been checked. -->
+    <string name="directions_route_uncertain">%1$s isn't certain from here, so take care</string>
+    <!-- Said after directions_route_uncertain when the journey being followed is back on a stretch it is sure of. %1$s is the journey's name, e.g. "Journey to Tesco is certain again" -->
+    <string name="directions_route_certain_again">%1$s is certain again</string>
     <!-- Said once, while walking, after the user has walked a little way along a waymarked walking route without choosing to follow one. %1$s is the route's name, e.g. "You're on West Highland Way. To follow it, choose it from Walking routes in Places Nearby." The folder name should match filter_walking_routes and the screen name search_nearby_screen_title. -->
     <string name="directions_on_route_offer">You're on %1$s. To follow it, choose it from Walking routes in Places Nearby.</string>
     <!-- As directions_on_route_offer, where several waymarked walking routes share the same path. %1$s is their names separated by commas, e.g. "Several walking routes share this path: Loch Ard Sculpture Trail, Ben Lomond Viewpoint, 8 mile loop. To follow one, choose it from Walking routes in Places Nearby." -->
@@ -524,6 +528,10 @@
     <string name="route_follow_started">Following %1$s</string>
     <!-- Said when the user stops following a walking route. %1$s is the route's name, e.g. "Stopped following Loch Ard Sculpture Trail". -->
     <string name="route_follow_stopped">Stopped following %1$s</string>
+    <!-- As route_follow_started, for one of the user's own saved journeys that nobody has checked yet: its path was worked out from GPS, which can be wrong where paths run close together. %1$s is the journey's name, e.g. "Following Journey to Tesco. It hasn't been checked, so take care: the path it follows may not be exactly the one walked." -->
+    <string name="route_follow_started_unchecked">Following %1$s. It hasn't been checked, so take care: the path it follows may not be exactly the one walked.</string>
+    <!-- As route_follow_stopped, when the user has just followed one of their own saved journeys all the way without leaving it. It invites them to mark the journey checked, which stops the warnings, on its route details screen. %1$s is the journey's name -->
+    <string name="route_follow_stopped_offer_check">Stopped following %1$s. You followed it all the way: if it was right, you can mark it checked on its route screen.</string>
     <!-- An unnamed footpath with a hard surface (asphalt, concrete, paving stones), said in junction callouts where the surface tells the paths apart. Can be followed by "to <destination>", e.g. "Paved path to Mugdock Road". -->
     <string name="path_surface_paved">Paved path</string>
     <!-- An unnamed footpath of gravel or compacted stone chips, said in junction callouts where the surface tells the paths apart. Can be followed by "to <destination>", e.g. "Gravel path to Mugdock Road". -->
@@ -801,6 +809,13 @@
         <item quantity="one">Saved %1$s, %2$s waypoint</item>
         <item quantity="other">Saved %1$s, %2$s waypoints</item>
     </plurals>
+    <!-- Follows journey_saved: the path of a journey just saved was worked out from GPS, and nobody has checked it yet -->
+    <string name="journey_saved_not_checked">It hasn't been checked.</string>
+    <!-- Follows journey_saved, in place of journey_saved_not_checked, when some stretches of the path saved could have been mistaken: another path could nearly as well have been walked. %1$s is how many, as a number -->
+    <plurals name="journey_saved_uncertain">
+        <item quantity="one">It hasn't been checked, and there is %1$s place where the path walked isn't certain.</item>
+        <item quantity="other">It hasn't been checked, and there are %1$s places where the path walked isn't certain.</item>
+    </plurals>
     <!-- Preserve meters unit - Do not convert but can translate. Distance string. %s is a number, "15 meters". The singular form is only ever used for exactly 1. -->
     <plurals name="distance_format_meters">
         <item quantity="one">%1$s meter</item>
@@ -918,6 +933,15 @@
     <string name="route_trim_too_short">That would leave nothing of %1$s</string>
     <!-- Spoken when menu_route_start_here or menu_route_end_here is used with no route playing -->
     <string name="route_trim_no_route">There isn't a route playing</string>
+    <!-- Switch on the route details screen of a saved journey: on once someone has checked that the path the journey was saved with is the one walked, which stops the warnings given while following it -->
+    <string name="route_detail_checked">Checked</string>
+    <!-- Shown on the route details screen of a saved journey nobody has checked yet, under its name. Its path was worked out from GPS, so it may not be quite the one walked -->
+    <string name="route_detail_not_checked">Not checked: the path may not be exactly the one walked</string>
+    <!-- Follows route_detail_not_checked when some stretches of the journey's path could have been mistaken: another path could nearly as well have been walked. They are drawn dashed on the map. %1$d is how many. -->
+    <plurals name="route_detail_uncertain_stretches">
+        <item quantity="one">%1$d stretch is uncertain, shown dashed on the map</item>
+        <item quantity="other">%1$d stretches are uncertain, shown dashed on the map</item>
+    </plurals>
     <string name="menu_no_routes">No routes saved</string>
     <string name="menu_main_menu">Top menu</string>
     <!-- Title for menu -->

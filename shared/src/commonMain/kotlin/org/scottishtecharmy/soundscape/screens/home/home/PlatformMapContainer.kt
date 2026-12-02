@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import org.maplibre.spatialk.geojson.Geometry
 import org.scottishtecharmy.soundscape.database.local.model.RouteWithMarkers
+import org.scottishtecharmy.soundscape.geoengine.journey.RoutePathStretch
 import org.scottishtecharmy.soundscape.geojsonparser.geojson.LngLatAlt
 
 /**
@@ -26,4 +27,6 @@ expect fun PlatformMapContainer(
     onBeaconLocationEdited: ((LngLatAlt) -> Unit)? = null,
     userLocationAccuracy: Float? = null,
     userHeadingAccuracy: Float? = null,
+    // A route's saved path, uncertain stretches drawn apart - see RoutePath
+    routePath: List<RoutePathStretch>? = null,
 )

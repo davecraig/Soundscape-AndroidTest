@@ -5,6 +5,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
+import org.scottishtecharmy.soundscape.database.local.model.RouteWayEntity
 import org.scottishtecharmy.soundscape.database.local.model.RouteWithMarkers
 
 /**
@@ -23,11 +24,40 @@ import org.scottishtecharmy.soundscape.database.local.model.RouteWithMarkers
 const val ROUTE_JSON_SOURCE = "source"
 const val ROUTE_JSON_REVERSE_DIRECTION = "reverseDirection"
 
-fun routeToShareJson(route: RouteWithMarkers): String {
+/**
+ * Keys Soundscape adds to a shared route for a saved journey: the path it was walked along, so the
+ * recipient can follow it too, and whether the sender had checked that path - see RouteWayEntity
+ * and RouteEntity.checked. Each stretch of [ROUTE_JSON_PATH] carries the keys below it.
+ */
+const val ROUTE_JSON_PATH = "path"
+const val ROUTE_JSON_CHECKED = "checked"
+const val ROUTE_JSON_PATH_OSM_ID = "osmId"
+const val ROUTE_JSON_PATH_CLASS = "class"
+const val ROUTE_JSON_PATH_NAME = "name"
+const val ROUTE_JSON_PATH_UNCERTAIN = "uncertain"
+const val ROUTE_JSON_PATH_GEOMETRY = "geometry"
+
+fun routeToShareJson(route: RouteWithMarkers, path: List<RouteWayEntity> = emptyList()): String {
     val json = buildJsonObject {
         put("name", route.route.name)
         put("id", route.route.routeId.toString())
         put("routeDescription", route.route.description)
+        if (path.isNotEmpty()) {
+            put(ROUTE_JSON_CHECKED, route.route.checked)
+            putJsonArray(ROUTE_JSON_PATH) {
+                for (way in path) {
+                    addJsonObject {
+                        // As a string, as the waypoints' ids are: an OSM id can be past what a
+                        // JSON number reader keeps exactly
+                        put(ROUTE_JSON_PATH_OSM_ID, way.osmId.toString())
+                        way.wayClass?.let { put(ROUTE_JSON_PATH_CLASS, it) }
+                        way.wayName?.let { put(ROUTE_JSON_PATH_NAME, it) }
+                        put(ROUTE_JSON_PATH_UNCERTAIN, way.uncertain)
+                        put(ROUTE_JSON_PATH_GEOMETRY, way.geometry)
+                    }
+                }
+            }
+        }
         putJsonArray("waypoints") {
             route.markers.forEachIndexed { index, marker ->
                 addJsonObject {

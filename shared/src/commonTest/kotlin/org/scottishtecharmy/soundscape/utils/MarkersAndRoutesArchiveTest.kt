@@ -6,6 +6,10 @@ import org.scottishtecharmy.soundscape.database.local.model.MarkerEntity
 import org.scottishtecharmy.soundscape.database.local.model.RouteEntity
 import org.scottishtecharmy.soundscape.database.local.model.RouteMarkerCrossRef
 import org.scottishtecharmy.soundscape.database.local.dao.FakeRouteDao
+import org.scottishtecharmy.soundscape.database.local.dao.getRouteWays
+import org.scottishtecharmy.soundscape.geojsonparser.geojson.LngLatAlt
+import org.scottishtecharmy.soundscape.database.local.model.encodeRouteWayGeometry
+import org.scottishtecharmy.soundscape.database.local.model.RouteWayEntity
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -252,5 +256,41 @@ class MarkersAndRoutesArchiveTest {
             .encodeToByteArray().size
 
         assertTrue(bytes < 900 * 1024, "1000 markers came to $bytes bytes")
+    }
+
+    @Test
+    fun aSavedJourneyKeepsItsPathAndWhetherItWasCheckedAcrossTheRoundTrip() = runTest {
+        val source = FakeRouteDao()
+        val ways = listOf(
+            RouteWayEntity(
+                routeId = 0, wayOrder = 0, osmId = 114_783_122L, wayClass = "footway", wayName = null,
+                geometry = encodeRouteWayGeometry(listOf(LngLatAlt(-4.3134, 55.9418), LngLatAlt(-4.3143, 55.9416))),
+            ),
+            RouteWayEntity(
+                routeId = 0, wayOrder = 1, osmId = 11_833_995_682L, wayClass = "footway", wayName = "Bob & Alice's path",
+                geometry = encodeRouteWayGeometry(listOf(LngLatAlt(-4.3143, 55.9416), LngLatAlt(-4.3149, 55.9413))),
+                uncertain = true,
+            ),
+        )
+        val id = source.insertRouteWithJourneyMarkers(
+            RouteEntity(name = "Journey to Tesco", description = "1 December"),
+            listOf(
+                MarkerEntity(name = "Start", longitude = -4.3134, latitude = 55.9418, source = MARKER_SOURCE_JOURNEY),
+                MarkerEntity(name = "End", longitude = -4.3149, latitude = 55.9413, source = MARKER_SOURCE_JOURNEY),
+            ),
+            ways,
+        )
+        source.setRouteChecked(id, true)
+
+        val restored = FakeRouteDao()
+        restoreMarkersAndRoutesArchive(buildMarkersAndRoutesArchive(source), restored)
+
+        val route = restored.getAllRoutes().single()
+        assertTrue(route.checked)
+        val path = restored.getRouteWays(route.routeId)
+        assertEquals(ways.map { it.osmId }, path.map { it.osmId })
+        assertEquals(ways.map { it.uncertain }, path.map { it.uncertain })
+        assertEquals(ways.map { it.wayName }, path.map { it.wayName })
+        assertEquals(ways.map { it.geometry }, path.map { it.geometry })
     }
 }

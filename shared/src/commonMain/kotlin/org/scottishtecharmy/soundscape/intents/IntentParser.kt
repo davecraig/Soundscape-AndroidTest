@@ -1,6 +1,7 @@
 package org.scottishtecharmy.soundscape.intents
 
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.jsonArray
@@ -10,12 +11,22 @@ import org.scottishtecharmy.soundscape.actions.SoundscapeAction
 import org.scottishtecharmy.soundscape.database.local.model.MARKER_SOURCE_JOURNEY
 import org.scottishtecharmy.soundscape.database.local.model.MarkerEntity
 import org.scottishtecharmy.soundscape.database.local.model.RouteEntity
+import org.scottishtecharmy.soundscape.database.local.model.RouteWayEntity
 import org.scottishtecharmy.soundscape.database.local.model.RouteWithMarkers
+import org.scottishtecharmy.soundscape.database.local.model.decodeRouteWayGeometry
 import org.scottishtecharmy.soundscape.geojsonparser.geojson.LngLatAlt
 import org.scottishtecharmy.soundscape.screens.home.data.LocationDescription
+import org.scottishtecharmy.soundscape.utils.ROUTE_JSON_CHECKED
+import org.scottishtecharmy.soundscape.utils.ROUTE_JSON_PATH
+import org.scottishtecharmy.soundscape.utils.ROUTE_JSON_PATH_CLASS
+import org.scottishtecharmy.soundscape.utils.ROUTE_JSON_PATH_GEOMETRY
+import org.scottishtecharmy.soundscape.utils.ROUTE_JSON_PATH_NAME
+import org.scottishtecharmy.soundscape.utils.ROUTE_JSON_PATH_OSM_ID
+import org.scottishtecharmy.soundscape.utils.ROUTE_JSON_PATH_UNCERTAIN
 import org.scottishtecharmy.soundscape.utils.ROUTE_JSON_REVERSE_DIRECTION
 import org.scottishtecharmy.soundscape.utils.ROUTE_JSON_SOURCE
 import org.scottishtecharmy.soundscape.utils.parseGpxFile
+import org.scottishtecharmy.soundscape.utils.parseGpxPath
 
 /**
  * Pure-Kotlin parser for inbound URLs and route files. Used by both the Android
@@ -98,11 +109,29 @@ object IntentParser {
                     )
                 )
             }
+            val path = root[ROUTE_JSON_PATH]?.jsonArray?.mapIndexedNotNull { index, element ->
+                val way = element.jsonObject
+                val geometry = way[ROUTE_JSON_PATH_GEOMETRY]?.jsonPrimitive?.contentOrNull
+                    ?.takeIf { decodeRouteWayGeometry(it).size >= 2 } ?: return@mapIndexedNotNull null
+                RouteWayEntity(
+                    routeId = 0,
+                    wayOrder = index,
+                    osmId = way[ROUTE_JSON_PATH_OSM_ID]?.jsonPrimitive?.contentOrNull?.toLongOrNull() ?: 0L,
+                    wayClass = way[ROUTE_JSON_PATH_CLASS]?.jsonPrimitive?.contentOrNull,
+                    wayName = way[ROUTE_JSON_PATH_NAME]?.jsonPrimitive?.contentOrNull,
+                    geometry = geometry,
+                    uncertain = way[ROUTE_JSON_PATH_UNCERTAIN]?.jsonPrimitive?.booleanOrNull ?: false,
+                )
+            }.orEmpty()
+            // Checked only means something with a path to have checked
+            val checked = path.isNotEmpty() &&
+                root[ROUTE_JSON_CHECKED]?.jsonPrimitive?.booleanOrNull == true
             IncomingIntent.ImportRoute(
                 RouteWithMarkers(
-                    RouteEntity(name = name, description = ""),
+                    RouteEntity(name = name, description = "", checked = checked),
                     markers,
-                )
+                ),
+                path,
             )
         } catch (e: Exception) {
             null
@@ -112,7 +141,7 @@ object IntentParser {
     fun parseGpx(text: String): IncomingIntent.ImportRoute? {
         if (text.length > MAX_ROUTE_FILE_BYTES) return null
         val route = parseGpxFile(text) ?: return null
-        return IncomingIntent.ImportRoute(route)
+        return IncomingIntent.ImportRoute(route, parseGpxPath(text))
     }
 
     private fun parseSoundscape(uri: ParsedUri): IncomingIntent? {

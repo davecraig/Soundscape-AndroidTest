@@ -69,7 +69,7 @@
       <label><input type="checkbox" data-layers="matched" checked> Map matched</label>
       <label><input type="checkbox" data-layers="fov,fov-line,fov-point" checked> Callouts</label>
       <label class="journey-only" hidden><input type="checkbox" id="journey-waypoints" checked> Journey waypoints</label>
-      <label class="journey-only" hidden><input type="checkbox" data-layers="journey-path" checked> Saved path</label>
+      <label class="journey-only" hidden><input type="checkbox" data-layers="journey-path,journey-path-uncertain" checked> Saved path</label>
       <label class="inspect" title="Click the map to list the pmtiles features there, with their tags">
         <input type="checkbox" id="inspect"> Inspect</label>
     </div>
@@ -123,7 +123,8 @@ if (DATA.journey) {
   document.getElementById('journey-log').textContent = DATA.journeyLog;
   const pathMetres = journeyPath.reduce((sum, f) => sum + (f.properties.length || 0), 0);
   document.getElementById('journey-summary').textContent = waypoints.length
-    ? `${waypoints.length} waypoints · path of ${journeyPath.length} stretches, ${pathMetres}m`
+    ? `${waypoints.length} waypoints · path of ${journeyPath.length} stretches, ${pathMetres}m` +
+      ` · ${journeyPath.filter(f => f.properties.uncertain).length} uncertain (dashed)`
     : 'No journey worth saving';
   const jl = document.getElementById('journey-list');
   waypoints.forEach((f, i) => {
@@ -246,8 +247,13 @@ map.on('load', () => {
 
   // Under the track, so the track still reads where the two run together
   map.addLayer({ id: 'journey-path', type: 'line', source: 'journey-path',
+    filter: ['!=', ['get', 'uncertain'], true],
     layout: { 'line-cap': 'round', 'line-join': 'round' },
     paint: { 'line-color': '#9c36b5', 'line-width': 7, 'line-opacity': 0.45 } });
+  // Stretches another path could nearly as well have been walked along: dashed, in orange
+  map.addLayer({ id: 'journey-path-uncertain', type: 'line', source: 'journey-path',
+    filter: ['==', ['get', 'uncertain'], true],
+    paint: { 'line-color': '#e8590c', 'line-width': 7, 'line-opacity': 0.8, 'line-dasharray': [1.2, 0.8] } });
   map.addLayer({ id: 'track', type: 'line', source: 'track',
     paint: { 'line-color': '#1c7ed6', 'line-width': 2, 'line-opacity': 0.7 } });
   map.addLayer({ id: 'fov', type: 'fill', source: 'callouts',
@@ -300,11 +306,12 @@ map.on('load', () => {
   document.getElementById('journey-waypoints').onchange = e =>
     wpMarkers.forEach(m => m.getElement().style.display = e.target.checked ? '' : 'none');
 
-  map.on('click', 'journey-path', e => {
+  map.on('click', ['journey-path', 'journey-path-uncertain'], e => {
     if (inspecting) return;
     const p = e.features[0].properties;
     new maplibregl.Popup().setLngLat(e.lngLat).setHTML(
-      `<b>Saved path ${esc(p.title)}</b><br>osm ${esc(p.osmId)}<br>walked ${p.walked}m of ${p.length}m`)
+      `<b>Saved path ${esc(p.title)}</b><br>osm ${esc(p.osmId)}<br>walked ${p.walked}m of ${p.length}m` +
+      (p.uncertain ? '<br><b style="color:#e8590c">uncertain</b>' : ''))
       .addTo(map);
   });
 
@@ -324,7 +331,7 @@ map.on('load', () => {
       }).join('');
     new maplibregl.Popup().setLngLat(e.lngLat).setHTML(`<table>${rows}</table>`).addTo(map);
   });
-  for (const l of ['fov', 'fov-point', 'gps', 'matched', 'journey-path']) {
+  for (const l of ['fov', 'fov-point', 'gps', 'matched', 'journey-path', 'journey-path-uncertain']) {
     map.on('mouseenter', l, () => map.getCanvas().style.cursor = 'pointer');
     map.on('mouseleave', l, () => map.getCanvas().style.cursor = '');
   }

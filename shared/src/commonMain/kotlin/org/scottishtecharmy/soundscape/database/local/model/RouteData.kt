@@ -20,6 +20,15 @@ class RouteEntity(
 
     var name: String,
     val description: String,
+    /**
+     * Whether someone has checked that the path saved with this route - see RouteWayEntity - is
+     * the one walked. Until it is, following the route warns that it hasn't been, and warns again
+     * at each stretch where another path could nearly as well have been walked. Only a person can
+     * say: from the route screen, on following it all the way, or as the sender of a route shared
+     * already checked.
+     */
+    @ColumnInfo(defaultValue = "0")
+    val checked: Boolean = false,
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
@@ -91,6 +100,9 @@ data class RouteWayEntity(
     @ColumnInfo(name = "way_name")
     val wayName: String?,
     val geometry: String,
+    /** Whether another path could nearly as well have been walked here - see HindsightMatcher.match. */
+    @ColumnInfo(defaultValue = "0")
+    val uncertain: Boolean = false,
 )
 
 /** "lng,lat;lng,lat;..." to a metre or so, which is all a path's position is ever known to. */

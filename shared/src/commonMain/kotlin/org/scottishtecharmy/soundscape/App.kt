@@ -14,6 +14,7 @@ import org.scottishtecharmy.soundscape.audio.AudioEngine
 import org.scottishtecharmy.soundscape.audio.AudioTour
 import org.scottishtecharmy.soundscape.audio.AudioTourInstruction
 import org.scottishtecharmy.soundscape.geoengine.journey.RouteEnd
+import org.scottishtecharmy.soundscape.geoengine.journey.RoutePath
 import org.scottishtecharmy.soundscape.geojsonparser.geojson.Feature
 import org.scottishtecharmy.soundscape.geojsonparser.geojson.LngLatAlt
 import org.scottishtecharmy.soundscape.intents.IncomingIntent
@@ -70,6 +71,9 @@ data class AppCallbacks(
     val onSaveRoute: (String, String, List<LocationDescription>) -> Unit = { _, _, _ -> },
     val onDeleteRoute: (Long) -> Unit = {},
     val onLoadRoute: (Long) -> List<LocationDescription>? = { null },
+    // A saved journey's path and whether it's checked, and setting that - see RoutePath
+    val onLoadRoutePath: (Long) -> RoutePath? = { null },
+    val onSetRouteChecked: (Long, Boolean) -> Unit = { _, _ -> },
     val createAddAndEditRouteViewModel: (() -> AddAndEditRouteViewModel)? = null,
     /**
      * Factories for nav-scoped ViewModels. Used by the iOS-only shared routes

@@ -33,6 +33,12 @@ data class OsmRoute(
     val rootId: Long? = null,
     val rootName: String? = null,
     val personal: Boolean = false,
+    /**
+     * For a [personal] route: whether the way carrying it is on a stretch of the saved path that
+     * another path could nearly as well have been walked instead of, on a route nobody has checked -
+     * see PersonalRouteIndex.attach and UncertainStretchTracker.
+     */
+    val uncertain: Boolean = false,
 ) {
     /** What the route is called: the whole route rather than the section, then its ref. */
     val displayName: String?

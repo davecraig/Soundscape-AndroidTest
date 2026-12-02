@@ -7,6 +7,7 @@ import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import org.scottishtecharmy.soundscape.database.local.model.MarkerEntity
 import org.scottishtecharmy.soundscape.database.local.model.RouteEntity
@@ -166,6 +167,10 @@ interface RouteDao {
         deleteRouteWays(routeId)
     }
 
+    /** Marks a route as checked, or not - see RouteEntity.checked. */
+    @Query("UPDATE routes SET checked = :checked WHERE route_id = :routeId")
+    suspend fun setRouteChecked(routeId: Long, checked: Boolean)
+
     // --- The paths recorded routes were walked along - see RouteWayEntity ---
     @Insert
     suspend fun insertRouteWays(ways: List<RouteWayEntity>)
@@ -288,3 +293,7 @@ interface RouteDao {
         return routeId
     }
 }
+
+/** The path [routeId] was saved with, in the order it was walked - see RouteWayEntity. */
+suspend fun RouteDao.getRouteWays(routeId: Long): List<RouteWayEntity> =
+    getAllRouteWaysFlow().first().filter { it.routeId == routeId }.sortedBy { it.wayOrder }
