@@ -15,8 +15,12 @@ const val JOURNEY_EVENT_GAP_MILLIS = 10 * 60 * 1000L
 /** However long the user has been out, one Route is not worth more than this. */
 const val JOURNEY_MAX_DURATION_MILLIS = 4 * 60 * 60 * 1000L
 
-/** Below this a "journey" is not worth saving, and saying so is better than saving a stub. */
-const val JOURNEY_MINIMUM_METRES = 200.0
+/**
+ * Below this a "journey" is not worth saving, and saying so is better than saving a stub. Short, as
+ * a route to the nearest post box is worth having; but not so short that standing about with the
+ * GPS wandering can make one.
+ */
+const val JOURNEY_MINIMUM_METRES = 100.0
 
 /**
  * Picks "the journey I just took" out of the recorder's rolling buffer.
@@ -90,14 +94,22 @@ object JourneySegmenter {
         return result
     }
 
-    /** Distance along the anchors - a rough length, which is all it is ever used for. */
+    /**
+     * How far [journey] went: along its track points, one every ten metres - see
+     * JourneyEvent.TrackPoint - or, for a record from before there were any, along its anchors.
+     * The anchors are a hundred metres or a minute apart, so measured between them a short walk
+     * came out shorter than it was, cut across every corner and missing the stretch since the last
+     * one: a walk to the end of a 170m street came to under the old 200m minimum.
+     */
     fun travelledMetres(journey: List<JourneyEvent>): Double {
-        val anchors = journey.filterIsInstance<JourneyEvent.Anchor>()
-        if (anchors.size < 2) return 0.0
-        val ruler = anchors.first().location.createCheapRuler()
+        val track = journey.filterIsInstance<JourneyEvent.TrackPoint>().map { it.location }
+        val points = track.takeIf { it.size >= 2 }
+            ?: journey.filterIsInstance<JourneyEvent.Anchor>().map { it.location }
+        if (points.size < 2) return 0.0
+        val ruler = points.first().createCheapRuler()
         var total = 0.0
-        for (i in 1 until anchors.size) {
-            total += ruler.distance(anchors[i - 1].location, anchors[i].location)
+        for (i in 1 until points.size) {
+            total += ruler.distance(points[i - 1], points[i])
         }
         return total
     }
