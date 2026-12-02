@@ -44,9 +44,6 @@ const val ALIGHTING_NAME_SEARCH_METRES = 200.0
  */
 const val MAX_WAYPOINTS = 50
 
-/** Below this a turn is a bear, above [SHARP_TURN_DEGREES] it is sharp, in between it is a turn. */
-const val BEAR_TURN_DEGREES = 60.0
-const val SHARP_TURN_DEGREES = 120.0
 
 /**
  * Turns a recorded journey into the ordered list of markers that make up a Route.
@@ -115,17 +112,13 @@ object JourneyToRoute {
                 // A leg travelled at speed earns no waypoints of its own: you can't walk to a
                 // landmark you were driven past, and the turns the bus took aren't yours to take.
                 // All that leg leaves behind is the Alighting below.
+                // A beacon at the junction, named after it: a place reads the same whichever way
+                // the route is walked, and says where you are. Which way to go there is the saved
+                // path's to say - see PersonalRouteIndex - not the waypoint's.
                 is JourneyEvent.Turn -> if (event.inVehicle) null else Candidate(
                     marker(
-                        // The junction, not the instruction: a place reads the same whichever way
-                        // the route is walked, and it says where you are rather than only what to
-                        // do when you get there.
                         name = junctionName(event.fromRoad, event.toRoad, strings),
                         at = event.location,
-                        direction = turnInstruction(event.signedAngleDegrees, strings),
-                        // Mirrored now, while the angle is still to hand: walked the other way,
-                        // this junction is a turn the other way.
-                        reverseDirection = turnInstruction(-event.signedAngleDegrees, strings),
                     ),
                     isTurn = true,
                 )
@@ -269,21 +262,11 @@ object JourneyToRoute {
         return waypoints.filterIndexed { index, _ -> index !in dropping }
     }
 
-    private fun marker(
-        name: String,
-        at: LngLatAlt,
-        direction: String = "",
-        reverseDirection: String? = null,
-    ) = MarkerEntity(
+    private fun marker(name: String, at: LngLatAlt) = MarkerEntity(
         name = name,
         longitude = at.longitude,
         latitude = at.latitude,
-        // The instruction rides in the annotation, which is the marker's own free-text field -
-        // shown in the route editor and exported to GPX - so RoutePlayer can speak the junction
-        // and what to do at it without either needing a column of its own.
-        fullAddress = direction,
         source = MARKER_SOURCE_JOURNEY,
-        reverseDirection = reverseDirection,
     )
 
     /**
@@ -301,33 +284,6 @@ object JourneyToRoute {
         fromRoad.isNotBlank() -> fromRoad
         toRoad.isNotBlank() -> toRoad
         else -> strings.orFallback(StringKey.JourneyJunction, "Junction")
-    }
-
-    /**
-     * The instruction for a turn - "Turn left", "Bear right", "Sharp left".
-     *
-     * No road in it: the waypoint is named after the junction, so naming a road here would say the
-     * same thing twice, and the instruction then reads correctly whichever way the route is walked
-     * once the sign is flipped.
-     */
-    fun turnInstruction(signedAngleDegrees: Double, strings: LocalizedStrings?): String {
-        val left = signedAngleDegrees < 0.0
-        val magnitude = abs(signedAngleDegrees)
-
-        val (key, fallback) = when {
-            magnitude < BEAR_TURN_DEGREES ->
-                if (left) StringKey.JourneyBearLeft to "Bear left"
-                else StringKey.JourneyBearRight to "Bear right"
-
-            magnitude < SHARP_TURN_DEGREES ->
-                if (left) StringKey.JourneyTurnLeft to "Turn left"
-                else StringKey.JourneyTurnRight to "Turn right"
-
-            else ->
-                if (left) StringKey.JourneySharpLeft to "Sharp left"
-                else StringKey.JourneySharpRight to "Sharp right"
-        }
-        return strings.orFallback(key, fallback)
     }
 
     private fun LocalizedStrings?.orFallback(key: StringKey, fallback: String) =

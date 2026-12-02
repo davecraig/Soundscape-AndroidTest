@@ -38,8 +38,7 @@ class RouteShareJsonTest {
 
     /**
      * A shared journey has to arrive as a journey. Without its source every waypoint becomes one of
-     * the recipient's own markers - listed, announced when passed, with "Turn left" for an address -
-     * and without the reverse wording the route has no instructions on the way back.
+     * the recipient's own markers - listed among theirs, and announced whenever they pass one.
      */
     @Test
     fun aRecordedJourneySurvivesBeingSharedAndImported() {
@@ -51,9 +50,7 @@ class RouteShareJsonTest {
                     name = "Station Road and Strathblane Road",
                     longitude = -4.31,
                     latitude = 55.94,
-                    fullAddress = "Turn left",
                     source = MARKER_SOURCE_JOURNEY,
-                    reverseDirection = "Turn right",
                 ),
                 marker(6, "Home", -4.32, 55.95, "12 Roselea Drive"),
             ),
@@ -62,11 +59,19 @@ class RouteShareJsonTest {
         val imported = IntentParser.parseRouteJson(routeToShareJson(route))!!.route.markers
 
         assertEquals(MARKER_SOURCE_JOURNEY, imported[0].source)
-        assertEquals("Turn left", imported[0].fullAddress)
-        assertEquals("Turn right", imported[0].reverseDirection)
         // An ordinary marker in the same route stays an ordinary marker.
         assertEquals(null, imported[1].source)
-        assertEquals(null, imported[1].reverseDirection)
+    }
+
+    @Test
+    fun aJourneySharedWhenWaypointsCarriedInstructionsStillImports() {
+        // Files from before then have a reverseDirection on each turn, which is now ignored
+        val json = """{"name":"R","waypoints":[{"marker":{"nickname":"A","location":{"name":"A",
+            "coordinate":{"latitude":1.0,"longitude":2.0}},"estimatedAddress":"Turn left",
+            "source":"journey","reverseDirection":"Turn right"},"index":0}]}"""
+
+        val marker = IntentParser.parseRouteJson(json)!!.route.markers.single()
+        assertEquals(MARKER_SOURCE_JOURNEY, marker.source)
     }
 
     @Test
@@ -77,7 +82,6 @@ class RouteShareJsonTest {
 
         val marker = IntentParser.parseRouteJson(json)!!.route.markers.single()
         assertEquals(null, marker.source)
-        assertEquals(null, marker.reverseDirection)
     }
 
     // ----- multiple markers -----

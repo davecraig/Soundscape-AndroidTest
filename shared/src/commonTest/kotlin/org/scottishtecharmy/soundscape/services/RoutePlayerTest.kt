@@ -66,7 +66,7 @@ private class FakeRouteDao : RouteDao {
         val id = if (marker.markerId != 0L) marker.markerId else nextMarkerId++
         val stored = MarkerEntity(
             id, marker.name, marker.longitude, marker.latitude, marker.fullAddress,
-            marker.source, marker.reverseDirection,
+            marker.source,
         )
         markersFlow.value = markersFlow.value.filterNot { it.markerId == id } + stored
         return id

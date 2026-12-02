@@ -16,7 +16,7 @@ The replay also runs the journey recorder, as the app does, and writes the journ
 journey" would make of the recording to `<name>.journey.{txt,geojson}`. The page shows it as
 well, under "Journey it would save":
 - **Waypoints** are numbered pins coloured green (start), orange (turn), blue (landmark passed)
-  and red (destination). The sidebar lists each one's name and instruction.
+  and red (destination). The sidebar lists each one's name.
 - **Saved path** is the purple line. It is the stretches of map Way saved with the route, which
   let it be followed afterwards like a walking route. Stretches where another path could nearly
   as well have been walked are dashed in orange: following the journey warns about them until it
@@ -28,7 +28,7 @@ Ways with a turn worked out at each junction along it (`refineWithHindsight`).
 
 `<name>.journey.txt` has the detail:
 - the turns detected
-- each waypoint with the gap from the one before and its reverse wording
+- each waypoint with the gap from the one before
 - each stretch of the path with its OSM id, and `UNCERTAIN` where it is
 - a `Recorded live:` line giving what live recording alone made of the journey, to compare against
 - a `gap of` line wherever the saved path doesn't join up

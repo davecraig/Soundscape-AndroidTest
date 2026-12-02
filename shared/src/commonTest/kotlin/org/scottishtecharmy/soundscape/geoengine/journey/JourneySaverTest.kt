@@ -3,6 +3,7 @@ package org.scottishtecharmy.soundscape.geoengine.journey
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.scottishtecharmy.soundscape.database.local.dao.FakeRouteDao
+import org.scottishtecharmy.soundscape.database.local.model.MARKER_SOURCE_JOURNEY
 import org.scottishtecharmy.soundscape.database.local.model.MarkerEntity
 import org.scottishtecharmy.soundscape.database.local.model.RouteEntity
 import org.scottishtecharmy.soundscape.geojsonparser.geojson.LngLatAlt
@@ -192,17 +193,17 @@ class JourneySaverTest {
     @Test
     fun recordedRoutesDoNotShareWaypointsWhenImportedEither() = runTest {
         // insertRouteWithNewMarkers is the path a restore or an import takes. Two journeys through
-        // one junction, turned different ways, must not end up speaking each other's instruction.
+        // one junction must not end up sharing its waypoint, which one could then edit for both.
         val source = FakeRouteDao()
         val first = assertIs<JourneySaveResult.Saved>(saver(source).saveNamed(aJourney()))
         val imported = FakeRouteDao()
         val markers = source.getRouteWithMarkers(first.routeId)!!.markers
-            .map { MarkerEntity(0, it.name, it.longitude, it.latitude, it.fullAddress, it.source, it.reverseDirection) }
+            .map { MarkerEntity(0, it.name, it.longitude, it.latitude, it.fullAddress, it.source) }
 
         val a = imported.insertRouteWithNewMarkers(RouteEntity(name = "A", description = ""), markers)
         val b = imported.insertRouteWithNewMarkers(
             RouteEntity(name = "B", description = ""),
-            markers.map { MarkerEntity(0, it.name + " again", it.longitude, it.latitude, it.fullAddress, it.source, it.reverseDirection) },
+            markers.map { MarkerEntity(0, it.name + " again", it.longitude, it.latitude, it.fullAddress, it.source) },
         )
 
         val idsA = imported.getRouteWithMarkers(a)!!.markers.map { it.markerId }.toSet()
@@ -211,10 +212,11 @@ class JourneySaverTest {
     }
 
     @Test
-    fun editingARecordedRouteDoesNotWipeItsInstructions() = runTest {
+    fun editingARecordedRouteKeepsItsWaypointsJourneyWaypoints() = runTest {
         // The editor hands waypoints back by id with only a name and a position. Adding one new
         // marker sends the whole route down insertRouteWithNewMarkers, which used to re-insert
-        // every waypoint it couldn't find by location - replacing the row and losing the lot.
+        // every waypoint it couldn't find by location - replacing the row and losing its source,
+        // so the junction would start announcing itself as one of the user's own markers.
         val dao = FakeRouteDao()
         val saved = assertIs<JourneySaveResult.Saved>(saver(dao).saveNamed(aJourney()))
         val before = dao.getRouteWithMarkers(saved.routeId)!!
@@ -226,20 +228,18 @@ class JourneySaverTest {
 
         val turn = dao.getRouteWithMarkers(saved.routeId)!!.markers
             .single { it.name == "Beech Avenue and Roselea Drive" }
-        assertEquals("Turn left", turn.fullAddress)
-        assertEquals("Turn right", turn.reverseDirection)
+        assertEquals(MARKER_SOURCE_JOURNEY, turn.source)
     }
 
     @Test
-    fun aTurnWaypointCarriesItsReverseWordingIntoTheDatabase() = runTest {
+    fun aTurnWaypointIsTheJunctionWithNoInstruction() = runTest {
+        // Which way to go there is the saved path's to say, not the beacon's
         val dao = FakeRouteDao()
         val saved = assertIs<JourneySaveResult.Saved>(saver(dao).saveNamed(aJourney()))
 
         val turn = dao.getRouteWithMarkers(saved.routeId)!!.markers
-            .single { it.reverseDirection != null }
-        assertEquals("Beech Avenue and Roselea Drive", turn.name)
-        assertEquals("Turn left", turn.fullAddress)
-        assertEquals("Turn right", turn.reverseDirection)
+            .single { it.name == "Beech Avenue and Roselea Drive" }
+        assertEquals("", turn.fullAddress)
     }
 
     // --- the path walked, for following the journey afterwards ----------------------------

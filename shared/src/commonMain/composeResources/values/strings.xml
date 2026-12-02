@@ -576,18 +576,6 @@
     <string name="directions_ahead_road_heading_w">Ahead %1$s, heading west</string>
     <!-- Travelling on foot, called out when a road lies straight ahead in the direction you are walking, with the compass direction you are walking in along it. %1$s is the road's name, e.g. "Ahead Moor Road, heading northwest". Translate it as the same callout as "Ahead %1$s", with the direction added, and put the name wherever your language needs it. The name arrives undeclined, in the nominative. -->
     <string name="directions_ahead_road_heading_nw">Ahead %1$s, heading northwest</string>
-    <!-- The instruction given at a waypoint recorded where a journey turned left. Spoken after the name of the junction, which is the waypoint's name, e.g. "Beacon set on Milngavie Road and Roselea Drive, turn left, 150 metres away" -->
-    <string name="journey_turn_left">Turn left</string>
-    <!-- As journey_turn_left, turning right -->
-    <string name="journey_turn_right">Turn right</string>
-    <!-- As journey_turn_left, for a gentler turn of 30-60 degrees -->
-    <string name="journey_bear_left">Bear left</string>
-    <!-- As journey_turn_left, for a gentler turn of 30-60 degrees -->
-    <string name="journey_bear_right">Bear right</string>
-    <!-- As journey_turn_left, for a turn of more than 120 degrees -->
-    <string name="journey_sharp_left">Sharp left</string>
-    <!-- As journey_turn_left, for a turn of more than 120 degrees -->
-    <string name="journey_sharp_right">Sharp right</string>
     <!-- Spoken when the user asks to save their last journey but nothing has been travelled since they last stopped for a while, or since the app started -->
     <string name="journey_nothing_to_save">There isn't a journey to save yet</string>
     <!-- Drawer menu item which turns the journey the user has just travelled into a saved route -->
@@ -602,8 +590,6 @@
     <string name="journey_junction">Junction</string>
     <!-- Names a waypoint recorded where a journey crossed a railway that has no name of its own -->
     <string name="journey_railway_crossing">Railway crossing</string>
-    <!-- A route waypoint followed by the instruction for it, as RoutePlayer announces it. %1$s is the waypoint name and %2$s the instruction, example: "Milngavie Road and Roselea Drive, turn left" -->
-    <string name="journey_waypoint_with_direction">%1$s, %2$s</string>
     <!-- Names the single waypoint a bus, train or car leg of a recorded journey leaves behind - where the user got off and carried on walking - when the stop itself could not be named -->
     <string name="journey_end_of_ride">Where you continued on foot</string>
     <!-- The name given to the first waypoint of a route made from a recorded journey, when the place it started from could not be named -->

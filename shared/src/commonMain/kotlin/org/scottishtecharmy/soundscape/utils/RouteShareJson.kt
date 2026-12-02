@@ -22,7 +22,6 @@ import org.scottishtecharmy.soundscape.database.local.model.RouteWithMarkers
  * A reader that doesn't know them ignores them; see MarkerEntity for what they carry.
  */
 const val ROUTE_JSON_SOURCE = "source"
-const val ROUTE_JSON_REVERSE_DIRECTION = "reverseDirection"
 
 /**
  * Keys Soundscape adds to a shared route for a saved journey: the path it was walked along, so the
@@ -71,11 +70,9 @@ fun routeToShareJson(route: RouteWithMarkers, path: List<RouteWayEntity> = empty
                             }
                         }
                         put("estimatedAddress", marker.fullAddress)
-                        // Without these a shared journey arrives as thirty ordinary markers: listed
-                        // among the recipient's own, announced whenever they pass one, each with
-                        // "Turn left" for an address and no instruction in either direction.
+                        // Without this a shared journey arrives as thirty ordinary markers: listed
+                        // among the recipient's own and announced whenever they pass one.
                         marker.source?.let { put(ROUTE_JSON_SOURCE, it) }
-                        marker.reverseDirection?.let { put(ROUTE_JSON_REVERSE_DIRECTION, it) }
                         put("id", marker.markerId.toString())
                     }
                     put("index", index)
