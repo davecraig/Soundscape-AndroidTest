@@ -64,7 +64,6 @@ class MarkersAndRoutesArchiveTest {
                     longitude = 1.0,
                     latitude = 2.0,
                     source = MARKER_SOURCE_JOURNEY,
-                    reverseDirection = "Turn right onto Beech Avenue",
                 ),
                 MarkerEntity(
                     name = "Destination",
@@ -89,30 +88,24 @@ class MarkersAndRoutesArchiveTest {
     }
 
     @Test
-    fun aRecordedRouteKeepsItsReverseInstructionsAcrossTheRoundTrip() = runTest {
-        val source = FakeRouteDao()
-        source.insertRouteWithJourneyMarkers(
-            RouteEntity(name = "Journey to Milngavie", description = "journey:1757600000000"),
-            listOf(
-                MarkerEntity(
-                    name = "Station Road and Strathblane Road",
-                    longitude = 1.0,
-                    latitude = 2.0,
-                    fullAddress = "Turn left",
-                    source = MARKER_SOURCE_JOURNEY,
-                    reverseDirection = "Turn right",
-                ),
-            ),
-        )
+    fun anExportFromWhenWaypointsCarriedInstructionsStillRestoresAsAJourney() = runTest {
+        // Those wrote the reverse instruction into <type> after the source, which is now ignored
+        val older = """<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Soundscape">
+  <metadata><name>Journey to Milngavie</name><desc>14 September</desc></metadata>
+      <wpt lat="2.0" lon="1.0">
+        <name>Station Road and Strathblane Road</name>
+        <desc>Turn left</desc>
+        <type>journey|Turn right</type>
+      </wpt>
+</gpx>"""
 
-        val restored = FakeRouteDao()
-        restoreMarkersAndRoutesArchive(buildMarkersAndRoutesArchive(source), restored)
+        val dao = FakeRouteDao()
+        restoreMarkersAndRoutesArchive(listOf(NamedGpx("Journey to Milngavie.gpx", older)), dao)
 
-        val waypoint = restored.getAllRoutesWithMarkers().single().markers.single()
+        val waypoint = dao.getAllRoutesWithMarkers().single().markers.single()
         assertEquals("Station Road and Strathblane Road", waypoint.name)
-        assertEquals("Turn left", waypoint.fullAddress)
-        // Without this the route keeps its turns going out and loses every one coming back.
-        assertEquals("Turn right", waypoint.reverseDirection)
+        assertEquals(MARKER_SOURCE_JOURNEY, waypoint.source)
     }
 
     @Test
@@ -135,7 +128,6 @@ class MarkersAndRoutesArchiveTest {
         val marker = dao.getUserMarkers().single()
         assertEquals("Old Oak", marker.name)
         assertNull(marker.source)
-        assertNull(marker.reverseDirection)
     }
 
     @Test

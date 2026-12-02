@@ -23,7 +23,6 @@ import org.scottishtecharmy.soundscape.utils.ROUTE_JSON_PATH_GEOMETRY
 import org.scottishtecharmy.soundscape.utils.ROUTE_JSON_PATH_NAME
 import org.scottishtecharmy.soundscape.utils.ROUTE_JSON_PATH_OSM_ID
 import org.scottishtecharmy.soundscape.utils.ROUTE_JSON_PATH_UNCERTAIN
-import org.scottishtecharmy.soundscape.utils.ROUTE_JSON_REVERSE_DIRECTION
 import org.scottishtecharmy.soundscape.utils.ROUTE_JSON_SOURCE
 import org.scottishtecharmy.soundscape.utils.parseGpxFile
 import org.scottishtecharmy.soundscape.utils.parseGpxPath
@@ -95,9 +94,6 @@ object IntentParser {
                 // user's at all, so an unrecognised one must not be able to hide it.
                 val source = marker[ROUTE_JSON_SOURCE]?.jsonPrimitive?.contentOrNull
                     ?.takeIf { it == MARKER_SOURCE_JOURNEY }
-                val reverseDirection = marker[ROUTE_JSON_REVERSE_DIRECTION]
-                    ?.jsonPrimitive?.contentOrNull
-                    ?.takeIf { source != null && it.isNotBlank() }
                 markers.add(
                     MarkerEntity(
                         name = markerName,
@@ -105,7 +101,6 @@ object IntentParser {
                         latitude = latitude,
                         fullAddress = estimatedAddress,
                         source = source,
-                        reverseDirection = reverseDirection,
                     )
                 )
             }

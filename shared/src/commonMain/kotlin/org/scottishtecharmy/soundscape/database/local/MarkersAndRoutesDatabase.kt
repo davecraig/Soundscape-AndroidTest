@@ -26,7 +26,6 @@ import org.scottishtecharmy.soundscape.database.local.model.RouteWayEntity
 val MIGRATION_1_2 = object : Migration(1, 2) {
     override fun migrate(connection: SQLiteConnection) {
         connection.execSQL("ALTER TABLE markers ADD COLUMN source TEXT")
-        connection.execSQL("ALTER TABLE markers ADD COLUMN reverseDirection TEXT")
         connection.execSQL("ALTER TABLE routes ADD COLUMN checked INTEGER NOT NULL DEFAULT 0")
         // The path a recorded route was walked along - see RouteWayEntity. Copied from what Room
         // generates for the entity, which it checks the table against on open.

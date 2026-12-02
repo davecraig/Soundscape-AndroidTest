@@ -65,38 +65,17 @@ class JourneyToRouteTest {
         assertTrue(JourneyToRoute.waypoints(listOf(anchor(0.0, 0L)), strings = null).isEmpty())
     }
 
-    // --- turn wording ------------------------------------------------------------------------
+    // --- turn waypoints -----------------------------------------------------------------------
 
     @Test
-    fun aTurnIsNamedAfterTheJunctionAndCarriesTheInstructionAlongside() {
+    fun aTurnIsABeaconAtTheJunctionNamedAfterItWithNoInstruction() {
         val journey = spine() + turn(500.0, 5_000L, -90.0, "Beech Avenue", "Roselea Drive")
         val turnWaypoint = JourneyToRoute.waypoints(journey, strings = null)
-            .single { it.reverseDirection != null }
+            .single { it.name == "Beech Avenue and Roselea Drive" }
 
         // The junction is a place, so it reads the same whichever way the route is walked, and
-        // says where you are rather than only what to do when you get there.
-        assertEquals("Beech Avenue and Roselea Drive", turnWaypoint.name)
-        assertEquals("Turn left", turnWaypoint.fullAddress)
-    }
-
-    @Test
-    fun aTurnCarriesTheMirroredInstructionForPlayingTheRouteBackwards() {
-        val journey = spine() + turn(500.0, 5_000L, -90.0, "Beech Avenue", "Roselea Drive")
-        val turnWaypoint = JourneyToRoute.waypoints(journey, strings = null)
-            .single { it.reverseDirection != null }
-
-        // Only the instruction flips; the junction it names does not.
-        assertEquals("Turn right", turnWaypoint.reverseDirection)
-    }
-
-    @Test
-    fun theSharpnessOfATurnChangesTheWording() {
-        assertEquals("Bear left", JourneyToRoute.turnInstruction(-40.0, null))
-        assertEquals("Turn left", JourneyToRoute.turnInstruction(-90.0, null))
-        assertEquals("Sharp left", JourneyToRoute.turnInstruction(-140.0, null))
-        assertEquals("Bear right", JourneyToRoute.turnInstruction(40.0, null))
-        assertEquals("Turn right", JourneyToRoute.turnInstruction(90.0, null))
-        assertEquals("Sharp right", JourneyToRoute.turnInstruction(140.0, null))
+        // says where you are. Which way to go there is the saved path's to say.
+        assertEquals("", turnWaypoint.fullAddress)
     }
 
     @Test
@@ -117,10 +96,10 @@ class JourneyToRouteTest {
     }
 
     @Test
-    fun aLandmarkKeepsItsOwnNameAndHasNoReverseWording() {
+    fun aLandmarkKeepsItsOwnName() {
         val journey = spine() + landmark(500.0, 5_000L, "Tesco")
         val waypoint = JourneyToRoute.waypoints(journey, strings = null).single { it.name == "Tesco" }
-        assertNull(waypoint.reverseDirection)
+        assertEquals("", waypoint.fullAddress)
     }
 
     // --- legs travelled at speed ----------------------------------------------------------
@@ -209,7 +188,7 @@ class JourneyToRouteTest {
             turn(500.0, 5_100L, -84.0, "Station Road", "Buchanan Street")
 
         val turns = JourneyToRoute.waypoints(journey, strings = null)
-            .filter { it.reverseDirection != null }
+            .filter { " and " in it.name }
         assertEquals(listOf("Path to Station Road and Station Road"), turns.map { it.name })
     }
 
@@ -352,7 +331,7 @@ class JourneyToRouteTest {
 
         val waypoints = JourneyToRoute.waypoints(journey, strings = null)
         assertTrue(waypoints.size <= MAX_WAYPOINTS, "got ${waypoints.size}")
-        assertEquals(turns.size, waypoints.count { it.reverseDirection != null })
+        assertEquals(turns.size, waypoints.count { it.name.startsWith("From ") })
     }
 
     @Test

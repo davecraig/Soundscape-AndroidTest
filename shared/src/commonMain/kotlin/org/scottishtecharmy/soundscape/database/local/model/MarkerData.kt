@@ -34,33 +34,9 @@ class MarkerEntity(
      * RouteDao.getUserMarkersFlow, which is what everything reading the user's markers uses.
      */
     val source: String? = null,
-
-    /**
-     * The instruction to give at this waypoint when the route is played backwards, or null when
-     * there isn't one.
-     *
-     * A waypoint recorded at a turn is named after the junction, which reads the same whichever way
-     * the route is walked; what flips is the instruction, held in [fullAddress]. Both wordings are
-     * worked out when the journey is recorded, while the turn angle is still to hand, so nothing is
-     * derived at playback. Null for every marker that isn't a recorded turn, and for anything
-     * imported or shared, which then reads the same in both directions as it does today.
-     */
-    val reverseDirection: String? = null,
 ) {
     fun getLngLatAlt(): LngLatAlt {
         return LngLatAlt(longitude, latitude)
-    }
-
-    /**
-     * The instruction to give on arriving here, or null when there isn't one to give.
-     *
-     * Only a recorded waypoint has one. On a marker the user saved, [fullAddress] holds the street
-     * address instead - a route has never read that out, and reading it only when walked one way
-     * would make the two directions differ.
-     */
-    fun instructionFor(reversed: Boolean): String? {
-        if (source != MARKER_SOURCE_JOURNEY) return null
-        return if (reversed) reverseDirection else fullAddress.takeIf { it.isNotBlank() }
     }
 
     override fun equals(other: Any?): Boolean {

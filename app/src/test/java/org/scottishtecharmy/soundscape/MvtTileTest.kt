@@ -5018,6 +5018,8 @@ class MvtTileTest {
         val waypoints = JourneyToRoute.waypoints(journey, strings = null, endLocation = track.lastOrNull())
         report.append("\nRoute (${waypoints.size} waypoints)\n")
         val ruler = waypoints.firstOrNull()?.getLngLatAlt()?.createCheapRuler()
+        // A turn's waypoint sits exactly where the turn was detected
+        val turnsAt = journey.filterIsInstance<JourneyEvent.Turn>().map { it.location }.toSet()
         var previous: LngLatAlt? = null
         for ((index, waypoint) in waypoints.withIndex()) {
             val here = waypoint.getLngLatAlt()
@@ -5027,10 +5029,9 @@ class MvtTileTest {
             report.append("\t${index + 1}. ${waypoint.name}")
             if (waypoint.fullAddress.isNotBlank()) report.append(" - ${waypoint.fullAddress}")
             if (gap != null) report.append("   (+${gap}m)")
-            waypoint.reverseDirection?.let { report.append("   [reverse: $it]") }
             report.append("\n")
 
-            addWaypoint(map, waypoint, index, waypoints.size, gap)
+            addWaypoint(map, waypoint, index, waypoints.size, gap, isTurn = waypoint.getLngLatAlt() in turnsAt)
         }
 
         // The path saved with the route, which is what it can be followed along afterwards
@@ -5143,6 +5144,7 @@ class MvtTileTest {
         index: Int,
         total: Int,
         gapFromPreviousMetres: Int?,
+        isTurn: Boolean,
     ) {
         val number = index + 1
         val spoken =
@@ -5152,13 +5154,12 @@ class MvtTileTest {
         val colour = when {
             index == 0 -> "#2e7d32"                          // start
             index == total - 1 -> "#c62828"                  // destination
-            waypoint.reverseDirection != null -> "#ef6c00"   // a turn
+            isTurn -> "#ef6c00"                              // a turn
             else -> "#1565c0"                                // a landmark passed
         }
 
         val detail = StringBuilder("$number of $total")
         gapFromPreviousMetres?.let { detail.append("  ·  +${it}m") }
-        waypoint.reverseDirection?.let { detail.append("  ·  reversed: $it") }
 
         val feature = Feature()
         feature.geometry = Point(waypoint.getLngLatAlt())

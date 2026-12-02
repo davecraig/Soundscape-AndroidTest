@@ -34,7 +34,6 @@ fun parseGpxFile(input: String): RouteWithMarkers? {
                         longitude = waypoint.longitude,
                         latitude = waypoint.latitude,
                         source = waypoint.journeySource(),
-                        reverseDirection = waypoint.reverseDirection(),
                     )
                 )
             }
@@ -49,7 +48,6 @@ fun parseGpxFile(input: String): RouteWithMarkers? {
                         longitude = waypoint.longitude,
                         latitude = waypoint.latitude,
                         source = waypoint.journeySource(),
-                        reverseDirection = waypoint.reverseDirection(),
                     )
                 )
             }
@@ -82,14 +80,6 @@ fun parseGpxFile(input: String): RouteWithMarkers? {
  */
 private fun GpxWaypoint.journeySource(): String? =
     type?.substringBefore(GPX_TYPE_SEPARATOR)?.takeIf { it == MARKER_SOURCE_JOURNEY }
-
-/** The instruction for walking the route backwards past this waypoint - see generateGpxString. */
-private fun GpxWaypoint.reverseDirection(): String? {
-    if (journeySource() == null) return null
-    val separator = type?.indexOf(GPX_TYPE_SEPARATOR) ?: -1
-    if (separator < 0) return null
-    return type?.substring(separator + GPX_TYPE_SEPARATOR.length)?.takeIf { it.isNotBlank() }
-}
 
 /**
  * How Soundscape marks a saved journey's path in GPX - see generateGpxString. Each stretch is a
