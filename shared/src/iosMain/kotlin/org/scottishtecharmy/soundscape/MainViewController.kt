@@ -227,6 +227,17 @@ fun MainViewController() = ComposeUIViewController {
                 onSaveRoute = { name, desc, waypoints -> service.saveRoute(name, desc, waypoints) },
                 onDeleteRoute = { routeId -> service.deleteRoute(routeId) },
                 onLoadRoute = { routeId -> service.loadRouteWaypoints(routeId) },
+                onLoadRoutePath = { routeId ->
+                    kotlinx.coroutines.runBlocking {
+                        runCatching {
+                            org.scottishtecharmy.soundscape.geoengine.journey.loadRoutePath(service.routeDao, routeId)
+                        }.getOrNull()
+                    }
+                },
+                // Written before returning, so that the screen reads the new value straight back
+                onSetRouteChecked = { routeId, checked ->
+                    kotlinx.coroutines.runBlocking { runCatching { service.routeDao.setRouteChecked(routeId, checked) } }
+                },
                 createAddAndEditRouteViewModel = {
                     AddAndEditRouteViewModel(service.routeDao, service)
                 },

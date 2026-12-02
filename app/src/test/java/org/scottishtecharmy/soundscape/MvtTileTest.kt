@@ -5032,7 +5032,7 @@ class MvtTileTest {
         // The path saved with the route, which is what it can be followed along afterwards
         val path = journeyPath(journey)
         report.append("\nPath (${path.size} stretches, ${path.sumOf { it.wayLength }.toInt()}m, ")
-        report.append("${pathGaps(path)} gaps)\n")
+        report.append("${pathGaps(path)} gaps, ${path.count { it.uncertain }} uncertain)\n")
         for ((a, b) in path.zipWithNext()) {
             if (pathGaps(listOf(a, b)) == 0) continue
             val ruler = a.coordinates.first().createCheapRuler()
@@ -5047,7 +5047,8 @@ class MvtTileTest {
         }
         for ((index, way) in path.withIndex()) {
             report.append("\t${index + 1}. ${way.wayName ?: "unnamed"} ${way.wayClass ?: ""} ")
-            report.append("osm ${way.osmId}, walked ${way.walkedMetres.toInt()}m of ${way.wayLength.toInt()}m\n")
+            report.append("osm ${way.osmId}, walked ${way.walkedMetres.toInt()}m of ${way.wayLength.toInt()}m")
+            report.append(if (way.uncertain) "   UNCERTAIN\n" else "\n")
             map.addFeature(Feature().apply {
                 geometry = LineString(*way.coordinates.toTypedArray())
                 properties = HashMap<String, Any?>().apply {
@@ -5057,7 +5058,8 @@ class MvtTileTest {
                     set("osmId", way.osmId.toString())
                     set("walked", way.walkedMetres.toInt())
                     set("length", way.wayLength.toInt())
-                    set("stroke", "#9c36b5")
+                    set("uncertain", way.uncertain)
+                    set("stroke", if (way.uncertain) "#e8590c" else "#9c36b5")
                     set("stroke-width", 5)
                 }
             })

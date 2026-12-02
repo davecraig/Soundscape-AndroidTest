@@ -152,6 +152,21 @@ class PersonalRoutesTest {
     }
 
     @Test
+    fun anUncertainStretchIsMarkedOnTheWayUntilTheJourneyIsChecked() {
+        val stretch = PersonalRouteSegment(7, "Journey to Mugdock", 0, 1, "path", null, line(0.0 to 0.0, 0.0 to 200.0), uncertain = true)
+        val unchecked = PersonalRouteIndex(listOf(stretch))
+        val onIt = way(1, "path", 0.0 to 0.0, 0.0 to 200.0)
+        unchecked.attach(FeatureCollection().apply { addFeature(onIt) }, followedRoute = null, ruler)
+        assertTrue(onIt.routes.single().uncertain)
+
+        val checked = PersonalRouteIndex(listOf(stretch), checkedRoutes = setOf(7))
+        val onItChecked = way(1, "path", 0.0 to 0.0, 0.0 to 200.0)
+        checked.attach(FeatureCollection().apply { addFeature(onItChecked) }, followedRoute = null, ruler)
+        assertEquals(false, onItChecked.routes.single().uncertain)
+        assertTrue(checked.isChecked(7))
+    }
+
+    @Test
     fun aJourneyNeverNamesAPathItIsNotBeingFollowedOn() {
         val journey = personalRoute(7, "Journey to Mugdock")
         assertNull(nameFromRoutes(listOf(journey), isCycleway = false))

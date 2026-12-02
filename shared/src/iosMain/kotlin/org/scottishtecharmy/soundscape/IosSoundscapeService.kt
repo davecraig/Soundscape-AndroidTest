@@ -1,5 +1,6 @@
 package org.scottishtecharmy.soundscape
 
+import org.scottishtecharmy.soundscape.database.local.dao.getRouteWays
 import org.scottishtecharmy.soundscape.services.followRouteAnnouncement
 import org.scottishtecharmy.soundscape.geoengine.mvttranslation.FollowedRoute
 import kotlinx.coroutines.runBlocking
@@ -774,8 +775,8 @@ class IosSoundscapeService : GeoEngineListener, MediaControllableService, Servic
         val previous = _followedRouteFlow.value
         if (previous == route) return
         _followedRouteFlow.value = route
-        geoEngine.followRoute(route)
-        val text = runBlocking { followRouteAnnouncement(previous, route) } ?: return
+        val change = geoEngine.followRoute(route)
+        val text = runBlocking { followRouteAnnouncement(previous, route, change) } ?: return
         speak2dText(text, clearQueue = true)
     }
 
@@ -994,6 +995,8 @@ class IosSoundscapeService : GeoEngineListener, MediaControllableService, Servic
     fun writeRouteFile(routeId: Long): NSURL? {
         val route = kotlinx.coroutines.runBlocking { routeDao.getRouteWithMarkers(routeId) }
             ?: return null
+        // A saved journey goes with the path it was walked along, so it can be followed
+        val path = kotlinx.coroutines.runBlocking { routeDao.getRouteWays(routeId) }
         val routesDir = NSHomeDirectory() + "/Documents/routes"
         NSFileManager.defaultManager.createDirectoryAtPath(
             path = routesDir,
@@ -1008,7 +1011,7 @@ class IosSoundscapeService : GeoEngineListener, MediaControllableService, Servic
             dateFormat = "yyyyMMdd_HHmm"
         }.stringFromDate(platform.Foundation.NSDate())
         val outputPath = "$routesDir/soundscape-route-$safeName-$timestamp.json"
-        val ok = (NSString.create(string = routeToShareJson(route))).writeToFile(
+        val ok = (NSString.create(string = routeToShareJson(route, path))).writeToFile(
             path = outputPath,
             atomically = true,
             encoding = NSUTF8StringEncoding,

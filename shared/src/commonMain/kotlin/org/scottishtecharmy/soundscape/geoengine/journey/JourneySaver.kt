@@ -23,6 +23,11 @@ sealed class JourneySaveResult {
         val distanceMetres: Double,
         /** The last waypoint's name, so the user can tell it caught the right journey. */
         val destination: String,
+        /**
+         * How many stretches of the path saved could have been mistaken - see
+         * HindsightMatcher.match. The journey isn't checked yet in any case.
+         */
+        val uncertainStretches: Int = 0,
     ) : JourneySaveResult()
 
     /** Nothing has been travelled since the last long stop, or since the service started. */
@@ -39,7 +44,11 @@ fun JourneySaveResult.spokenText(strings: LocalizedStrings): String = when (this
         waypointCount,
         name,
         waypointCount.toString(),
-    )
+    ) + " " + if (uncertainStretches > 0) {
+        strings.getPlural(PluralKey.JourneySavedUncertain, uncertainStretches, uncertainStretches.toString())
+    } else {
+        strings.get(StringKey.JourneySavedNotChecked)
+    }
 
     JourneySaveResult.NoJourney -> strings.get(StringKey.JourneyNothingToSave)
 }
@@ -95,13 +104,15 @@ class JourneySaver(
             description = dateStamp,
         )
 
-        val routeId = routeDao.insertRouteWithJourneyMarkers(route, waypoints, routeWays(journey))
+        val ways = routeWays(journey)
+        val routeId = routeDao.insertRouteWithJourneyMarkers(route, waypoints, ways)
         return JourneySaveResult.Saved(
             routeId = routeId,
             name = routeName,
             waypointCount = waypoints.size,
             distanceMetres = JourneySegmenter.travelledMetres(journey),
             destination = waypoints.last().name,
+            uncertainStretches = ways.count { it.uncertain },
         )
     }
 
@@ -114,6 +125,7 @@ class JourneySaver(
                 wayClass = way.wayClass,
                 wayName = way.wayName,
                 geometry = encodeRouteWayGeometry(way.coordinates),
+                uncertain = way.uncertain,
             )
         }
 

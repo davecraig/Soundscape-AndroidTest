@@ -1,5 +1,7 @@
 package org.scottishtecharmy.soundscape.screens.markers_routes.screens.addandeditroutescreen
 
+import org.scottishtecharmy.soundscape.database.local.dao.getRouteWays
+import org.scottishtecharmy.soundscape.database.local.model.RouteWayEntity
 import org.scottishtecharmy.soundscape.utils.SharedAnalytics
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -118,7 +120,14 @@ open class AddAndEditRouteViewModel(
      * the result of opening a Soundscape JSON or GPX file. Markers are presented
      * as routeMembers with synthetic order ids so the user can review and save.
      */
-    fun initializeFromImport(route: RouteWithMarkers) {
+    // A saved journey's path, and whether its sender had checked it, from the route being imported -
+    // written with the route when it's saved. See IncomingIntent.ImportRoute.
+    private var importedPath: List<RouteWayEntity> = emptyList()
+    private var importedChecked = false
+
+    fun initializeFromImport(route: RouteWithMarkers, path: List<RouteWayEntity> = emptyList()) {
+        importedPath = path
+        importedChecked = route.route.checked && path.isNotEmpty()
         val members = route.markers.mapIndexed { index, waypoint ->
             LocationDescription(
                 name = waypoint.name,
@@ -194,10 +203,14 @@ open class AddAndEditRouteViewModel(
     fun editComplete(members: List<LocationDescription>) {
         _uiState.value = _uiState.value.copy(routeMembers = members, toggledMembers = emptyList())
         viewModelScope.launch {
+            val routeId = _uiState.value.routeObjectId ?: 0L
             val routeData = RouteEntity(
-                routeId = _uiState.value.routeObjectId ?: 0L,
+                routeId = routeId,
                 name = _uiState.value.name,
                 description = _uiState.value.description,
+                // Editing its name or its waypoints doesn't change the path it was walked along, so
+                // a route that had been checked stays checked
+                checked = if (routeId != 0L) routeDao.getRouteById(routeId)?.checked == true else importedChecked,
             )
             if (_uiState.value.actionType == ActionType.DELETE) {
                 routeDao.removeRouteAndItsWaypoints(_uiState.value.routeObjectId ?: 0L)
@@ -217,8 +230,12 @@ open class AddAndEditRouteViewModel(
                 if (it.databaseId == 0L) newMarkers = true
             }
             try {
-                if (newMarkers) routeDao.insertRouteWithNewMarkers(routeData, markers)
+                val savedId = if (newMarkers) routeDao.insertRouteWithNewMarkers(routeData, markers)
                 else routeDao.insertRouteWithExistingMarkers(routeData, markers)
+                // An imported journey's path, unless that route was already here with one
+                if (routeId == 0L && importedPath.isNotEmpty() && routeDao.getRouteWays(savedId).isEmpty()) {
+                    routeDao.insertRouteWays(importedPath.map { it.copy(id = 0, routeId = savedId) })
+                }
                 SharedAnalytics.logEvent(
                     "route",
                     mapOf(

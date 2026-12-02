@@ -27,6 +27,7 @@ import org.scottishtecharmy.soundscape.MainActivity
 import org.scottishtecharmy.soundscape.SoundscapeServiceConnection
 import org.scottishtecharmy.soundscape.audio.AudioTour
 import org.scottishtecharmy.soundscape.audio.TourButton
+import org.scottishtecharmy.soundscape.database.local.dao.getRouteWays
 import org.scottishtecharmy.soundscape.geojsonparser.geojson.LngLatAlt
 import org.scottishtecharmy.soundscape.intents.IntentEventBus
 import org.scottishtecharmy.soundscape.logging.AppLog
@@ -316,6 +317,17 @@ fun HomeScreen(
                     } ?: emptyList()
                 }
             },
+            onLoadRoutePath = { routeId ->
+                kotlinx.coroutines.runBlocking {
+                    runCatching {
+                        org.scottishtecharmy.soundscape.geoengine.journey.loadRoutePath(routeDao, routeId)
+                    }.getOrNull()
+                }
+            },
+            // Written before returning, so that the screen reads the new value straight back
+            onSetRouteChecked = { routeId, checked ->
+                kotlinx.coroutines.runBlocking { runCatching { routeDao.setRouteChecked(routeId, checked) } }
+            },
             onShareLocation = { desc, shareMessage ->
                 org.scottishtecharmy.soundscape.utils.shareLocation(context, shareMessage, desc)
             },
@@ -327,7 +339,9 @@ fun HomeScreen(
                 callbackScope.launch {
                     val route = runCatching { routeDao.getRouteWithMarkers(routeId) }.getOrNull()
                         ?: return@launch
-                    org.scottishtecharmy.soundscape.utils.shareRoute(context, route)
+                    // A saved journey goes with the path it was walked along, so it can be followed
+                    val path = runCatching { routeDao.getRouteWays(routeId) }.getOrDefault(emptyList())
+                    org.scottishtecharmy.soundscape.utils.shareRoute(context, route, path)
                 }
             },
             // Offline maps: the same shared OfflineMapManager as iOS.

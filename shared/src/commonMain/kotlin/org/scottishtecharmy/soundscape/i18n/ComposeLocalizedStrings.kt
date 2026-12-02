@@ -152,6 +152,8 @@ import org.scottishtecharmy.soundscape.resources.directions_name_branches_off_le
 import org.scottishtecharmy.soundscape.resources.directions_name_branches_off_right
 import org.scottishtecharmy.soundscape.resources.directions_leaving_route
 import org.scottishtecharmy.soundscape.resources.directions_back_on_route
+import org.scottishtecharmy.soundscape.resources.directions_route_certain_again
+import org.scottishtecharmy.soundscape.resources.directions_route_uncertain
 import org.scottishtecharmy.soundscape.resources.directions_on_route_offer
 import org.scottishtecharmy.soundscape.resources.directions_on_routes_offer
 import org.scottishtecharmy.soundscape.resources.path_surface_paved
@@ -183,6 +185,8 @@ import org.scottishtecharmy.soundscape.resources.journey_end
 import org.scottishtecharmy.soundscape.resources.journey_route_name
 import org.scottishtecharmy.soundscape.resources.journey_nothing_to_save
 import org.scottishtecharmy.soundscape.resources.journey_saved
+import org.scottishtecharmy.soundscape.resources.journey_saved_uncertain
+import org.scottishtecharmy.soundscape.resources.journey_saved_not_checked
 import org.scottishtecharmy.soundscape.resources.directions_name_goes_left
 import org.scottishtecharmy.soundscape.resources.directions_name_goes_right
 import org.scottishtecharmy.soundscape.resources.directions_near_name
@@ -322,6 +326,7 @@ class ComposeLocalizedStrings : LocalizedStrings {
         PluralKey.BytesFormatTb -> Res.plurals.bytes_format_tb
         PluralKey.BytesFormatTbA11y -> Res.plurals.bytes_format_tb_a11y
         PluralKey.JourneySaved -> Res.plurals.journey_saved
+        PluralKey.JourneySavedUncertain -> Res.plurals.journey_saved_uncertain
     }
 
     private fun resId(key: StringKey): StringResource = when (key) {
@@ -359,6 +364,8 @@ class ComposeLocalizedStrings : LocalizedStrings {
         StringKey.DirectionsNameBranchesOffRight -> Res.string.directions_name_branches_off_right
         StringKey.DirectionsLeavingRoute -> Res.string.directions_leaving_route
         StringKey.DirectionsBackOnRoute -> Res.string.directions_back_on_route
+        StringKey.DirectionsRouteUncertain -> Res.string.directions_route_uncertain
+        StringKey.DirectionsRouteCertainAgain -> Res.string.directions_route_certain_again
         StringKey.DirectionsOnRouteOffer -> Res.string.directions_on_route_offer
         StringKey.DirectionsOnRoutesOffer -> Res.string.directions_on_routes_offer
         StringKey.PathPaved -> Res.string.path_surface_paved
@@ -389,6 +396,7 @@ class ComposeLocalizedStrings : LocalizedStrings {
         StringKey.JourneyEnd -> Res.string.journey_end
         StringKey.JourneyRouteName -> Res.string.journey_route_name
         StringKey.JourneyNothingToSave -> Res.string.journey_nothing_to_save
+        StringKey.JourneySavedNotChecked -> Res.string.journey_saved_not_checked
         StringKey.NumberDecimalSeparator -> Res.string.number_decimal_separator
         StringKey.NumberDecimalSeparatorA11y -> Res.string.number_decimal_separator_a11y
         StringKey.RelativeClockDirection -> Res.string.relative_clock_direction

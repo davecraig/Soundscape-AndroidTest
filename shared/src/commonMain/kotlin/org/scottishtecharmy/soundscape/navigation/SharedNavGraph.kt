@@ -1,5 +1,6 @@
 package org.scottishtecharmy.soundscape.navigation
 
+import androidx.compose.runtime.mutableIntStateOf
 import org.scottishtecharmy.soundscape.components.LocationListActions
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.Composable
@@ -111,7 +112,7 @@ fun SharedNavHost(
             }
 
             is IncomingIntent.ImportRoute -> {
-                navStateHolder.setPendingImportRoute(intent.route)
+                navStateHolder.setPendingImportRoute(intent.route, intent.path)
                 navController.navigate(SharedRoutes.ADD_ROUTE)
             }
 
@@ -462,7 +463,7 @@ fun SharedNavHost(
                     holder.loadMarkers()
                     val pendingImport = navStateHolder.pendingImportRoute.value
                     if (pendingImport != null) {
-                        holder.initializeFromImport(pendingImport)
+                        holder.initializeFromImport(pendingImport, navStateHolder.pendingImportPath)
                         navStateHolder.setPendingImportRoute(null)
                     }
                 }
@@ -530,6 +531,10 @@ fun SharedNavHost(
                 val routeWaypoints = remember(routeDesc.databaseId, homeState.currentRouteData.routeData) {
                     callbacks.onLoadRoute(routeDesc.databaseId) ?: emptyList()
                 }
+                var routePathVersion by remember { mutableIntStateOf(0) }
+                val routePath = remember(routeDesc.databaseId, homeState.currentRouteData.routeData, routePathVersion) {
+                    callbacks.onLoadRoutePath(routeDesc.databaseId)
+                }
                 val isRoutePlaying =
                     homeState.currentRouteData.routeData?.route?.routeId == routeDesc.databaseId
                 SharedRouteDetailsScreen(
@@ -552,6 +557,11 @@ fun SharedNavHost(
                     onStopRoute = { callbacks.onRouteStop() },
                     onStartRouteHere = { callbacks.onTrimRoute(RouteEnd.START) },
                     onEndRouteHere = { callbacks.onTrimRoute(RouteEnd.END) },
+                    routePath = routePath,
+                    onCheckedChange = { checked ->
+                        callbacks.onSetRouteChecked(routeDesc.databaseId, checked)
+                        routePathVersion++
+                    },
                     onEditRoute = {
                         navStateHolder.navigateWithLocation(
                             navController, SharedRoutes.EDIT_ROUTE, routeDesc,

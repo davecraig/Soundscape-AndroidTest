@@ -191,7 +191,7 @@ private suspend fun matchRun(
             for ((index, stretch) in stretches.withIndex()) {
                 // The part of the chunk that is settled: up to the overlap with the next one, which
                 // the next grid matches again
-                val committed = stretch.filter { it.second < cut }
+                val committed = stretch.filter { it.pointIndex < cut }
                 if (committed.isEmpty()) continue
                 // Each stretch after the first was cut off from the one before: nothing in the
                 // network joined them, so neither does the turn detection
@@ -199,8 +199,8 @@ private suspend fun matchRun(
                 rewalk(committed, chunk, grid, strings, turnDetector, turns, path)
                 if (!last && index == stretches.lastIndex) {
                     // The Way the next grid's match starts from, so it carries on along it
-                    val atCut = stretch.lastOrNull { it.second <= cut } ?: committed.last()
-                    settled = StretchKey.of(atCut.first)
+                    val atCut = stretch.lastOrNull { it.pointIndex <= cut } ?: committed.last()
+                    settled = StretchKey.of(atCut.way)
                 }
             }
             settled
@@ -217,7 +217,7 @@ private suspend fun matchRun(
  * along the path and record each stretch of it. [chunk] gives the times.
  */
 private fun rewalk(
-    ways: List<Pair<Way, Int>>,
+    ways: List<MatchedWay>,
     chunk: List<JourneyEvent.TrackPoint>,
     grid: GridState,
     strings: LocalizedStrings?,
@@ -227,17 +227,17 @@ private fun rewalk(
 ) {
     val ruler = grid.ruler
     for ((index, entry) in ways.withIndex()) {
-        val (way, pointIndex) = entry
+        val (way, pointIndex, uncertain) = entry
         val line = way.geometry as? LineString ?: continue
         if (line.coordinates.size < 2) continue
         val startMillis = chunk[pointIndex.coerceIn(chunk.indices)].timestampMillis
-        val endMillis = ways.getOrNull(index + 1)?.second?.let { chunk[it.coerceIn(chunk.indices)].timestampMillis }
+        val endMillis = ways.getOrNull(index + 1)?.pointIndex?.let { chunk[it.coerceIn(chunk.indices)].timestampMillis }
             ?: chunk.last().timestampMillis
 
         // Which way along it: from the end it shares with the Way before, or towards the end it
         // shares with the Way after
-        val previous = ways.getOrNull(index - 1)?.first
-        val next = ways.getOrNull(index + 1)?.first
+        val previous = ways.getOrNull(index - 1)?.way
+        val next = ways.getOrNull(index + 1)?.way
         val forwards = when {
             previous != null -> way.intersections[WayEnd.START.id]?.let { it === way.doesIntersect(previous).first } ?: true
             next != null -> way.intersections[WayEnd.END.id]?.let { it === way.doesIntersect(next).first } ?: true
@@ -262,7 +262,7 @@ private fun rewalk(
             }
         }
 
-        way.asWayWalked(startMillis)?.let { path.add(it) }
+        way.asWayWalked(startMillis, uncertain)?.let { path.add(it) }
     }
 }
 
@@ -270,7 +270,7 @@ private fun rewalk(
  * This Way as a stretch of a saved path, walked along all its length - which is how a hindsight
  * match has it. Null for one with no OSM id: the zero-length Way that stitches tiles together.
  */
-internal fun Way.asWayWalked(timestampMillis: Long): JourneyEvent.WayWalked? {
+internal fun Way.asWayWalked(timestampMillis: Long, uncertain: Boolean = false): JourneyEvent.WayWalked? {
     if (osmId == 0L) return null
     val line = geometry as? LineString ?: return null
     if (line.coordinates.size < 2) return null
@@ -284,5 +284,6 @@ internal fun Way.asWayWalked(timestampMillis: Long): JourneyEvent.WayWalked? {
         wayName = name?.takeIf { name -> routes.none { it.personal && it.name == name } },
         walkedMetres = length,
         wayLength = length,
+        uncertain = uncertain,
     )
 }

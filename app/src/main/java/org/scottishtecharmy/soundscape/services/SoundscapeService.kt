@@ -1227,8 +1227,8 @@ class SoundscapeService : MediaSessionService(), GeoEngineListener, MediaControl
         val previous = _followedRouteFlow.value
         if (previous == route) return
         _followedRouteFlow.value = route
-        geoEngine.followRoute(route)
-        val text = runBlocking { followRouteAnnouncement(previous, route) } ?: return
+        val change = geoEngine.followRoute(route)
+        val text = runBlocking { followRouteAnnouncement(previous, route, change) } ?: return
         speak2dText(text, clearQueue = true)
     }
 

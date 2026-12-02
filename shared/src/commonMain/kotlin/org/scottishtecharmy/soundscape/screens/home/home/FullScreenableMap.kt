@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import org.scottishtecharmy.soundscape.database.local.model.RouteWithMarkers
+import org.scottishtecharmy.soundscape.geoengine.journey.RoutePathStretch
 import org.scottishtecharmy.soundscape.geojsonparser.geojson.LngLatAlt
 
 /**
@@ -47,6 +48,7 @@ class FullScreenableMap internal constructor(
                 userSymbolRotation = c.userSymbolRotation,
                 beaconLocation = c.beaconLocation,
                 routeData = c.routeData,
+                routePath = c.routePath,
                 currentBeaconWaypointIndex = c.currentBeaconWaypointIndex,
                 modifier = modifier,
                 onInteractionChanged = onInteractionChanged,
@@ -71,6 +73,7 @@ fun rememberFullScreenableMap(
     currentBeaconWaypointIndex: Int = 0,
     userLocationAccuracy: Float? = null,
     userHeadingAccuracy: Float? = null,
+    routePath: List<RoutePathStretch>? = null,
 ): FullScreenableMap {
     val content: State<MapContent> = rememberUpdatedState(
         MapContent(
@@ -82,6 +85,7 @@ fun rememberFullScreenableMap(
             currentBeaconWaypointIndex,
             userLocationAccuracy,
             userHeadingAccuracy,
+            routePath,
         )
     )
     return remember { FullScreenableMap(fullscreen = mutableStateOf(false), content = content) }
@@ -96,4 +100,5 @@ internal data class MapContent(
     val currentBeaconWaypointIndex: Int,
     val userLocationAccuracy: Float?,
     val userHeadingAccuracy: Float?,
+    val routePath: List<RoutePathStretch>?,
 )

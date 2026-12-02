@@ -43,6 +43,8 @@ class RouteTrimmerTest {
             RouteWayEntity(
                 routeId = 0, wayOrder = index, osmId = index + 1L, wayClass = "path", wayName = null,
                 geometry = encodeRouteWayGeometry(coordinates),
+                // The middle stretch is uncertain, which trimming has to keep
+                uncertain = index == 1,
             )
         }
         return dao.insertRouteWithJourneyMarkers(RouteEntity(name = "Journey to Tesco", description = ""), markers, ways)
@@ -72,6 +74,7 @@ class RouteTrimmerTest {
         assertEquals(listOf("Station Road", "Turn", "Shop", "Destination"), dao.names(id))
         assertEquals(listOf(2L, 3L), dao.wayIds(id))
         assertEquals(listOf(0, 1), dao.getAllRouteWaysFlow().first().filter { it.routeId == id }.map { it.wayOrder })
+        assertEquals(listOf(true, false), dao.getAllRouteWaysFlow().first().filter { it.routeId == id }.map { it.uncertain })
     }
 
     @Test

@@ -3,9 +3,12 @@ package org.scottishtecharmy.soundscape.utils
 import org.scottishtecharmy.soundscape.database.local.model.MARKER_SOURCE_JOURNEY
 import org.scottishtecharmy.soundscape.database.local.model.MarkerEntity
 import org.scottishtecharmy.soundscape.database.local.model.RouteEntity
+import org.scottishtecharmy.soundscape.database.local.model.RouteWayEntity
 import org.scottishtecharmy.soundscape.database.local.model.RouteWithMarkers
+import org.scottishtecharmy.soundscape.database.local.model.encodeRouteWayGeometry
 import org.scottishtecharmy.soundscape.geoengine.utils.gpx.GpxWaypoint
 import org.scottishtecharmy.soundscape.geoengine.utils.gpx.parseGpx
+import org.scottishtecharmy.soundscape.geojsonparser.geojson.LngLatAlt
 import org.scottishtecharmy.soundscape.logging.AppLog
 
 private val logger = AppLog.tag("gpx")
@@ -55,6 +58,9 @@ fun parseGpxFile(input: String): RouteWithMarkers? {
             RouteEntity(
                 name = parsedGpx.metadata.name,
                 description = parsedGpx.metadata.desc,
+                // Only with a path to have checked - see parseGpxPath
+                checked = GPX_KEYWORD_CHECKED in parsedGpx.metadata.keywords.split(' ', ',') &&
+                    parsedGpx.tracks.any { it.type?.startsWith(GPX_PATH_TYPE) == true },
             ),
             waypoints
         )
@@ -83,4 +89,42 @@ private fun GpxWaypoint.reverseDirection(): String? {
     val separator = type?.indexOf(GPX_TYPE_SEPARATOR) ?: -1
     if (separator < 0) return null
     return type?.substring(separator + GPX_TYPE_SEPARATOR.length)?.takeIf { it.isNotBlank() }
+}
+
+/**
+ * How Soundscape marks a saved journey's path in GPX - see generateGpxString. Each stretch is a
+ * track whose <type> is [GPX_PATH_TYPE], then its OSM id, its class and whether it's uncertain,
+ * separated by [GPX_TYPE_SEPARATOR]; its name, when it has one, is the track's. A route whose path
+ * has been checked has [GPX_KEYWORD_CHECKED] among its metadata's keywords. Other tools ignore all of
+ * this, and show the path as tracks.
+ */
+const val GPX_PATH_TYPE = "soundscape-path"
+const val GPX_KEYWORD_CHECKED = "soundscape-checked"
+
+/**
+ * The path a saved journey was walked along, as [generateGpxString] writes it into a GPX, with no
+ * route id yet; empty for a GPX that hasn't one.
+ */
+fun parseGpxPath(input: String): List<RouteWayEntity> = try {
+    parseGpx(input).tracks
+        .filter { it.type?.startsWith(GPX_PATH_TYPE) == true }
+        .mapNotNull { track ->
+            val coordinates = track.trackSegments.flatMap { it.trackPoints }
+                .map { LngLatAlt(it.longitude, it.latitude) }
+            if (coordinates.size < 2) return@mapNotNull null
+            val fields = track.type!!.split(GPX_TYPE_SEPARATOR)
+            RouteWayEntity(
+                routeId = 0,
+                wayOrder = 0,
+                osmId = fields.getOrNull(1)?.toLongOrNull() ?: 0L,
+                wayClass = fields.getOrNull(2)?.takeIf { it.isNotEmpty() },
+                wayName = track.trackName.takeIf { it.isNotEmpty() },
+                geometry = encodeRouteWayGeometry(coordinates),
+                uncertain = fields.getOrNull(3) == "1",
+            )
+        }
+        .mapIndexed { index, way -> way.copy(wayOrder = index) }
+} catch (e: Exception) {
+    logger.e(e) { "Exception whilst parsing the path in a GPX file" }
+    emptyList()
 }

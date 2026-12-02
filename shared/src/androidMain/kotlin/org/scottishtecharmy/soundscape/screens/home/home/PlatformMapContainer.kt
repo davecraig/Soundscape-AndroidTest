@@ -15,6 +15,7 @@ import androidx.compose.ui.platform.LocalView
 import org.maplibre.spatialk.geojson.Geometry
 import org.scottishtecharmy.soundscape.database.local.model.RouteWithMarkers
 import org.scottishtecharmy.soundscape.geoengine.MAX_ZOOM_LEVEL
+import org.scottishtecharmy.soundscape.geoengine.journey.RoutePathStretch
 import org.scottishtecharmy.soundscape.geoengine.utils.getXYTile
 import org.scottishtecharmy.soundscape.geojsonparser.geojson.LngLatAlt
 import org.scottishtecharmy.soundscape.mapstyle.AccessibleTheme
@@ -39,6 +40,7 @@ actual fun PlatformMapContainer(
     onBeaconLocationEdited: ((LngLatAlt) -> Unit)?,
     userLocationAccuracy: Float?,
     userHeadingAccuracy: Float?,
+    routePath: List<RoutePathStretch>?,
 ) {
     val context = LocalContext.current
 
@@ -121,6 +123,7 @@ actual fun PlatformMapContainer(
         userSymbolRotation = userSymbolRotation,
         beaconLocation = beaconLocation,
         routeData = routeData,
+        routePath = routePath,
         modifier = modifier,
         currentBeaconWaypointIndex = currentBeaconWaypointIndex,
         baseStyle = baseStyle,

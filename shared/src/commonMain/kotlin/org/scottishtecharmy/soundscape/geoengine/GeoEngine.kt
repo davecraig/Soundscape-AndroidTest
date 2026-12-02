@@ -17,6 +17,7 @@ import org.scottishtecharmy.soundscape.database.local.dao.RouteDao
 import org.scottishtecharmy.soundscape.geoengine.callouts.AutoCallout
 import org.scottishtecharmy.soundscape.geoengine.callouts.CalloutPoiSelection
 import org.scottishtecharmy.soundscape.geoengine.callouts.CalloutVerbosity
+import org.scottishtecharmy.soundscape.geoengine.callouts.JourneyFollowProgress
 import org.scottishtecharmy.soundscape.geoengine.callouts.PlacesToCallOut
 import org.scottishtecharmy.soundscape.geoengine.callouts.toPreference
 import org.scottishtecharmy.soundscape.geoengine.callouts.readCalloutVerbosity
@@ -90,6 +91,7 @@ import org.scottishtecharmy.soundscape.screens.home.data.LocationDescription
 import org.scottishtecharmy.soundscape.screens.onboarding.language.getAppLocale
 import org.scottishtecharmy.soundscape.screens.onboarding.language.getSystemLocale
 import org.scottishtecharmy.soundscape.screens.onboarding.language.supportedLanguages
+import org.scottishtecharmy.soundscape.services.FollowRouteChange
 import org.scottishtecharmy.soundscape.utils.Analytics
 import org.scottishtecharmy.soundscape.utils.process
 import kotlin.concurrent.Volatile
@@ -147,6 +149,7 @@ class GeoEngine {
     private var markerMonitoringJob: Job? = null
     private var personalRouteMonitoringJob: Job? = null
     private val personalRouteRepair = PersonalRouteRepair()
+    private val journeyFollowProgress = JourneyFollowProgress()
     // Where repaired saved journeys are written - see PersonalRouteRepair
     private var personalRouteDao: RouteDao? = null
 
@@ -606,8 +609,17 @@ class GeoEngine {
      * Follow [route], or stop following with null: every way on it is described as the route, and
      * leaving it is said - see GridState.followedRoute. Takes effect on the next location update.
      */
-    fun followRoute(route: FollowedRoute?) {
+    fun followRoute(route: FollowedRoute?): FollowRouteChange {
+        val previous = gridState.followedRoute
+        val index = gridState.personalRoutes
+        fun unchecked(key: Long?) = key != null && key < 0 && !index.isChecked(-key)
+        val previousFollowedAllTheWay = previous != null && unchecked(previous.key) &&
+            journeyFollowProgress.followedAllOf(previous.key, index.pathMetres(-previous.key, gridState.ruler))
         gridState.followedRoute = route
+        return FollowRouteChange(
+            unchecked = unchecked(route?.key),
+            previousFollowedAllTheWay = previousFollowedAllTheWay,
+        )
     }
 
     /** What the walking POI callouts may announce - see [CalloutPoiSelection]. */
@@ -830,12 +842,15 @@ class GeoEngine {
                                     val dao = personalRouteDao ?: return@let
                                     coroutineScope.launch {
                                         dao.replaceRouteWays(repair.routeId, repair.ways)
+                                        // Its path isn't the one anybody checked any more
+                                        dao.setRouteChecked(repair.routeId, false)
                                         logger.d {
                                             "Repaired saved journey ${repair.routeId}: " +
                                                 "${repair.ways.size} stretches"
                                         }
                                     }
                                 }
+                                journeyFollowProgress.update(gridState.followedRoute, asOfFix)
                             }
                         }
                     }

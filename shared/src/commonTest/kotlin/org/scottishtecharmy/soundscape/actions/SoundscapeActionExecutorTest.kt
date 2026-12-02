@@ -87,6 +87,7 @@ private class FakeRouteDao(
     override fun getAllRoutesFlow(): Flow<List<RouteEntity>> = unused()
     override suspend fun removeRoute(routeId: Long): Unit = unused()
     override suspend fun insertRouteWays(ways: List<RouteWayEntity>) {}
+    override suspend fun setRouteChecked(routeId: Long, checked: Boolean) {}
     override suspend fun deleteRouteWays(routeId: Long) {}
     override suspend fun deleteAllRouteWays() {}
     override fun getAllRouteWaysFlow(): Flow<List<RouteWayEntity>> = flowOf(emptyList())
@@ -444,8 +445,27 @@ class SoundscapeActionExecutorTest {
         val result = executor(service).execute(SoundscapeAction.SaveLastJourney)
 
         assertIs<ActionResult.Ok>(result)
-        assertEquals("JourneySaved(q=12, Journey to Milngavie, 12)", result.speech)
+        // A journey is never checked as it's saved, and says so
+        assertEquals("JourneySaved(q=12, Journey to Milngavie, 12) JourneySavedNotChecked()", result.speech)
         assertContentEquals(listOf("saveLastJourney"), service.calls)
+    }
+
+    @Test
+    fun saveLastJourney_saysHowManyPlacesTheJourneyIsntCertain() = runTest {
+        val service = FakeService()
+        service.journeySaveResult = JourneySaveResult.Saved(
+            routeId = 7,
+            name = "Journey to Milngavie",
+            waypointCount = 12,
+            distanceMetres = 1800.0,
+            destination = "Milngavie Station",
+            uncertainStretches = 2,
+        )
+
+        val result = executor(service).execute(SoundscapeAction.SaveLastJourney)
+
+        assertIs<ActionResult.Ok>(result)
+        assertEquals("JourneySaved(q=12, Journey to Milngavie, 12) JourneySavedUncertain(q=2, 2)", result.speech)
     }
 
     @Test
