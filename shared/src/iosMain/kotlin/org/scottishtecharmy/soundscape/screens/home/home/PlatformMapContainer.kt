@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import org.maplibre.spatialk.geojson.Geometry
 import org.scottishtecharmy.soundscape.database.local.model.RouteWithMarkers
+import org.scottishtecharmy.soundscape.geoengine.journey.RoutePathStretch
 import org.scottishtecharmy.soundscape.geojsonparser.geojson.LngLatAlt
 
 @Composable
@@ -22,6 +23,7 @@ actual fun PlatformMapContainer(
     onBeaconLocationEdited: ((LngLatAlt) -> Unit)?,
     userLocationAccuracy: Float?,
     userHeadingAccuracy: Float?,
+    routePath: List<RoutePathStretch>?,
 ) {
     IosMapContainerLibre(
         mapCenter = mapCenter,
@@ -30,6 +32,7 @@ actual fun PlatformMapContainer(
         userSymbolRotation = userSymbolRotation,
         beaconLocation = beaconLocation,
         routeData = routeData,
+        routePath = routePath,
         modifier = modifier,
         currentBeaconWaypointIndex = currentBeaconWaypointIndex,
         extractGeometry = extractGeometry,

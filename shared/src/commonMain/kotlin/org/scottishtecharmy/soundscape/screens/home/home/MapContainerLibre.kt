@@ -39,6 +39,7 @@ import org.maplibre.compose.expressions.dsl.format
 import org.maplibre.compose.expressions.dsl.image
 import org.maplibre.compose.expressions.dsl.span
 import org.maplibre.compose.expressions.dsl.textOffset
+import org.maplibre.compose.expressions.value.LineCap
 import org.maplibre.compose.expressions.value.SymbolAnchor
 import org.maplibre.compose.interaction.MapInteractions
 import org.maplibre.compose.layers.FillLayer
@@ -55,6 +56,7 @@ import org.maplibre.compose.util.DpPadding
 import org.maplibre.compose.util.MaplibreComposable
 import org.maplibre.spatialk.geojson.BoundingBox
 import org.maplibre.spatialk.geojson.Geometry
+import org.maplibre.spatialk.geojson.MultiLineString
 import org.maplibre.spatialk.geojson.MultiPolygon
 import org.maplibre.spatialk.geojson.Point
 import org.maplibre.spatialk.geojson.Polygon
@@ -63,6 +65,7 @@ import org.maplibre.spatialk.units.Bearing
 import org.maplibre.spatialk.units.extensions.degrees
 import org.maplibre.spatialk.units.extensions.meters
 import org.scottishtecharmy.soundscape.database.local.model.RouteWithMarkers
+import org.scottishtecharmy.soundscape.geoengine.journey.RoutePathStretch
 import org.scottishtecharmy.soundscape.geojsonparser.geojson.LngLatAlt
 import org.scottishtecharmy.soundscape.mapstyle.OfflineExtractTiles
 import org.scottishtecharmy.soundscape.platform.nativeMapRenderOptions
@@ -71,6 +74,12 @@ import org.scottishtecharmy.soundscape.resources.current_beacon_location_marker
 import org.scottishtecharmy.soundscape.resources.location_detail_exit_full_screen_hint
 import org.scottishtecharmy.soundscape.resources.location_detail_full_screen_hint
 import org.scottishtecharmy.soundscape.resources.location_marker
+
+/**
+ * The colour a saved path's uncertain stretches are drawn in - see RoutePath. Orange, which reads
+ * against the map's greens and greys in light and dark themes.
+ */
+private val UNCERTAIN_PATH_COLOR = Color(0xFFE8590C)
 
 @Composable
 fun FullScreenMapFab(
@@ -146,6 +155,7 @@ fun MapContainerLibre(
     onInteractionChanged: (Boolean) -> Unit = {},
     userLocationAccuracy: Float? = null,
     userHeadingAccuracy: Float? = null,
+    routePath: List<RoutePathStretch>? = null,
 ) {
     val extractBounds = remember(extractGeometry) { extractGeometry?.computeBounds() }
     val editingBeacon = onBeaconLocationEdited != null
@@ -205,6 +215,31 @@ fun MapContainerLibre(
             accuracyRadiusColor = USER_LOCATION_COLOR.copy(alpha = 0.15f),
             accuracyRadiusBorderColor = USER_LOCATION_COLOR,
         )
+
+        // A route's saved path, under its waypoints: the stretches it's sure of solid, and those
+        // where another path could nearly as well have been walked dashed in another colour, for
+        // someone checking it against the map - see RoutePath
+        if (!routePath.isNullOrEmpty()) {
+            for (uncertain in listOf(false, true)) {
+                val lines = routePath.filter { it.uncertain == uncertain }
+                if (lines.isEmpty()) continue
+                val pathSource = rememberGeoJsonSource(
+                    data = GeoJsonData.Features(
+                        MultiLineString(lines.map { line ->
+                            line.coordinates.map { Position(longitude = it.longitude, latitude = it.latitude) }
+                        })
+                    )
+                )
+                LineLayer(
+                    id = if (uncertain) "route-path-uncertain" else "route-path",
+                    source = pathSource,
+                    color = const(if (uncertain) UNCERTAIN_PATH_COLOR else primaryColor),
+                    width = const(if (uncertain) 5.dp else 4.dp),
+                    dasharray = const(if (uncertain) listOf(1.5f, 1f) else listOf(1f, 0f)),
+                    cap = const(LineCap.Round),
+                )
+            }
+        }
 
         if (routeData != null) {
             for ((index, waypoint) in routeData.markers.withIndex()) {

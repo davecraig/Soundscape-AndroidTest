@@ -146,7 +146,8 @@ class PersonalRouteRepair {
 fun detourWays(points: List<LngLatAlt>, tree: FeatureTree, ruler: CheapRuler): List<JourneyEvent.WayWalked>? {
     if (points.size < 2) return null
     val run = HindsightMatcher(tree, ruler).match(points).singleOrNull() ?: return null
-    return run.mapNotNull { (way, _) -> way.asWayWalked(0L) }.takeIf { it.isNotEmpty() }
+    // Uncertain whatever the match made of it: it was a detour, and nobody has checked it
+    return run.mapNotNull { it.way.asWayWalked(0L, uncertain = true) }.takeIf { it.isNotEmpty() }
 }
 
 /**
@@ -203,6 +204,7 @@ fun planPersonalRouteRepair(
             wayClass = segment.wayClass,
             wayName = segment.wayName,
             geometry = encodeRouteWayGeometry(segment.line.coordinates),
+            uncertain = segment.uncertain,
         )
     }
     val repaired = segments.subList(0, first + 1).map(kept) +
@@ -214,6 +216,7 @@ fun planPersonalRouteRepair(
                 wayClass = way.wayClass,
                 wayName = way.wayName,
                 geometry = encodeRouteWayGeometry(way.coordinates),
+                uncertain = way.uncertain,
             )
         } +
         segments.subList(last, segments.size).map(kept)

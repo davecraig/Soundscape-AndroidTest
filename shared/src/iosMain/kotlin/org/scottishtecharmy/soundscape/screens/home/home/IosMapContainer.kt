@@ -9,6 +9,7 @@ import org.maplibre.compose.style.BaseStyle
 import org.maplibre.spatialk.geojson.Geometry
 import org.scottishtecharmy.soundscape.database.local.model.RouteWithMarkers
 import org.scottishtecharmy.soundscape.geoengine.MAX_ZOOM_LEVEL
+import org.scottishtecharmy.soundscape.geoengine.journey.RoutePathStretch
 import org.scottishtecharmy.soundscape.geoengine.utils.getXYTile
 import org.scottishtecharmy.soundscape.geojsonparser.geojson.LngLatAlt
 import org.scottishtecharmy.soundscape.mapstyle.AccessibleTheme
@@ -88,6 +89,7 @@ fun IosMapContainerLibre(
     userSymbolRotation: Float,
     beaconLocation: LngLatAlt? = null,
     routeData: RouteWithMarkers? = null,
+    routePath: List<RoutePathStretch>? = null,
     modifier: Modifier = Modifier,
     currentBeaconWaypointIndex: Int = 0,
     extractGeometry: Geometry? = null,
@@ -107,6 +109,7 @@ fun IosMapContainerLibre(
         userSymbolRotation = userSymbolRotation,
         beaconLocation = beaconLocation,
         routeData = routeData,
+        routePath = routePath,
         modifier = modifier,
         currentBeaconWaypointIndex = currentBeaconWaypointIndex,
         baseStyle = baseStyle,

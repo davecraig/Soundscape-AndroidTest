@@ -51,6 +51,7 @@ private class FakeRouteDao(
     override fun getAllRoutesFlow(): Flow<List<RouteEntity>> = unused()
     override suspend fun removeRoute(routeId: Long): Unit = unused()
     override suspend fun insertRouteWays(ways: List<RouteWayEntity>) {}
+    override suspend fun setRouteChecked(routeId: Long, checked: Boolean) {}
     override suspend fun deleteRouteWays(routeId: Long) {}
     override suspend fun deleteAllRouteWays() {}
     override fun getAllRouteWaysFlow(): Flow<List<RouteWayEntity>> = flowOf(emptyList())

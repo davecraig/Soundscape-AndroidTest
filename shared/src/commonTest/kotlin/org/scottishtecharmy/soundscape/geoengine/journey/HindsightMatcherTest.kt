@@ -11,6 +11,7 @@ import org.scottishtecharmy.soundscape.geojsonparser.geojson.LineString
 import org.scottishtecharmy.soundscape.geojsonparser.geojson.LngLatAlt
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
  * The hindsight match on a small hand-built network shaped like the bottom of Buchanan Street in
@@ -80,7 +81,7 @@ class HindsightMatcherTest {
         return points + then
     }
 
-    private fun names(points: List<LngLatAlt>) = matcher().match(points).map { run -> run.map { it.first.name } }
+    private fun names(points: List<LngLatAlt>) = matcher().match(points).map { run -> run.map { it.way.name } }
 
     @Test
     fun theFootwayIsWhatLeadsToWhereTheWalkWent() {
@@ -145,5 +146,95 @@ class HindsightMatcherTest {
             null,
             detourWays(points, FeatureTree(FeatureCollection().apply { ways.forEach { addFeature(it) } }), ruler),
         )
+    }
+
+    // --- How certain the match is ---------------------------------------------------------
+
+    private fun uncertainty(points: List<LngLatAlt>) =
+        matcher().match(points).flatten().associate { it.way.name to it.uncertain }
+
+    @Test
+    fun theFootwayIsCertainWhenNothingElseLeadsWhereTheWalkWent() {
+        // The GPS was nearer the road, but only the footway reaches the south path: no doubt
+        val down = (50..150 step 10).map { at(-110.0 - it / 30.0, -it.toDouble()) }
+        val certainty = uncertainty(track(100.0, down))
+        assertEquals(false, certainty["footway"])
+        assertEquals(false, certainty["south path"])
+    }
+
+    @Test
+    fun twoParallelPathsToTheSamePlaceWithTheGpsBetweenThemAreUncertain() {
+        // A second way from the junction to the top of the south path, running 10m beside the
+        // footway: walked with the GPS halfway between, either could have been the one
+        val corner = node(-55.0, -30.0)
+        way("other footway", junction, corner, 5)
+        way("other footway", corner, pathTop, 6)
+        // South of the footway, towards the other one
+        val between = (10..100 step 10).map { x ->
+            val footway = -40.0 * x / 110.0
+            at(-x.toDouble(), footway - 4.0)
+        }
+        val down = (50..150 step 10).map { at(-110.0 - it / 30.0, -it.toDouble()) }
+        val chain = matcher().match(listOf(at(0.0, 30.0), at(0.0, 10.0)) + between + down).flatten()
+        val walked = chain.first { it.way.name == "footway" || it.way.name == "other footway" }
+        assertEquals(true, walked.uncertain, chain.map { "${it.way.name} ${it.uncertain}" }.toString())
+        assertEquals(false, chain.last().uncertain)
+    }
+
+    @Test
+    fun aLongWayNoPointWasNearIsUncertain() {
+        // The track jumps from Buchanan Street to the south path: the footway between is filled in,
+        // and over 40m long, so nobody saw it walked
+        val points = listOf(at(0.0, 60.0), at(0.0, 30.0), at(-112.0, -60.0), at(-113.0, -90.0))
+        assertEquals(true, uncertainty(points)["footway"])
+    }
+
+    /** A matcher over [extra] Ways alone, built with [way] like the rest. */
+    private fun matcherOf(extra: List<Way>) = HindsightMatcher(
+        FeatureTree(FeatureCollection().apply { extra.forEach { addFeature(it) } }),
+        ruler,
+    )
+
+    @Test
+    fun aShortCutWhereNoPathIsMappedMakesThePathsItWasForcedOntoUncertain() {
+        // A V of paths, and the walk straight across its mouth where nothing is mapped - as between
+        // waypoints 6 and 8 of mugdock-whw.gpx. The match has to go down one arm and up the other
+        // and nothing else nearby could be an alternative, so only the detour says it's unsure.
+        ways.clear()
+        val east = node(80.0, 200.0)
+        val left = node(0.0, 200.0)
+        val apex = node(-30.0, 160.0)
+        val right = node(-60.0, 200.0)
+        val west = node(-160.0, 200.0)
+        way("approach", east, left, 11)
+        way("down", left, apex, 12)
+        way("up", apex, right, 13)
+        way("on", right, west, 14)
+        val across = (70 downTo -150 step 10).map { at(it.toDouble(), 200.0) }
+        val chain = matcherOf(ways.toList()).match(across).flatten()
+        val certainty = chain.associate { it.way.name to it.uncertain }
+        assertEquals(true, certainty["down"], chain.map { "${it.way.name} ${it.uncertain}" }.toString())
+        assertEquals(true, certainty["up"])
+        assertEquals(false, certainty["approach"])
+        assertEquals(false, certainty["on"])
+    }
+
+    @Test
+    fun wanderingOffThePathAndBackNearAnotherIsNotUncertain() {
+        // Along a path, with a loop off it to the south and back - as at stretch 47 of
+        // mugdock-whw.gpx - near a side path the walk never took further
+        ways.clear()
+        val east = node(150.0, 300.0)
+        val junction = node(0.0, 300.0)
+        val west = node(-150.0, 300.0)
+        way("main east", east, junction, 21)
+        way("main west", junction, west, 22)
+        way("side path", junction, node(-60.0, 220.0), 23)
+        val walk = (140 downTo 30 step 10).map { at(it.toDouble(), 300.0) } +
+            listOf(at(20.0, 290.0), at(10.0, 280.0), at(0.0, 275.0), at(-10.0, 275.0), at(-15.0, 285.0), at(-15.0, 295.0)) +
+            (-20 downTo -140 step 10).map { at(it.toDouble(), 300.0) }
+        val chain = matcherOf(ways.toList()).match(walk).flatten()
+        assertEquals(listOf("main east", "main west"), chain.map { it.way.name })
+        assertTrue(chain.none { it.uncertain }, chain.map { "${it.way.name} ${it.uncertain}" }.toString())
     }
 }

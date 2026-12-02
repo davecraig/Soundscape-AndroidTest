@@ -6,6 +6,7 @@ import android.net.Uri
 import android.provider.Settings
 import androidx.core.content.FileProvider.getUriForFile
 import org.scottishtecharmy.soundscape.MainActivity
+import org.scottishtecharmy.soundscape.database.local.model.RouteWayEntity
 import org.scottishtecharmy.soundscape.database.local.model.RouteWithMarkers
 import org.scottishtecharmy.soundscape.screens.home.data.LocationDescription
 import java.io.File
@@ -37,12 +38,12 @@ fun shareLocation(context: Context, message: String, locationDescription: Locati
     context.startActivity(Intent.createChooser(sendIntent, null))
 }
 
-fun shareRoute(context: Context, route: RouteWithMarkers) {
+fun shareRoute(context: Context, route: RouteWithMarkers, path: List<RouteWayEntity> = emptyList()) {
     val routeStorageDir = File("${context.filesDir}/route/").apply { if (!exists()) mkdirs() }
     val timeStamp = SimpleDateFormat("yyyyMMdd_HHmm", Locale.US).format(Date())
     val safeName = route.route.name.replace(Regex("[/\\\\:*?\"<>|\\x00]"), "_").take(100)
     val outputFile = File(routeStorageDir, "soundscape-route-$safeName-$timeStamp.json")
-    outputFile.writeText(routeToShareJson(route))
+    outputFile.writeText(routeToShareJson(route, path))
     val uri: Uri = getUriForFile(context, "${context.packageName}.provider", outputFile)
     (context as MainActivity).shareRoute(uri)
 }

@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import org.scottishtecharmy.soundscape.database.local.model.RouteWayEntity
 import org.scottishtecharmy.soundscape.database.local.model.RouteWithMarkers
 import org.scottishtecharmy.soundscape.geojsonparser.geojson.LngLatAlt
 import org.scottishtecharmy.soundscape.screens.home.data.LocationDescription
@@ -82,9 +83,14 @@ class NavigationStateHolder {
         }
     }
 
-    fun setPendingImportRoute(route: RouteWithMarkers?) {
+    fun setPendingImportRoute(route: RouteWithMarkers?, path: List<RouteWayEntity> = emptyList()) {
+        pendingImportPath = path
         _pendingImportRoute.value = route
     }
+
+    /** The path that came with [pendingImportRoute], for a saved journey - see IncomingIntent.ImportRoute. */
+    var pendingImportPath: List<RouteWayEntity> = emptyList()
+        private set
 
     /**
      * Drop entries that aren't on the back stack any more. Call from a

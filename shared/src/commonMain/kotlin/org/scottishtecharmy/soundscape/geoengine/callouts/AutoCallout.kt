@@ -1405,6 +1405,7 @@ class AutoCallout(
     }
 
     private val followedRouteTracker = FollowedRouteTracker()
+    private val uncertainStretchTracker = UncertainStretchTracker()
     private val routeOfferTracker = RouteOfferTracker()
 
     /**
@@ -1464,6 +1465,42 @@ class AutoCallout(
                 localized?.get(StringKey.DirectionsLeavingRoute, route!!.name) ?: "Leaving ${route!!.name}"
             FollowedRouteTracker.Change.BACK ->
                 localized?.get(StringKey.DirectionsBackOnRoute, route!!.name) ?: "Back on ${route!!.name}"
+        }
+        return TrackedCallout(
+            userGeometry,
+            trackedText = text,
+            location = userGeometry.location,
+            positionedStrings = listOf(
+                PositionedString(
+                    text = text,
+                    location = userGeometry.location,
+                    type = AudioType.STANDARD
+                )
+            ),
+            isPoint = true,
+            isGeneric = false,
+        )
+    }
+
+    /**
+     * "Journey to Tesco isn't certain from here, so take care" and "Journey to Tesco is certain
+     * again" for a user following one of their saved journeys - see UncertainStretchTracker.
+     */
+    private fun buildCalloutForUncertainStretch(
+        userGeometry: UserGeometry,
+        gridState: GridState
+    ): TrackedCallout? {
+        val route = gridState.followedRoute
+        val change = uncertainStretchTracker.update(
+            route, userGeometry.location, userGeometry.mapMatchedWay, gridState.ruler
+        ) ?: return null
+        val text = when (change) {
+            UncertainStretchTracker.Change.ENTERED ->
+                localized?.get(StringKey.DirectionsRouteUncertain, route!!.name)
+                    ?: "${route!!.name} isn't certain from here, so take care"
+            UncertainStretchTracker.Change.CLEARED ->
+                localized?.get(StringKey.DirectionsRouteCertainAgain, route!!.name)
+                    ?: "${route!!.name} is certain again"
         }
         return TrackedCallout(
             userGeometry,
@@ -1860,9 +1897,16 @@ class AutoCallout(
                     // computed outside the vehicle/pedestrian split below and merged onto whatever
                     // else this update produced.
                     val tunnelCallout = buildCalloutForTunnel(userGeometry, gridState)
-                    // On every update, so it keeps count of how far the user has walked off the route
-                    val followedRouteCallout = buildCalloutForFollowedRoute(userGeometry, gridState)
-                        ?: buildCalloutForRouteOffer(userGeometry, gridState)
+                    // On every update, so it keeps count of how far the user has walked off the route,
+                    // and along a stretch of it that is or isn't certain
+                    val leftOrBack = buildCalloutForFollowedRoute(userGeometry, gridState)
+                    val certainty = buildCalloutForUncertainStretch(userGeometry, gridState)
+                    val followedRouteCallout = when {
+                        leftOrBack != null && certainty != null -> leftOrBack.also {
+                            it.positionedStrings = it.positionedStrings + certainty.positionedStrings
+                        }
+                        else -> leftOrBack ?: certainty ?: buildCalloutForRouteOffer(userGeometry, gridState)
+                    }
                     // buildCalloutForRoadSense builds a callout for travel that's faster than
                     // walking
                     val roadSenseCallout =

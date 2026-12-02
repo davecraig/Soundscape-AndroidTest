@@ -56,7 +56,7 @@ internal class FakeRouteDao : RouteDao {
 
     override suspend fun insertRoute(route: RouteEntity): Long {
         val id = if (route.routeId != 0L) route.routeId else nextRouteId++
-        val stored = RouteEntity(id, route.name, route.description)
+        val stored = RouteEntity(id, route.name, route.description, route.checked)
         // Room's REPLACE is a delete and an insert, and the delete cascades: replacing a route
         // takes its cross references with it. Editing a route relies on that.
         if (routesFlow.value.any { it.routeId == id }) crossRefs.removeAll { it.routeId == id }
@@ -91,6 +91,16 @@ internal class FakeRouteDao : RouteDao {
     override suspend fun removeRoute(routeId: Long) {
         routesFlow.value = routesFlow.value.filterNot { it.routeId == routeId }
         crossRefs.removeAll { it.routeId == routeId }
+    }
+
+    override suspend fun setRouteChecked(routeId: Long, checked: Boolean) {
+        val updated = routesFlow.value.map {
+            if (it.routeId == routeId) RouteEntity(it.routeId, it.name, it.description, checked) else it
+        }
+        // RouteEntity.equals leaves `checked` out, so to a StateFlow the updated list equals the
+        // old one and the assignment would be dropped as no change. Room has no such trouble.
+        routesFlow.value = emptyList()
+        routesFlow.value = updated
     }
 
     override suspend fun insertRouteWays(ways: List<RouteWayEntity>) {

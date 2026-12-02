@@ -48,6 +48,8 @@ enum class GpxLocationStream {
 data class GpxMetadata(
     val name: String = "",
     val desc: String = "",
+    /** GPX's <keywords>, where Soundscape says a route's path has been checked - see generateGpxString. */
+    val keywords: String = "",
 )
 
 data class GpxWaypoint(
@@ -74,6 +76,8 @@ data class GpxRoute(
 data class GpxTrack(
     val trackName: String = "",
     val trackSegments: List<GpxTrackSegment> = emptyList(),
+    /** GPX's <type>, which marks a stretch of a saved journey's path - see generateGpxString. */
+    val type: String? = null,
 )
 
 data class GpxTrackSegment(

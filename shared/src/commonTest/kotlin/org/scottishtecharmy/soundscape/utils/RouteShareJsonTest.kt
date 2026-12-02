@@ -4,6 +4,9 @@ import org.scottishtecharmy.soundscape.database.local.model.MARKER_SOURCE_JOURNE
 import org.scottishtecharmy.soundscape.database.local.model.MarkerEntity
 import org.scottishtecharmy.soundscape.database.local.model.RouteEntity
 import org.scottishtecharmy.soundscape.database.local.model.RouteWithMarkers
+import org.scottishtecharmy.soundscape.geojsonparser.geojson.LngLatAlt
+import org.scottishtecharmy.soundscape.database.local.model.encodeRouteWayGeometry
+import org.scottishtecharmy.soundscape.database.local.model.RouteWayEntity
 import org.scottishtecharmy.soundscape.intents.IntentParser
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.double
@@ -185,5 +188,45 @@ class RouteShareJsonTest {
         val root = Json.parseToJsonElement(json).jsonObject
 
         assertEquals("C:\\Users\\test", root["routeDescription"]!!.jsonPrimitive.content)
+    }
+
+    // ----- a saved journey's path -----
+
+    private val path = listOf(
+        RouteWayEntity(
+            routeId = 1, wayOrder = 0, osmId = 12_982_698_702L, wayClass = "footway", wayName = null,
+            geometry = encodeRouteWayGeometry(listOf(LngLatAlt(-4.3144, 55.9403), LngLatAlt(-4.3146, 55.9402))),
+        ),
+        RouteWayEntity(
+            routeId = 1, wayOrder = 1, osmId = 18_132L, wayClass = "secondary", wayName = "Woodburn Way",
+            geometry = encodeRouteWayGeometry(listOf(LngLatAlt(-4.3146, 55.9402), LngLatAlt(-4.3150, 55.9400))),
+            uncertain = true,
+        ),
+    )
+
+    @Test
+    fun aSharedJourneyKeepsItsPathAndWhetherItWasChecked() {
+        val route = RouteWithMarkers(
+            RouteEntity(routeId = 1, name = "Journey to Tesco", description = "", checked = true),
+            listOf(marker(5, "Start", -4.3144, 55.9403), marker(6, "End", -4.3150, 55.9400)),
+        )
+        val imported = IntentParser.parseRouteJson(routeToShareJson(route, path))!!
+        assertTrue(imported.route.route.checked)
+        assertEquals(listOf(12_982_698_702L, 18_132L), imported.path.map { it.osmId })
+        assertEquals(listOf(false, true), imported.path.map { it.uncertain })
+        assertEquals(listOf(null, "Woodburn Way"), imported.path.map { it.wayName })
+        assertEquals(path.map { it.geometry }, imported.path.map { it.geometry })
+    }
+
+    @Test
+    fun aRouteSharedWithoutAPathIsntChecked() {
+        // As from iOS Soundscape, or an older version of this app: nothing to have checked
+        val route = RouteWithMarkers(
+            RouteEntity(routeId = 1, name = "To the park", description = "", checked = true),
+            listOf(marker(5, "Home", -4.3, 55.9), marker(6, "Park", -4.31, 55.91)),
+        )
+        val imported = IntentParser.parseRouteJson(routeToShareJson(route))!!
+        assertTrue(imported.path.isEmpty())
+        assertEquals(false, imported.route.route.checked)
     }
 }

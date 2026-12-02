@@ -1,5 +1,6 @@
 package org.scottishtecharmy.soundscape.utils
 
+import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -10,9 +11,12 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import org.scottishtecharmy.soundscape.database.local.dao.RouteDao
+import org.scottishtecharmy.soundscape.database.local.dao.getRouteWays
 import org.scottishtecharmy.soundscape.database.local.model.MarkerEntity
 import org.scottishtecharmy.soundscape.database.local.model.RouteEntity
+import org.scottishtecharmy.soundscape.database.local.model.RouteWayEntity
 import org.scottishtecharmy.soundscape.database.local.model.RouteWithMarkers
+import org.scottishtecharmy.soundscape.database.local.model.decodeRouteWayGeometry
 
 /**
  * The user's whole marker and route library as a set of GPX documents: one per route, plus one
@@ -37,6 +41,7 @@ const val GPX_TYPE_SEPARATOR = "|"
 suspend fun buildMarkersAndRoutesArchive(dao: RouteDao): List<NamedGpx> {
     val routes = dao.getAllRoutesWithMarkers()
     val markers = dao.getUserMarkers()
+    val paths = dao.getAllRouteWaysFlow().first().groupBy { it.routeId }
     val allMarkersRoute = RouteWithMarkers(
         route = RouteEntity(0, GLOBAL_MARKERS_FILE_ROOT, ""),
         markers = markers,
@@ -46,7 +51,7 @@ suspend fun buildMarkersAndRoutesArchive(dao: RouteDao): List<NamedGpx> {
     val usedNames = mutableMapOf<String, Int>()
     files += namedGpxFor(allMarkersRoute, usedNames)
     for (route in routes) {
-        files += namedGpxFor(route, usedNames)
+        files += namedGpxFor(route, usedNames, paths[route.route.routeId].orEmpty().sortedBy { it.wayOrder })
     }
     return files
 }
@@ -92,8 +97,14 @@ suspend fun restoreMarkersAndRoutesArchive(files: List<NamedGpx>, dao: RouteDao)
             val newRoute = RouteEntity(
                 name = parsed.route.name,
                 description = parsed.route.description,
+                checked = parsed.route.checked,
             )
-            dao.insertRouteWithNewMarkers(newRoute, parsed.markers)
+            val routeId = dao.insertRouteWithNewMarkers(newRoute, parsed.markers)
+            // A saved journey's path comes with it, unless the route was already here
+            val path = parseGpxPath(file.content)
+            if (path.isNotEmpty() && dao.getRouteWays(routeId).isEmpty()) {
+                dao.insertRouteWays(path.map { it.copy(routeId = routeId) })
+            }
             if (parsed.markers.isNotEmpty()) restored += 1
         }
     }
@@ -103,6 +114,7 @@ suspend fun restoreMarkersAndRoutesArchive(files: List<NamedGpx>, dao: RouteDao)
 private fun namedGpxFor(
     route: RouteWithMarkers,
     usedNames: MutableMap<String, Int>,
+    path: List<RouteWayEntity> = emptyList(),
 ): NamedGpx {
     var fileRoot = sanitizeFilename(route.route.name)
     val current = usedNames[fileRoot]
@@ -112,15 +124,16 @@ private fun namedGpxFor(
         usedNames[fileRoot] = current + 1
         fileRoot = "${fileRoot}_${current + 1}"
     }
-    return NamedGpx(filename = "$fileRoot.gpx", content = generateGpxString(route))
+    return NamedGpx(filename = "$fileRoot.gpx", content = generateGpxString(route, path))
 }
 
-internal fun generateGpxString(route: RouteWithMarkers): String = buildString {
+internal fun generateGpxString(route: RouteWithMarkers, path: List<RouteWayEntity> = emptyList()): String = buildString {
     append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n")
     append("<gpx version=\"1.1\" creator=\"Soundscape\">\n")
     append("  <metadata>\n")
     append("    <name>${escapeXml(route.route.name)}</name>\n")
     append("    <desc>${escapeXml(route.route.description)}</desc>\n")
+    if (path.isNotEmpty() && route.route.checked) append("    <keywords>$GPX_KEYWORD_CHECKED</keywords>\n")
     append("  </metadata>\n")
     for (marker in route.markers) {
         append("      <wpt lat=\"${marker.latitude}\" lon=\"${marker.longitude}\">\n")
@@ -138,6 +151,20 @@ internal fun generateGpxString(route: RouteWithMarkers): String = buildString {
             append("        <type>${escapeXml(type)}</type>\n")
         }
         append("      </wpt>\n")
+    }
+    // The path a saved journey was walked along, a track per stretch - see GPX_PATH_TYPE
+    for (way in path) {
+        append("  <trk>\n")
+        way.wayName?.let { append("    <name>${escapeXml(it)}</name>\n") }
+        val type = listOf(GPX_PATH_TYPE, way.osmId.toString(), way.wayClass ?: "", if (way.uncertain) "1" else "0")
+            .joinToString(GPX_TYPE_SEPARATOR)
+        append("    <type>${escapeXml(type)}</type>\n")
+        append("    <trkseg>\n")
+        for (point in decodeRouteWayGeometry(way.geometry)) {
+            append("      <trkpt lat=\"${point.latitude}\" lon=\"${point.longitude}\"></trkpt>\n")
+        }
+        append("    </trkseg>\n")
+        append("  </trk>\n")
     }
     append("</gpx>")
 }

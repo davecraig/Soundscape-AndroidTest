@@ -55,14 +55,16 @@ class PersonalRouteSegment(
     val wayClass: String?,
     val wayName: String?,
     val line: LineString,
+    /** As saved - see RouteWayEntity.uncertain. Whether it still counts depends on the route being checked. */
+    val uncertain: Boolean = false,
 ) {
     /** The route as a Way carries it, alongside the OSM relations it's on. */
     val route = personalRoute(routeId, routeName)
 }
 
 /** A saved journey as an [OsmRoute] - see [OsmRoute.personal]. */
-fun personalRoute(routeId: Long, name: String) =
-    OsmRoute(id = -routeId, type = "foot", name = name, personal = true)
+fun personalRoute(routeId: Long, name: String, uncertain: Boolean = false) =
+    OsmRoute(id = -routeId, type = "foot", name = name, personal = true, uncertain = uncertain)
 
 /**
  * The paths of the user's saved journeys, for attaching them to the Ways they were walked along as
@@ -80,7 +82,11 @@ fun personalRoute(routeId: Long, name: String) =
  * Immutable: a change to the saved routes makes a new index, which GridState takes as a reason to
  * rebuild the grid.
  */
-class PersonalRouteIndex(val segments: List<PersonalRouteSegment>) {
+class PersonalRouteIndex(
+    val segments: List<PersonalRouteSegment>,
+    /** The routes someone has checked - see RouteEntity.checked. */
+    private val checkedRoutes: Set<Long> = emptySet(),
+) {
 
     private val byOsmId = segments.groupBy { it.osmId }
     private val byCell = HashMap<Long, MutableList<PersonalRouteSegment>>()
@@ -95,6 +101,17 @@ class PersonalRouteIndex(val segments: List<PersonalRouteSegment>) {
 
     val isEmpty: Boolean
         get() = segments.isEmpty()
+
+    /** Whether someone has checked [routeId]'s path - see RouteEntity.checked. */
+    fun isChecked(routeId: Long): Boolean = routeId in checkedRoutes
+
+    /** How long [routeId]'s saved path is, in metres. */
+    fun pathMetres(routeId: Long, ruler: Ruler): Double =
+        segments.filter { it.routeId == routeId }.sumOf { ruler.lineLength(it.line) }
+
+    /** Whether [segment] still counts as uncertain: it was saved so, and its route isn't checked. */
+    fun isUncertain(segment: PersonalRouteSegment): Boolean =
+        segment.uncertain && segment.routeId !in checkedRoutes
 
     /** The segments of one route, in the order they were walked. */
     fun segmentsOf(routeId: Long): List<PersonalRouteSegment> =
@@ -166,7 +183,11 @@ class PersonalRouteIndex(val segments: List<PersonalRouteSegment>) {
             for ((segment, how) in found) {
                 if (matchedBy[segment] != PersonalRouteMatch.BY_ID) matchedBy[segment] = how
             }
-            val routes = found.map { it.first.route }.distinctBy { it.id }
+            // Uncertain on this Way if any stretch of the route it lies along is
+            val routes = found.groupBy { it.first.routeId }.map { (_, matches) ->
+                val segment = matches.first().first
+                personalRoute(segment.routeId, segment.routeName, matches.any { isUncertain(it.first) })
+            }
             if (routes.isEmpty()) continue
             way.routes = way.routes + routes
             val followed = routes.firstOrNull { it.followKey == followedRoute } ?: continue
@@ -267,8 +288,9 @@ class PersonalRouteIndex(val segments: List<PersonalRouteSegment>) {
         /** From the database: the saved routes, for their names, and the paths they were walked along. */
         fun from(routes: List<RouteEntity>, ways: List<RouteWayEntity>): PersonalRouteIndex {
             val names = routes.associate { it.routeId to it.name }
+            val checked = routes.filter { it.checked }.map { it.routeId }.toSet()
             return PersonalRouteIndex(
-                ways.mapNotNull { way ->
+                segments = ways.mapNotNull { way ->
                     val name = names[way.routeId] ?: return@mapNotNull null
                     val coordinates = decodeRouteWayGeometry(way.geometry)
                     if (coordinates.size < 2) return@mapNotNull null
@@ -280,8 +302,10 @@ class PersonalRouteIndex(val segments: List<PersonalRouteSegment>) {
                         wayClass = way.wayClass,
                         wayName = way.wayName,
                         line = LineString(*coordinates.toTypedArray()),
+                        uncertain = way.uncertain,
                     )
-                }
+                },
+                checkedRoutes = checked,
             )
         }
     }

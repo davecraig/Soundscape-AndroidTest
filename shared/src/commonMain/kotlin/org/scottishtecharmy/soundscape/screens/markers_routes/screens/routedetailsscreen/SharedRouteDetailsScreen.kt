@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
@@ -25,6 +26,7 @@ import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -34,6 +36,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.scottishtecharmy.soundscape.components.EnabledFunction
 import org.scottishtecharmy.soundscape.components.LocationItem
@@ -41,6 +45,7 @@ import org.scottishtecharmy.soundscape.components.LocationItemDecoration
 import org.scottishtecharmy.soundscape.database.local.model.MarkerEntity
 import org.scottishtecharmy.soundscape.database.local.model.RouteEntity
 import org.scottishtecharmy.soundscape.database.local.model.RouteWithMarkers
+import org.scottishtecharmy.soundscape.geoengine.journey.RoutePath
 import org.scottishtecharmy.soundscape.geojsonparser.geojson.LngLatAlt
 import org.scottishtecharmy.soundscape.preferences.PreferenceDefaults
 import org.scottishtecharmy.soundscape.preferences.PreferenceKeys
@@ -61,6 +66,9 @@ import org.scottishtecharmy.soundscape.resources.route_detail_action_start_route
 import org.scottishtecharmy.soundscape.resources.route_detail_action_start_route_reverse_hint
 import org.scottishtecharmy.soundscape.resources.route_detail_action_stop_route
 import org.scottishtecharmy.soundscape.resources.route_detail_action_stop_route_hint
+import org.scottishtecharmy.soundscape.resources.route_detail_checked
+import org.scottishtecharmy.soundscape.resources.route_detail_not_checked
+import org.scottishtecharmy.soundscape.resources.route_detail_uncertain_stretches
 import org.scottishtecharmy.soundscape.resources.route_not_found
 import org.scottishtecharmy.soundscape.resources.share_title
 import org.scottishtecharmy.soundscape.resources.waypoint_title
@@ -88,6 +96,10 @@ fun SharedRouteDetailsScreen(
     onEditRoute: () -> Unit,
     // While it plays, make the route start or end where the user is standing - see trimRoute
     onStartRouteHere: (() -> Unit)? = null,
+    // The path a saved journey was walked along and whether it's been checked - see RoutePath.
+    // Null for a route made by hand, which has neither.
+    routePath: RoutePath? = null,
+    onCheckedChange: ((Boolean) -> Unit)? = null,
     onEndRouteHere: (() -> Unit)? = null,
     onShareRoute: (() -> Unit)? = null,
     /**
@@ -124,6 +136,7 @@ fun SharedRouteDetailsScreen(
         userSymbolRotation = heading,
         beaconLocation = null,
         routeData = routeWithMarkers,
+        routePath = routePath?.stretches,
     )
     val fullscreenMap = map.fullscreen
     var mapInteracting by remember { mutableStateOf(false) }
@@ -187,6 +200,9 @@ fun SharedRouteDetailsScreen(
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
+                            }
+                            if (routePath != null) {
+                                JourneyCheckedRow(routePath, onCheckedChange)
                             }
                         }
                     }
@@ -316,6 +332,57 @@ fun SharedRouteDetailsScreen(
                     }
                 }
             }
+        }
+    }
+}
+
+/**
+ * Whether a saved journey has been checked, and the switch to say so. Until it's on, the screen says
+ * the path may not be the one walked, and how many stretches are uncertain - drawn dashed on the map
+ * for someone checking it there. See RouteEntity.checked.
+ */
+@Composable
+private fun JourneyCheckedRow(routePath: RoutePath, onCheckedChange: ((Boolean) -> Unit)?) {
+    if (!routePath.checked) {
+        Text(
+            text = stringResource(Res.string.route_detail_not_checked),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(top = spacing.extraSmall),
+        )
+        if (routePath.uncertainStretches > 0) {
+            Text(
+                text = pluralStringResource(
+                    Res.plurals.route_detail_uncertain_stretches,
+                    routePath.uncertainStretches,
+                    routePath.uncertainStretches,
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+    }
+    if (onCheckedChange != null) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("routeDetailsChecked")
+                .toggleable(
+                    value = routePath.checked,
+                    role = Role.Switch,
+                    onValueChange = onCheckedChange,
+                )
+                .padding(vertical = spacing.extraSmall),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = stringResource(Res.string.route_detail_checked),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            // The row is the control, for one touch target and one thing for a screen reader to say
+            Switch(checked = routePath.checked, onCheckedChange = null)
         }
     }
 }

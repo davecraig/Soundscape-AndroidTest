@@ -169,11 +169,13 @@ private fun buildGpx(tokens: List<XmlToken>): GpxData {
 private fun readMetadata(reader: TokenReader): GpxMetadata {
     var name = ""
     var desc = ""
+    var keywords = ""
     while (reader.hasNext()) {
         when (val t = reader.next()) {
             is XmlToken.StartTag -> when (t.localName) {
                 "name" -> name = reader.readTextContent("name")
                 "desc" -> desc = reader.readTextContent("desc")
+                "keywords" -> keywords = reader.readTextContent("keywords")
                 else -> reader.skipToEndTag(t.localName)
             }
 
@@ -181,7 +183,7 @@ private fun readMetadata(reader: TokenReader): GpxMetadata {
             is XmlToken.Text -> {}
         }
     }
-    return GpxMetadata(name, desc)
+    return GpxMetadata(name, desc, keywords)
 }
 
 private fun readWaypoint(
@@ -235,11 +237,13 @@ private fun readRoute(reader: TokenReader): GpxRoute {
 
 private fun readTrack(reader: TokenReader): GpxTrack {
     var name = ""
+    var type: String? = null
     val segments = mutableListOf<GpxTrackSegment>()
     while (reader.hasNext()) {
         when (val t = reader.next()) {
             is XmlToken.StartTag -> when (t.localName) {
                 "name" -> name = reader.readTextContent("name")
+                "type" -> type = reader.readTextContent("type")
                 "trkseg" -> segments.add(readTrackSegment(reader))
                 else -> reader.skipToEndTag(t.localName)
             }
@@ -248,7 +252,7 @@ private fun readTrack(reader: TokenReader): GpxTrack {
             is XmlToken.Text -> {}
         }
     }
-    return GpxTrack(name, segments)
+    return GpxTrack(name, segments, type)
 }
 
 private fun readTrackSegment(reader: TokenReader): GpxTrackSegment {

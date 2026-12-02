@@ -116,6 +116,11 @@ sealed class JourneyEvent {
         val wayLength: Double,
         /** Whether this was ridden rather than walked - see [Alighting]. */
         val inVehicle: Boolean = false,
+        /**
+         * Whether another path could nearly as well have been walked here - see
+         * HindsightMatcher.match. Only a hindsight match says so; live recording leaves it false.
+         */
+        val uncertain: Boolean = false,
     ) : JourneyEvent() {
         /**
          * Whether this Way was walked along rather than only touched - see WAY_WALKED_MIN_METRES.
