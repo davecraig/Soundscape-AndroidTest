@@ -75,9 +75,20 @@ class JourneySaverTest {
     fun saysSoWhenThereIsNoJourneyToSave() = runTest {
         assertIs<JourneySaveResult.NoJourney>(saver(FakeRouteDao()).saveNamed(emptyList()))
 
-        // A hundred metres to the corner shop is travel, but it is not a route.
-        val tooShort = (0..100 step 50).map { anchor(it.toDouble(), it * 10L) }
+        // Fifty metres across the road is travel, but it is not a route.
+        val tooShort = (0..50 step 25).map { anchor(it.toDouble(), it * 10L) }
         assertIs<JourneySaveResult.NoJourney>(saver(FakeRouteDao()).saveNamed(tooShort))
+    }
+
+    /**
+     * A walk to the nearest post box, 120m away - and measured along the track points every ten
+     * metres, not between the anchors, which a walk that short has only two of, 100m apart.
+     */
+    @Test
+    fun aShortWalkToThePostBoxCanBeSaved() = runTest {
+        val walk = listOf(anchor(0.0, 0L), anchor(100.0, 70_000L)) +
+            (0..120 step 10).map { JourneyEvent.TrackPoint(at(it.toDouble()), it * 700L) }
+        assertIs<JourneySaveResult.Saved>(saver(FakeRouteDao()).saveNamed(walk.sortedBy { it.timestampMillis }))
     }
 
     // --- the requirement that shaped the design -------------------------------------------
