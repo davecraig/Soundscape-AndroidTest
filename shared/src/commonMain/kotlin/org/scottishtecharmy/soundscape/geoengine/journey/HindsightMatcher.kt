@@ -58,6 +58,23 @@ const val HINDSIGHT_ALTERNATIVE_CLEARANCE_METRES = 10.0
  */
 const val HINDSIGHT_UNCERTAIN_DETOUR_METRES = 20.0
 
+/**
+ * Two track points either side of one junction, each no further than this from it, turned a corner
+ * there rather than detoured: GPS cuts corners, the more so the sharper the turn, and the route
+ * round the corner is much longer than the straight line across it. Which Ways were walked isn't in
+ * doubt - one joins the other there - so it says nothing about a path the map hasn't got.
+ */
+const val HINDSIGHT_CORNER_METRES = 25.0
+
+/**
+ * A pavement and the road it runs beside are not two ways to go: within this of each other, and
+ * running the same way to within [HINDSIGHT_ALONGSIDE_DEGREES], the one isn't an alternative to the
+ * other - see HindsightMatcher.margins. GPS can't tell them apart, and either takes the user along
+ * the same street. Which of the two the match chose still goes into the path.
+ */
+const val HINDSIGHT_ALONGSIDE_METRES = 15.0
+const val HINDSIGHT_ALONGSIDE_DEGREES = 30.0
+
 /** A Way the match filled in, near no track point, longer than this is uncertain. */
 const val HINDSIGHT_UNCERTAIN_FILL_METRES = 40.0
 
@@ -91,7 +108,14 @@ class HindsightMatcher(
     private val ruler: CheapRuler,
 ) {
     /** One possible position for a track point: on [way], [along] metres from its START. */
-    private class Candidate(val way: Way, val along: Double, val distance: Double) {
+    private class Candidate(
+        val way: Way,
+        val along: Double,
+        val distance: Double,
+        /** Where on [way] the track point is nearest, and the way the Way runs there. */
+        val point: LngLatAlt,
+        val heading: Double,
+    ) {
         val emission = -0.5 * (distance / HINDSIGHT_SIGMA_METRES).let { it * it }
 
         /** Network distances from each end of [way], worked out the first time they're needed. */
@@ -116,8 +140,10 @@ class HindsightMatcher(
      *   the Viterbi search backwards as well as forwards;
      * - it was filled in, near no track point, for more than [HINDSIGHT_UNCERTAIN_FILL_METRES];
      * - the route between two track points along it is more than
-     *   [HINDSIGHT_UNCERTAIN_DETOUR_METRES] longer than the straight line - see that constant;
-     * - or its track points are on average more than [HINDSIGHT_UNCERTAIN_DISTANCE_METRES] from it.
+     *   [HINDSIGHT_UNCERTAIN_DETOUR_METRES] longer than the straight line - see that constant -
+     *   unless they're either side of the corner of a junction ([HINDSIGHT_CORNER_METRES]);
+     * - or it's longer than [HINDSIGHT_UNCERTAIN_FILL_METRES] and its track points are on average
+     *   more than [HINDSIGHT_UNCERTAIN_DISTANCE_METRES] from it.
      *
      * [startOn], when given, limits the first point to the Ways it accepts - for carrying on from
      * where an earlier match left off.
@@ -218,8 +244,6 @@ class HindsightMatcher(
         val result = mutableListOf<MatchedWay>()
         // Whether each Way came from a candidate the match chose, rather than being filled in
         val matched = HashSet<Way>()
-        // The Ways along a route between two points much longer than the straight line
-        val detoured = HashSet<Way>()
         fun add(way: Way, pointIndex: Int) {
             if (result.lastOrNull()?.way !== way) result.add(MatchedWay(way, pointIndex))
         }
@@ -232,18 +256,38 @@ class HindsightMatcher(
             for (way in between) add(way, pointIndex)
             add(b.way, pointIndex)
             matched.add(b.way)
-            val route = routeDistance(a, b, straights[i])
-            if (route != null && route - straights[i] > HINDSIGHT_UNCERTAIN_DETOUR_METRES) {
-                detoured.add(a.way)
-                detoured.add(b.way)
-                detoured.addAll(between)
-            }
         }
         val chain = withoutExcursions(result)
+        val onPath = chain.map { it.way }.toSet()
+
+        // The Ways along a route between two points much longer than the track between them. Only
+        // points on the path count: one the match put on a Way it only went out along and back,
+        // now left out, is a stray fix, and the route out to it and back is no detour of the walk's
+        val detoured = HashSet<Way>()
+        var previous = -1
+        var walked = 0.0
+        for (i in chosen.indices) {
+            if (i > 0) walked += straights[i]
+            val b = chosen[i].second
+            if (b.way !in onPath) continue
+            if (previous >= 0) {
+                val a = chosen[previous].second
+                val between = if (a.way !== b.way) waysBetween(a, b) else emptyList()
+                val route = routeDistance(a, b, walked)
+                if (route != null && route - walked > HINDSIGHT_UNCERTAIN_DETOUR_METRES &&
+                    !(between.isEmpty() && isCorner(a, b))
+                ) {
+                    detoured.add(a.way)
+                    detoured.add(b.way)
+                    detoured.addAll(between)
+                }
+            }
+            previous = i
+            walked = 0.0
+        }
 
         // How certain each Way is, from the points matched to it
-        val onPath = chain.map { it.way }.toSet()
-        val margins = margins(layers, scores, back, straights, onPath)
+        val margins = margins(layers, scores, back, straights, onPath, chosen.map { it.second })
         val pointsOn = HashMap<Way, MutableList<Pair<Double, Double>>>()
         for ((layer, entry) in chosen.withIndex()) {
             val candidate = entry.second
@@ -257,7 +301,10 @@ class HindsightMatcher(
                 entry.way.length > HINDSIGHT_UNCERTAIN_FILL_METRES
             } else {
                 points.minOf { it.first } < HINDSIGHT_CERTAIN_MARGIN ||
-                    points.map { it.second }.average() > HINDSIGHT_UNCERTAIN_DISTANCE_METRES
+                    // A Way no longer than a fill-in is what joins the Ways either side, however
+                    // far from it the points that fell on it were
+                    (entry.way.length > HINDSIGHT_UNCERTAIN_FILL_METRES &&
+                        points.map { it.second }.average() > HINDSIGHT_UNCERTAIN_DISTANCE_METRES)
             }
             entry.copy(uncertain = uncertain)
         }
@@ -271,7 +318,9 @@ class HindsightMatcher(
      * the one walked, and that's one place, not a choice of path. Nor is one whose best path goes
      * out along its Way and back in by the same end: the track wandering off the path and coming
      * back to it - round a gate, to a viewpoint - passes near other paths without ever being a
-     * choice of one. The forward scores give the best path up to each candidate; a backward pass,
+     * choice of one. Nor is the road beside a pavement the path took, or the pavement beside a
+     * road it took, at the point the path is on it ([chosen], by layer) - see
+     * [HINDSIGHT_ALONGSIDE_METRES]. The forward scores give the best path up to each candidate; a backward pass,
      * scored the same way, gives the best from it to the end, and the two together the best whole
      * path through it.
      */
@@ -281,6 +330,7 @@ class HindsightMatcher(
         back: List<IntArray>,
         straights: List<Double>,
         onPath: Set<Way>,
+        chosen: List<Candidate>,
     ): DoubleArray {
         val backward = Array(layers.size) { DoubleArray(layers[it].second.size) }
         // Which candidate of the next layer the best path from each candidate goes on to
@@ -308,6 +358,7 @@ class HindsightMatcher(
             var bestElsewhere = Double.NEGATIVE_INFINITY
             for ((c, candidate) in layers[layer].second.withIndex()) {
                 if (candidate.way in onPath || candidate.isAtPath(onPath)) continue
+                if (chosen.getOrNull(layer)?.let { candidate.isAlongside(it) } == true) continue
                 val through = forward[layer][c] + backward[layer][c]
                 if (through <= bestElsewhere) continue
                 if (isExcursion(layers, back, ahead, layer, c)) continue
@@ -352,7 +403,10 @@ class HindsightMatcher(
                 val line = way.geometry as? LineString ?: return@mapNotNull null
                 if (line.coordinates.size < 2) return@mapNotNull null
                 val nearest = ruler.distanceToLineString(point, line)
-                Candidate(way, distanceAlongLineString(line, nearest, ruler), nearest.distance)
+                Candidate(
+                    way, distanceAlongLineString(line, nearest, ruler), nearest.distance,
+                    nearest.point, nearest.heading,
+                )
             }
 
     /**
@@ -425,6 +479,32 @@ class HindsightMatcher(
             val junction = way.intersections[end.id] ?: return@any false
             toEnd(end) < HINDSIGHT_ALTERNATIVE_CLEARANCE_METRES && junction.members.any { it in onPath }
         }
+
+    /**
+     * Whether this candidate and [other] are a pavement and the road it runs beside - see
+     * [HINDSIGHT_ALONGSIDE_METRES].
+     */
+    private fun Candidate.isAlongside(other: Candidate): Boolean {
+        if (way.isSidewalkOrCrossing() == other.way.isSidewalkOrCrossing()) return false
+        if (ruler.distance(point, other.point) > HINDSIGHT_ALONGSIDE_METRES) return false
+        // Either way along: a Way runs whichever way it was drawn
+        val difference = abs(((heading - other.heading) % 180.0 + 180.0) % 180.0)
+        return minOf(difference, 180.0 - difference) <= HINDSIGHT_ALONGSIDE_DEGREES
+    }
+
+    /**
+     * Whether [a] and [b], on two Ways that meet, are each within [HINDSIGHT_CORNER_METRES] of
+     * where they meet - see that constant.
+     */
+    private fun isCorner(a: Candidate, b: Candidate): Boolean {
+        val junction = a.way.doesIntersect(b.way).first ?: return false
+        fun toJunction(c: Candidate) = listOf(WayEnd.START, WayEnd.END)
+            .filter { c.way.intersections[it.id] === junction }
+            .minOfOrNull { c.toEnd(it) }
+        val fromA = toJunction(a) ?: return false
+        val fromB = toJunction(b) ?: return false
+        return fromA <= HINDSIGHT_CORNER_METRES && fromB <= HINDSIGHT_CORNER_METRES
+    }
 
     /** How far it is along the candidate's Way to its [end]. */
     private fun Candidate.toEnd(end: WayEnd) = if (end == WayEnd.START) along else way.length - along

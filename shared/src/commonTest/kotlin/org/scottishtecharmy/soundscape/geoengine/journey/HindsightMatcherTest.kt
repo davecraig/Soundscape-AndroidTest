@@ -237,4 +237,50 @@ class HindsightMatcherTest {
         assertEquals(listOf("main east", "main west"), chain.map { it.way.name })
         assertTrue(chain.none { it.uncertain }, chain.map { "${it.way.name} ${it.uncertain}" }.toString())
     }
+
+    @Test
+    fun cuttingTheCornerOfASharpTurnIsNotUncertain() {
+        // Up one road and back sharply down another from the same junction, as from Middleton Drive
+        // into Campsie Drive: the GPS cuts the corner, so the route round it is three times the
+        // straight line across it - but one road joins the other there, so there's nothing in doubt
+        ways.clear()
+        val start = node(0.0, 0.0)
+        val corner = node(0.0, 100.0)
+        val end = node(40.0, 30.0)
+        way("up", start, corner, 31)
+        way("back down", corner, end, 32)
+        val legDirectionEast = 40.0 / ruler.distance(corner.location, end.location)
+        val legDirectionNorth = -70.0 / ruler.distance(corner.location, end.location)
+        val walk = (10..85 step 15).map { at(0.0, it.toDouble()) } +
+            (20..80 step 15).map { at(legDirectionEast * it, 100.0 + legDirectionNorth * it) }
+        val chain = matcherOf(ways.toList()).match(walk).flatten()
+        assertEquals(listOf("up", "back down"), chain.map { it.way.name })
+        assertTrue(chain.none { it.uncertain }, chain.map { "${it.way.name} ${it.uncertain}" }.toString())
+    }
+
+    @Test
+    fun aPavementIsNotUncertainForTheRoadBesideIt() {
+        // A road with its pavement 6m to the south, joined at both ends, and the walk along between
+        // them nearer the pavement - as along Park Road. Either takes the user along the
+        // same street, so the road is no alternative to the pavement.
+        ways.clear()
+        val west = node(-100.0, 0.0)
+        val junction = node(0.0, 0.0)
+        val roadEnd = node(150.0, 0.0)
+        val pavementStart = node(0.0, -6.0)
+        val pavementEnd = node(150.0, -6.0)
+        way("approach", west, junction, 41)
+        way("road", junction, roadEnd, 42).apply { featureValue = "tertiary" }
+        way("crossing", junction, pavementStart, 43)
+            .apply { properties = hashMapOf("footway" to "crossing") }
+        way("pavement", pavementStart, pavementEnd, 44)
+            .apply { properties = hashMapOf("footway" to "sidewalk") }
+        way("link", pavementEnd, roadEnd, 45)
+            .apply { properties = hashMapOf("footway" to "crossing") }
+        val walk = (-90..-10 step 10).map { at(it.toDouble(), 0.0) } +
+            (10..140 step 10).map { at(it.toDouble(), -4.5) }
+        val chain = matcherOf(ways.toList()).match(walk).flatten()
+        assertTrue("pavement" in chain.map { it.way.name }, chain.map { it.way.name }.toString())
+        assertTrue(chain.none { it.uncertain }, chain.map { "${it.way.name} ${it.uncertain}" }.toString())
+    }
 }
