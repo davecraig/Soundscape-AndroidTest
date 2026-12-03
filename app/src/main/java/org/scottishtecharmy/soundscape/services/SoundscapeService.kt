@@ -25,7 +25,7 @@ import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
 import android.os.SystemClock
-import android.text.format.DateFormat
+import android.text.format.DateUtils
 import android.widget.Toast
 import androidx.annotation.OptIn
 import androidx.core.app.NotificationCompat
@@ -136,7 +136,6 @@ import org.scottishtecharmy.soundscape.utils.NetworkUtils
 import org.scottishtecharmy.soundscape.utils.getCurrentLocale
 import java.io.File
 import java.io.FileOutputStream
-import java.util.Date
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
@@ -1110,7 +1109,14 @@ class SoundscapeService : MediaSessionService(), GeoEngineListener, MediaControl
 
     override suspend fun saveLastJourney(): JourneySaveResult {
         val routeDao = MarkersAndRoutesDatabaseProvider.getInstance(applicationContext).routeDao()
-        val dateStamp = DateFormat.getMediumDateFormat(applicationContext).format(Date())
+        // The date and the time in hours and minutes, in the user's locale and their 12/24-hour
+        // setting
+        val dateStamp = DateUtils.formatDateTime(
+            applicationContext,
+            System.currentTimeMillis(),
+            DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_YEAR or
+                DateUtils.FORMAT_ABBREV_MONTH or DateUtils.FORMAT_SHOW_TIME,
+        )
         return geoEngine.saveLastJourney(routeDao, dateStamp)
     }
 
