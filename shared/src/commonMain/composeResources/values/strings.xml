@@ -921,12 +921,17 @@
     <string name="route_trim_no_route">There isn't a route playing</string>
     <!-- Switch on the route details screen of a saved journey: on once someone has checked that the path the journey was saved with is the one walked, which stops the warnings given while following it -->
     <string name="route_detail_checked">Checked</string>
-    <!-- Shown on the route details screen of a saved journey nobody has checked yet, under its name. Its path was worked out from GPS, so it may not be quite the one walked -->
-    <string name="route_detail_not_checked">Not checked: the path may not be exactly the one walked</string>
-    <!-- Follows route_detail_not_checked when some stretches of the journey's path could have been mistaken: another path could nearly as well have been walked. They are drawn dashed on the map. %1$d is how many. -->
+    <!-- Shown in small text under the Checked switch on the route details screen of a saved journey nobody has checked yet. Its path was worked out from GPS, so it may not be quite the one walked -->
+    <string name="route_detail_not_checked">The path may not be exactly the one walked</string>
+    <!-- Follows route_detail_not_checked, after a full stop, when some stretches of the journey's path could have been mistaken: another path could nearly as well have been walked. They are drawn dashed on the map. %1$d is how many. -->
     <plurals name="route_detail_uncertain_stretches">
-        <item quantity="one">%1$d stretch is uncertain, shown dashed on the map</item>
-        <item quantity="other">%1$d stretches are uncertain, shown dashed on the map</item>
+        <item quantity="one">%1$d stretch uncertain, dashed on the map</item>
+        <item quantity="other">%1$d stretches uncertain, dashed on the map</item>
+    </plurals>
+    <!-- route_detail_uncertain_stretches for when the user has turned the map off in settings, so there is nothing dashed to point to. %1$d is how many stretches. -->
+    <plurals name="route_detail_uncertain_stretches_no_map">
+        <item quantity="one">%1$d stretch uncertain</item>
+        <item quantity="other">%1$d stretches uncertain</item>
     </plurals>
     <string name="menu_no_routes">No routes saved</string>
     <string name="menu_main_menu">Top menu</string>
