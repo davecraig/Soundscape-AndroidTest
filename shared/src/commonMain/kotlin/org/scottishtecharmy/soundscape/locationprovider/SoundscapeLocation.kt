@@ -18,4 +18,11 @@ data class SoundscapeLocation(
     // the position forward from this fix using its speed/bearing when audio geometry is updated
     // between location updates - see GeoEngine.createUserGeometry.
     val timestampMilliseconds: Long = 0L,
+    /**
+     * Whether this is where the phone last was, handed over when location starts, rather than a
+     * fix made now. It can be from minutes or hours ago - the last fix on a train before it went
+     * underground - and the user may be well away from it, so it's good enough to show on a map
+     * but not to start a journey from: see GeoEngine, where JourneyRecorder skips it.
+     */
+    val cached: Boolean = false,
 )

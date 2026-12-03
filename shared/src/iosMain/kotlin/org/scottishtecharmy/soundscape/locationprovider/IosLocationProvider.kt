@@ -98,6 +98,9 @@ internal fun CLLocation.toSoundscapeLocation(): SoundscapeLocation {
     }
 }
 
+/** How old a fix CoreLocation hands the delegate can be and still be one made now. */
+private const val STALE_DELEGATE_FIX_SECONDS = 60.0
+
 class IosLocationProvider : LocationProvider() {
 
     private val locationManager = CLLocationManager()
@@ -215,7 +218,7 @@ class IosLocationProvider : LocationProvider() {
         val cached = locationManager.location ?: return
         val ageSeconds = NSDate().timeIntervalSince1970 - cached.timestamp.timeIntervalSince1970
         if (ageSeconds in 0.0..MAX_CACHED_FIX_AGE_SECONDS) {
-            onLocationUpdate(cached)
+            onLocationUpdate(cached, cached = true)
         }
     }
 
@@ -228,9 +231,15 @@ class IosLocationProvider : LocationProvider() {
         pause()
     }
 
-    /** Publishes a fix on both flows, mirroring the Android providers. */
-    internal fun onLocationUpdate(location: CLLocation) {
+    /**
+     * Publishes a fix on both flows, mirroring the Android providers. CoreLocation can also start
+     * with a cached fix of its own through the delegate, so one already a minute old when it
+     * arrives counts as [cached] too - see SoundscapeLocation.cached.
+     */
+    internal fun onLocationUpdate(location: CLLocation, cached: Boolean = false) {
+        val ageSeconds = NSDate().timeIntervalSince1970 - location.timestamp.timeIntervalSince1970
         val coordinate = location.toSoundscapeLocation()
+            .copy(cached = cached || ageSeconds > STALE_DELEGATE_FIX_SECONDS)
         mutableLocationFlow.value = coordinate
         mutableFilteredLocationFlow.value = filter.filterPosition(coordinate)
     }
