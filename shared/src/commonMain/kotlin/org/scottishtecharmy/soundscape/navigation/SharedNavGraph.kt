@@ -185,8 +185,14 @@ fun SharedNavHost(
                 val permissionsRequired by flows.permissionsRequired?.collectAsState()
                     ?: remember { mutableStateOf(false) }
 
+                // The playing route's saved path, if it has one, loaded once each time a route starts
+                val playingRouteId = homeState.currentRouteData.routeData?.route?.routeId
+                val playingRoutePath = remember(playingRouteId) {
+                    playingRouteId?.let { callbacks.onLoadRoutePath(it)?.stretches }
+                }
                 SharedHomeScreen(
                     state = homeState,
+                    routePath = playingRoutePath,
                     onNavigate = { dest -> navController.navigate(dest) },
                     onSelectLocation = { desc ->
                         navStateHolder.navigateWithLocation(

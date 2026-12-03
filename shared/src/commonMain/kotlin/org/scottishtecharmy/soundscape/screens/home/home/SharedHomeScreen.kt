@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import org.jetbrains.compose.resources.stringResource
 import org.scottishtecharmy.soundscape.components.MainSearchBar
 import org.scottishtecharmy.soundscape.geoengine.StreetPreviewEnabled
+import org.scottishtecharmy.soundscape.geoengine.journey.RoutePathStretch
 import org.scottishtecharmy.soundscape.navigation.SharedRoutes
 import org.scottishtecharmy.soundscape.platform.analyticsEnabled
 import org.scottishtecharmy.soundscape.platform.appVersionMinorTrimmed
@@ -69,6 +70,8 @@ fun SharedHomeScreen(
     goToAppSettings: () -> Unit,
     onSleep: () -> Unit,
     modifier: Modifier = Modifier,
+    /** The saved path of the route being played, drawn on the map; null for one without a path. */
+    routePath: List<RoutePathStretch>? = null,
 ) {
     val showMap by rememberBooleanPreference(
         preferencesProvider,
@@ -85,6 +88,7 @@ fun SharedHomeScreen(
         currentBeaconWaypointIndex = state.currentRouteData.currentWaypoint,
         userLocationAccuracy = state.locationAccuracy,
         userHeadingAccuracy = state.headingAccuracy,
+        routePath = routePath,
     )
     val fullscreenMap = map.fullscreen
     val keyboardOpen = keyboardAsState()
