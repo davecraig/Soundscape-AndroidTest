@@ -22,8 +22,12 @@ fun followableRoutes(way: Way): List<FollowedRoute> =
     way.routes.mapNotNull { it.followable() }.distinctBy { it.key }
 
 /**
- * The walking routes on the ways within [radius] of [location], nearest first - for the user to
- * pick one to follow (see GridState.followedRoute). Must be called within the grid's treeContext.
+ * The OSM walking routes on the ways within [radius] of [location], nearest first - for the user to
+ * pick one to follow from Places Nearby (see GridState.followedRoute). Must be called within the
+ * grid's treeContext.
+ *
+ * The user's own saved journeys are left out: they are on the Routes screen, and Places Nearby is
+ * for what the map has. Walking along one still offers to follow it - see RouteOfferTracker.
  */
 fun walkingRoutesNear(
     gridState: GridState,
@@ -35,7 +39,7 @@ fun walkingRoutesNear(
         .getNearestCollection(location, radius, Int.MAX_VALUE, gridState.ruler)
     for (feature in ways) {
         val way = feature as? Way ?: continue
-        val routes = followableRoutes(way)
+        val routes = way.routes.filterNot { it.personal }.mapNotNull { it.followable() }.distinctBy { it.key }
         if (routes.isEmpty()) continue
         val distance = getDistanceToFeature(location, way, gridState.ruler).distance
         for (route in routes) {

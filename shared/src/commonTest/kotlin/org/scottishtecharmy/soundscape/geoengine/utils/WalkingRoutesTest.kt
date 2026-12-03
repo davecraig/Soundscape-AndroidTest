@@ -48,4 +48,20 @@ class WalkingRoutesTest {
         )
         assertEquals(50.0, routes.first().distance, 1.0)
     }
+
+    @Test
+    fun aSavedJourneyIsNotListedWithTheMapsWalkingRoutes() {
+        // It's on the Routes screen; Places Nearby is for the OSM routes
+        val grid = GridState().apply {
+            validateContext = false
+            ruler = this@WalkingRoutesTest.ruler
+            featureTrees[TreeId.ROADS_AND_PATHS.id] = FeatureTree(FeatureCollection().apply {
+                addFeature(way(20.0, personalRoute(7, "Journey to Tesco")))
+                addFeature(way(50.0, johnMuir, personalRoute(7, "Journey to Tesco")))
+            })
+        }
+        assertEquals(listOf(FollowedRoute(49215, "John Muir Way")), walkingRoutesNear(grid, origin).map { it.route })
+        // ...while walking on it still offers it
+        assertEquals(listOf(FollowedRoute(-7, "Journey to Tesco")), followableRoutes(way(20.0, personalRoute(7, "Journey to Tesco"))))
+    }
 }
