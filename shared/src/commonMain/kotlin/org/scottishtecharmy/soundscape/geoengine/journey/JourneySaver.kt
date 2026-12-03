@@ -95,7 +95,7 @@ class JourneySaver(
             JourneyToRoute.waypoints(journey, strings, startName, endName, endLocation)
         if (waypoints.size < 2) return JourneySaveResult.NoJourney
 
-        val routeName = routeName(endName, journey, dateStamp)
+        val routeName = routeName(startName, endName, journey, dateStamp)
         val route = RouteEntity(
             name = routeName,
             // When it was, in words. This is shown under the route's name, read out by the screen
@@ -130,15 +130,23 @@ class JourneySaver(
         }
 
     /**
-     * "Journey to Milngavie" where the destination could be named, otherwise the last place passed,
-     * otherwise the date. Something recognisable matters more than something precise: this is what
+     * "Milngavie Station to Glasgow Queen Street" where both ends could be named; otherwise
+     * "Journey to Milngavie" where the destination could, then the last place passed, then the
+     * date. Something recognisable matters more than something precise: this is what
      * the user will pick the route out of a list by.
      */
     private fun routeName(
+        startName: String?,
         endName: String?,
         journey: List<JourneyEvent>,
         dateStamp: String,
     ): String {
+        // Where from and where to, when both ends have names - unless they're the same place, a
+        // walk out and back, where "X to X" says nothing
+        if (startName != null && endName != null && startName != endName) {
+            return strings?.get(StringKey.JourneyRouteNameFromTo, startName, endName)
+                ?: "$startName to $endName"
+        }
         val destination = endName
             ?: journey.filterIsInstance<JourneyEvent.Landmark>().lastOrNull()?.name
             ?: dateStamp

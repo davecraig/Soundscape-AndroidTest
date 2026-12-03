@@ -184,6 +184,7 @@ import org.scottishtecharmy.soundscape.resources.journey_end_of_ride
 import org.scottishtecharmy.soundscape.resources.journey_start
 import org.scottishtecharmy.soundscape.resources.journey_end
 import org.scottishtecharmy.soundscape.resources.journey_route_name
+import org.scottishtecharmy.soundscape.resources.journey_route_name_from_to
 import org.scottishtecharmy.soundscape.resources.journey_nothing_to_save
 import org.scottishtecharmy.soundscape.resources.journey_saved
 import org.scottishtecharmy.soundscape.resources.journey_saved_uncertain
@@ -397,6 +398,7 @@ class ComposeLocalizedStrings : LocalizedStrings {
         StringKey.JourneyStart -> Res.string.journey_start
         StringKey.JourneyEnd -> Res.string.journey_end
         StringKey.JourneyRouteName -> Res.string.journey_route_name
+        StringKey.JourneyRouteNameFromTo -> Res.string.journey_route_name_from_to
         StringKey.JourneyNothingToSave -> Res.string.journey_nothing_to_save
         StringKey.JourneySavedNotChecked -> Res.string.journey_saved_not_checked
         StringKey.NumberDecimalSeparator -> Res.string.number_decimal_separator
