@@ -1,6 +1,7 @@
 package org.scottishtecharmy.soundscape
 
 import junit.framework.TestCase.assertEquals
+import org.scottishtecharmy.soundscape.audio.Earcons
 import org.scottishtecharmy.soundscape.geoengine.journey.newHindsightTreeContext
 import org.scottishtecharmy.soundscape.rtree.PerfCounters
 import org.scottishtecharmy.soundscape.geoengine.callouts.CalloutPoiSelection
@@ -4933,7 +4934,9 @@ class MvtTileTest {
                         ?: Point(userGeometry.location)
                     fovFeature.properties = HashMap<String, Any?>().apply {
                         for (positionedString in callout.positionedStrings.withIndex()) {
-                            callOutText.write("\t${positionedString.value.text}\n".toByteArray())
+                            // The earcon marking the arm the followed route takes, which has no words
+                            val onRoute = if (positionedString.value.earcon == Earcons.ON_ROUTE) "[on route] " else ""
+                            callOutText.write("\t$onRoute${positionedString.value.text}\n".toByteArray())
                             set("Callout ${positionedString.index}", positionedString.value.text)
                         }
                     }
@@ -5611,7 +5614,8 @@ class MvtTileTest {
     /**
      * A walk to Tesco in Milngavie, through the precinct and along the paths by the Allander,
      * saved as a journey and walked again: it's offered once, and followed it is never left. The
-     * paths it takes are unnamed, and followed they're named after it.
+     * paths it takes keep their own names and signposts, followed or not, and the arm of each
+     * junction it takes is marked with an earcon instead ("[on route]" in the replay).
      *
      * The walk back from Tesco, recorded on another phone and only partly the same way, is
      * replayed following it too, to see where the two part.
@@ -5634,8 +5638,12 @@ class MvtTileTest {
             "WalkToTesco-samsung", "tesco-following", personalRoutes = saved,
             followedRoute = FollowedRoute(-1, name)
         )
-        println("Named after the journey: ${Regex(name).findAll(following).count()}")
         assertEquals("Never left while walking it again", 0, Regex("Leaving $name").findAll(following).count())
+        val namedAfterIt = following.lines().filter { it.contains(name) && !it.contains("Following") }
+        assertTrue("Paths named after the journey: $namedAfterIt", namedAfterIt.none { it.contains("goes") || it.contains("continues") })
+        val marked = following.lines().filter { it.contains("[on route]") }
+        println("Arms marked as the journey's: ${marked.size}\n${marked.take(10).joinToString("\n")}")
+        assertTrue("No junction arm marked as the way the journey goes", marked.isNotEmpty())
 
         val back = replay(
             "WalkFromTesco-pixel", "tesco-back-following", personalRoutes = saved,

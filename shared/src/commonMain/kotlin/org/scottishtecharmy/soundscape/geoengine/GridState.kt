@@ -671,9 +671,10 @@ open class GridState(
     var nameKeys: List<String> = emptyList()
 
     /**
-     * The walking or cycling route the user has chosen to follow, or null. Every unnamed way on it
-     * is named after it as the tiles are read (see nameFromRoutes), so a track five trails share is
-     * the followed trail, and junctions say which arm it takes. As names are read with the tiles
+     * The walking or cycling route the user has chosen to follow, or null. Every unnamed way on an
+     * OSM route is named after it as the tiles are read (see nameFromRoutes), so a track five trails
+     * share is the followed trail, and junctions say which arm it takes. A saved journey (a negative
+     * key) names nothing - see PersonalRouteIndex.attach. As names are read with the tiles
      * and everything confected from them, changing it rebuilds the grid on the next location update.
      */
     var followedRoute: FollowedRoute? = null

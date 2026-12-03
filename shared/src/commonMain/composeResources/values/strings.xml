@@ -506,6 +506,8 @@
     <string name="directions_route_certain_again">%1$s is certain again</string>
     <!-- Said once, while walking, after the user has walked a little way along a waymarked walking route without choosing to follow one. %1$s is the route's name, e.g. "You're on West Highland Way. To follow it, choose it from Walking routes in Places Nearby." The folder name should match filter_walking_routes and the screen name search_nearby_screen_title. -->
     <string name="directions_on_route_offer">You're on %1$s. To follow it, choose it from Walking routes in Places Nearby.</string>
+    <!-- Said once while walking along one of the user's own saved journeys (a route made from a walk they recorded) without following it. %1$s is its name, or several names separated by commas. Routes is the Routes screen, where saved routes are started -->
+    <string name="directions_on_journey_offer">You're on %1$s. To follow it, start it from Routes.</string>
     <!-- As directions_on_route_offer, where several waymarked walking routes share the same path. %1$s is their names separated by commas, e.g. "Several walking routes share this path: Loch Ard Sculpture Trail, Ben Lomond Viewpoint, 8 mile loop. To follow one, choose it from Walking routes in Places Nearby." -->
     <string name="directions_on_routes_offer">Several walking routes share this path: %1$s. To follow one, choose it from Walking routes in Places Nearby.</string>
     <!-- The Places Nearby folder of waymarked walking routes near the user - the West Highland Way, a forest trail - to choose one to follow. -->

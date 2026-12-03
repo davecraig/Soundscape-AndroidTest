@@ -126,29 +126,25 @@ class PersonalRoutesTest {
     }
 
     @Test
-    fun attachingAddsTheJourneyAndNamesTheWayOnlyWhenItIsFollowed() {
+    fun attachingAddsTheJourneyButNeverNamesTheWayAfterIt() {
+        // Even followed: "Path to Kersland Drive" says more than "Journey to Mugdock" would
         val index = PersonalRouteIndex(listOf(segment(0, 1, "path", 0.0 to 0.0, 0.0 to 200.0)))
-
-        val notFollowing = way(1, "path", 0.0 to 0.0, 0.0 to 200.0)
-        index.attach(FeatureCollection().apply { addFeature(notFollowing) }, followedRoute = null, ruler)
-        assertEquals(listOf(-7L), notFollowing.routes.map { it.followKey })
-        assertTrue(notFollowing.routes.single().personal)
-        assertNull(notFollowing.name)
-
-        val following = way(1, "path", 0.0 to 0.0, 0.0 to 200.0)
-        index.attach(FeatureCollection().apply { addFeature(following) }, followedRoute = -7L, ruler)
-        assertEquals("Journey to Mugdock", following.name)
+        val path = way(1, "path", 0.0 to 0.0, 0.0 to 200.0)
+        index.attach(FeatureCollection().apply { addFeature(path) }, ruler)
+        assertEquals(listOf(-7L), path.routes.map { it.followKey })
+        assertTrue(path.routes.single().personal)
+        assertNull(path.name)
     }
 
     @Test
-    fun followingAJourneyRenamesAPathNamedAfterAnOsmRoute() {
+    fun aPathNamedAfterAnOsmRouteKeepsThatName() {
         val index = PersonalRouteIndex(listOf(segment(0, 1, "path", 0.0 to 0.0, 0.0 to 200.0)))
         val whw = OsmRoute(16287, "hiking", network = "nwn", name = "West Highland Way")
         val path = way(1, "path", 0.0 to 0.0, 0.0 to 200.0, name = "West Highland Way").apply {
             routes = listOf(whw)
         }
-        index.attach(FeatureCollection().apply { addFeature(path) }, followedRoute = -7L, ruler)
-        assertEquals("Journey to Mugdock", path.name)
+        index.attach(FeatureCollection().apply { addFeature(path) }, ruler)
+        assertEquals("West Highland Way", path.name)
     }
 
     @Test
@@ -156,21 +152,21 @@ class PersonalRoutesTest {
         val stretch = PersonalRouteSegment(7, "Journey to Mugdock", 0, 1, "path", null, line(0.0 to 0.0, 0.0 to 200.0), uncertain = true)
         val unchecked = PersonalRouteIndex(listOf(stretch))
         val onIt = way(1, "path", 0.0 to 0.0, 0.0 to 200.0)
-        unchecked.attach(FeatureCollection().apply { addFeature(onIt) }, followedRoute = null, ruler)
+        unchecked.attach(FeatureCollection().apply { addFeature(onIt) }, ruler)
         assertTrue(onIt.routes.single().uncertain)
 
         val checked = PersonalRouteIndex(listOf(stretch), checkedRoutes = setOf(7))
         val onItChecked = way(1, "path", 0.0 to 0.0, 0.0 to 200.0)
-        checked.attach(FeatureCollection().apply { addFeature(onItChecked) }, followedRoute = null, ruler)
+        checked.attach(FeatureCollection().apply { addFeature(onItChecked) }, ruler)
         assertEquals(false, onItChecked.routes.single().uncertain)
         assertTrue(checked.isChecked(7))
     }
 
     @Test
-    fun aJourneyNeverNamesAPathItIsNotBeingFollowedOn() {
+    fun aJourneyNeverNamesAPathFollowedOrNot() {
         val journey = personalRoute(7, "Journey to Mugdock")
         assertNull(nameFromRoutes(listOf(journey), isCycleway = false))
-        assertEquals("Journey to Mugdock", nameFromRoutes(listOf(journey), isCycleway = false, followedRoute = -7L))
+        assertNull(nameFromRoutes(listOf(journey), isCycleway = false, followedRoute = -7L))
     }
 
     // --- Repairing a path the map has changed under ---
