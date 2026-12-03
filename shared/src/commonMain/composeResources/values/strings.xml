@@ -578,6 +578,8 @@
     <string name="journey_end">Destination</string>
     <!-- The name given to a route made from a recorded journey. %1$s is the place the journey ended, example: "Journey to Milngavie" -->
     <string name="journey_route_name">Journey to %1$s</string>
+    <!-- The name given to a route made from a recorded journey when both ends have names. %1$s is where it started and %2$s where it ended, example: "Glasgow Queen Street to City of Glasgow College" -->
+    <string name="journey_route_name_from_to">%1$s to %2$s</string>
     <!-- Notification announced to the user that they are near a location that is near a settlement. The settlement is the nearest by distance, but isn't necessarily the one that the road is actually in. %1$@ is a road name and %2$@ is a settlement name, example: "Near Glasgow Road and close to Milngavie" -->
     <string name="directions_near_road_and_settlement">Near %1$s and close to %2$s</string>
     <!-- Travelling in a vehicle, describes a numbered road junction with no separate interchange name, %1$s is the junction number, example: "Junction 15". Never heard on its own: it is substituted after a preposition, as the %1$s of directions_at_junction_inline ("at %1$s") and the %2$s of directions_on_road_at_junction ("On %1$s at %2$s"), e.g. "On the M8 at Junction 15". In a language with noun cases, write it in the case those templates need. -->

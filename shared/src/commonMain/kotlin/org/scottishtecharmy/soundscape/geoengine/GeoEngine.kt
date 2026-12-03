@@ -39,6 +39,8 @@ import org.scottishtecharmy.soundscape.geoengine.filters.TrackedCallout
 import org.scottishtecharmy.soundscape.geoengine.journey.JourneyRecorder
 import org.scottishtecharmy.soundscape.geoengine.journey.JourneySaveResult
 import org.scottishtecharmy.soundscape.geoengine.journey.JourneySaver
+import org.scottishtecharmy.soundscape.geoengine.journey.journeyAddressPlaceName
+import org.scottishtecharmy.soundscape.geoengine.journey.journeyPlaceName
 import org.scottishtecharmy.soundscape.geoengine.mvttranslation.MvtFeature
 import org.scottishtecharmy.soundscape.geoengine.mvttranslation.Way
 import org.scottishtecharmy.soundscape.geoengine.mvttranslation.FollowedRoute
@@ -1243,7 +1245,20 @@ class GeoEngine {
             ?.let { LngLatAlt(it.longitude, it.latitude) }
         val result = JourneySaver(routeDao, localizedStrings).save(
             events,
-            nameFor = { point -> geocodedName(point) },
+            // The station or building it's at, when the map has one; else the place at its address,
+            // or the address itself
+            nameFor = { point ->
+                val inGrid = withContext(gridState.treeContext) { gridState.isLocationWithinGrid(point) }
+                val place = if (inGrid) {
+                    withContext(gridState.treeContext) { journeyPlaceName(gridState, point) }
+                } else null
+                place ?: geocodedName(point)?.let { address ->
+                    if (!inGrid) address
+                    else withContext(gridState.treeContext) {
+                        journeyAddressPlaceName(gridState, point, address)
+                    } ?: address
+                }
+            },
             endedAt = here,
             dateStamp = dateStamp,
             refine = { journey -> withContext(ioDispatcher) { refineJourney(journey) } ?: journey },

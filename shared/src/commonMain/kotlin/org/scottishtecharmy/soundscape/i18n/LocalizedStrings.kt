@@ -112,6 +112,7 @@ enum class StringKey {
     JourneyStart,
     JourneyEnd,
     JourneyRouteName,
+    JourneyRouteNameFromTo,
     JourneyNothingToSave,
     JourneySavedNotChecked,
     NumberDecimalSeparator,
