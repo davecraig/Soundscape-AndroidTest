@@ -99,6 +99,7 @@ enum class StringKey {
     DirectionsRouteUncertain,
     DirectionsRouteCertainAgain,
     DirectionsOnRouteOffer,
+    DirectionsOnJourneyOffer,
     DirectionsOnRoutesOffer,
     PathPaved,
     PathGravel,

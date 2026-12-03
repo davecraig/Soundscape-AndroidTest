@@ -3,7 +3,6 @@ package org.scottishtecharmy.soundscape.geoengine.utils
 import org.scottishtecharmy.soundscape.database.local.model.RouteEntity
 import org.scottishtecharmy.soundscape.database.local.model.RouteWayEntity
 import org.scottishtecharmy.soundscape.database.local.model.decodeRouteWayGeometry
-import org.scottishtecharmy.soundscape.geoengine.mvttranslation.NAME_FROM_ROUTE
 import org.scottishtecharmy.soundscape.geoengine.mvttranslation.OsmRoute
 import org.scottishtecharmy.soundscape.geoengine.mvttranslation.Way
 import org.scottishtecharmy.soundscape.geoengine.utils.rulers.Ruler
@@ -160,16 +159,17 @@ class PersonalRouteIndex(
     }
 
     /**
-     * Adds the saved journeys each Way in [ways] was walked along to its routes, and names it after
-     * the one being followed ([followedRoute], an [OsmRoute.followKey]) - as nameFromRoutes does for
-     * a relation, which can't be done as the tile is read because it's only now, with the tile split
-     * into Ways, that it's known which stretches are on it. A name the Way only had from an OSM route
-     * gives way to it too: the followed route is the one the user is keeping to. A pavement keeps the
-     * name of the road it runs beside.
+     * Adds the saved journeys each Way in [ways] was walked along to its routes - done here rather
+     * than as the tile is read because it's only now, with the tile split into Ways, that it's known
+     * which stretches are on them. That's what lets a journey be followed: where it is, whether the
+     * user has left it, and which of its stretches are uncertain.
+     *
+     * Unlike an OSM route being followed, a journey never names the Ways it's on. It's what the user
+     * called their walk, not what anyone calls the path, and "Path to Kersland Drive" says more than
+     * "Journey to Tesco" would; which way the journey goes at a junction is marked separately.
      */
     fun attach(
         ways: FeatureCollection,
-        followedRoute: Long?,
         ruler: Ruler,
         // The tile's corners, north-west then south-east, for logging how much of each saved path
         // in it still matches the map
@@ -190,15 +190,6 @@ class PersonalRouteIndex(
             }
             if (routes.isEmpty()) continue
             way.routes = way.routes + routes
-            val followed = routes.firstOrNull { it.followKey == followedRoute } ?: continue
-            if (way.isPavementOrCrossing()) continue
-            val name = way.name
-            val nameFromOsmRoute = way.routes.any { !it.personal && it.displayName == name }
-            if (name == null || nameFromOsmRoute) {
-                way.name = followed.displayName
-                val properties = way.properties ?: HashMap<String, Any?>().also { way.properties = it }
-                properties[NAME_FROM_ROUTE] = true
-            }
         }
         if (tileBounds != null) logMatches(tileBounds, matchedBy)
     }
@@ -310,6 +301,3 @@ class PersonalRouteIndex(
         }
     }
 }
-
-private fun Way.isPavementOrCrossing(): Boolean =
-    properties?.get("footway")?.toString().let { (it == "sidewalk") || (it == "crossing") }

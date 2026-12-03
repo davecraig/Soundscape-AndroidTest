@@ -162,6 +162,7 @@ import org.scottishtecharmy.soundscape.resources.directions_leaving_route
 import org.scottishtecharmy.soundscape.resources.directions_back_on_route
 import org.scottishtecharmy.soundscape.resources.directions_route_certain_again
 import org.scottishtecharmy.soundscape.resources.directions_route_uncertain
+import org.scottishtecharmy.soundscape.resources.directions_on_journey_offer
 import org.scottishtecharmy.soundscape.resources.directions_on_route_offer
 import org.scottishtecharmy.soundscape.resources.directions_on_routes_offer
 import org.scottishtecharmy.soundscape.resources.path_surface_paved
@@ -377,6 +378,7 @@ class ComposeLocalizedStrings : LocalizedStrings {
         StringKey.DirectionsRouteUncertain -> Res.string.directions_route_uncertain
         StringKey.DirectionsRouteCertainAgain -> Res.string.directions_route_certain_again
         StringKey.DirectionsOnRouteOffer -> Res.string.directions_on_route_offer
+        StringKey.DirectionsOnJourneyOffer -> Res.string.directions_on_journey_offer
         StringKey.DirectionsOnRoutesOffer -> Res.string.directions_on_routes_offer
         StringKey.PathPaved -> Res.string.path_surface_paved
         StringKey.PathGravel -> Res.string.path_surface_gravel

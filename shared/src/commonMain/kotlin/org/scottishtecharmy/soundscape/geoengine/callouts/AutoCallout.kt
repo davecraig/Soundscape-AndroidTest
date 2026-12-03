@@ -22,6 +22,7 @@ import org.scottishtecharmy.soundscape.geoengine.filters.TrackedCallout
 import org.scottishtecharmy.soundscape.geoengine.mvttranslation.AlongWayFeature
 import org.scottishtecharmy.soundscape.geoengine.mvttranslation.AlongWayKind
 import org.scottishtecharmy.soundscape.geoengine.mvttranslation.AlongWayPosition
+import org.scottishtecharmy.soundscape.geoengine.mvttranslation.FollowedRoute
 import org.scottishtecharmy.soundscape.geoengine.mvttranslation.MvtFeature
 import org.scottishtecharmy.soundscape.geoengine.mvttranslation.Way
 import org.scottishtecharmy.soundscape.geoengine.mvttranslation.WayEnd
@@ -1411,7 +1412,7 @@ class AutoCallout(
     /**
      * "You're on the West Highland Way. To follow it, choose it from Walking routes in Places
      * Nearby." for a user on foot walking along a route without following one - see
-     * RouteOfferTracker.
+     * RouteOfferTracker. For one of their saved journeys, "...start it from Routes".
      */
     private fun buildCalloutForRouteOffer(
         userGeometry: UserGeometry,
@@ -1424,6 +1425,19 @@ class AutoCallout(
             if (onFoot) userGeometry.mapMatchedWay else null, gridState.ruler
         ) ?: return null
         if (routes.isEmpty()) return null
+        // A saved journey is followed by starting it from Routes, not from Places Nearby. Where the
+        // map's routes share the path too, they're the ones offered: they're what the path is
+        val walkingRoutes = routes.filter { it.key >= 0 }
+        if (walkingRoutes.isEmpty()) {
+            val names = routes.joinToString(", ") { it.name }
+            val text = localized?.get(StringKey.DirectionsOnJourneyOffer, names)
+                ?: "You're on $names. To follow it, start it from Routes."
+            return routeOfferCallout(userGeometry, text)
+        }
+        return routeOfferCallout(userGeometry, walkingRouteOfferText(walkingRoutes))
+    }
+
+    private fun walkingRouteOfferText(routes: List<FollowedRoute>): String {
         val text = if (routes.size == 1) {
             localized?.get(StringKey.DirectionsOnRouteOffer, routes.single().name)
                 ?: "You're on ${routes.single().name}. To follow it, choose it from Walking routes in Places Nearby."
@@ -1432,21 +1446,23 @@ class AutoCallout(
             localized?.get(StringKey.DirectionsOnRoutesOffer, names)
                 ?: "Several walking routes share this path: $names. To follow one, choose it from Walking routes in Places Nearby."
         }
-        return TrackedCallout(
-            userGeometry,
-            trackedText = text,
-            location = userGeometry.location,
-            positionedStrings = listOf(
-                PositionedString(
-                    text = text,
-                    location = userGeometry.location,
-                    type = AudioType.STANDARD
-                )
-            ),
-            isPoint = true,
-            isGeneric = false,
-        )
+        return text
     }
+
+    private fun routeOfferCallout(userGeometry: UserGeometry, text: String) = TrackedCallout(
+        userGeometry,
+        trackedText = text,
+        location = userGeometry.location,
+        positionedStrings = listOf(
+            PositionedString(
+                text = text,
+                location = userGeometry.location,
+                type = AudioType.STANDARD
+            )
+        ),
+        isPoint = true,
+        isGeneric = false,
+    )
 
     /**
      * "Leaving Loch Ard Sculpture Trail" and "Back on Loch Ard Sculpture Trail" for a user following

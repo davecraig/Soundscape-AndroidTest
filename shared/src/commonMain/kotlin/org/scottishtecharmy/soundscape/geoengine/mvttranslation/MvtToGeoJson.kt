@@ -1314,7 +1314,6 @@ fun vectorTileToGeoJson(
     // Only now that the tile is split into Ways is it known which stretches the user walked
     personalRoutes?.attach(
         tileData[TreeId.ROADS_AND_PATHS.id],
-        followedRoute,
         getLatLonTileWithOffset(tileX, tileY, tileZoom, 0.5, 0.5).createCheapRuler(),
         getLatLonTileWithOffset(tileX, tileY, tileZoom, 0.0, 0.0) to
             getLatLonTileWithOffset(tileX, tileY, tileZoom, 1.0, 1.0),

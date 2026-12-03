@@ -1085,6 +1085,10 @@ fun addIntersectionCalloutFromDescription(
         }
     }
     val names = signpostedOnce(arms, wordings, bend, gridState, localized)
+    // The arms the route being followed takes, marked with an earcon rather than in words
+    val followedKey = gridState.followedRoute?.key
+    fun onFollowedRoute(arm: JunctionArm) =
+        (followedKey != null) && arm.way.routes.any { it.followKey == followedKey }
     for ((index, arm) in arms.withIndex()) {
         val wording = wordings[index]
         // Left and right are said on the left and right, as are the arms branching off, so the
@@ -1099,13 +1103,20 @@ fun addIntersectionCalloutFromDescription(
         val intersectionCallout =
             localized?.get(wording.key, destinationText)
                 ?: "\t$destinationText ${wording.english}"
-        if (armResults.any { it.second.text == intersectionCallout }) continue
+        val earcon = if (onFollowedRoute(arm)) Earcons.ON_ROUTE else null
+        val said = armResults.indexOfFirst { it.second.text == intersectionCallout }
+        if (said >= 0) {
+            // Said once for both - marked if either is the way the route goes
+            if (earcon != null) armResults[said] = armResults[said].let { it.first to it.second.copy(earcon = earcon) }
+            continue
+        }
         armResults.add(
             arm.angle to
                 PositionedString(
                     text = intersectionCallout,
                     type = AudioType.COMPASS,
-                    heading = presentationHeading
+                    heading = presentationHeading,
+                    earcon = earcon,
                 )
         )
     }
