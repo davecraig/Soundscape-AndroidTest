@@ -44,6 +44,9 @@ import org.maplibre.compose.expressions.value.SymbolAnchor
 import org.maplibre.compose.interaction.MapInteractions
 import org.maplibre.compose.layers.FillLayer
 import org.maplibre.compose.layers.LineLayer
+import org.maplibre.compose.expressions.dsl.zoom
+import org.maplibre.compose.expressions.dsl.exponential
+import org.maplibre.compose.expressions.dsl.interpolate
 import org.maplibre.compose.layers.LocationIndicatorDefaults
 import org.maplibre.compose.layers.LocationIndicatorLayer
 import org.maplibre.compose.layers.SymbolLayer
@@ -76,10 +79,10 @@ import org.scottishtecharmy.soundscape.resources.location_detail_full_screen_hin
 import org.scottishtecharmy.soundscape.resources.location_marker
 
 /**
- * The colour a saved path's uncertain stretches are drawn in - see RoutePath. Orange, which reads
- * against the map's greens and greys in light and dark themes.
+ * The colour a saved path is drawn in - see RoutePath: the waypoint pins' red at their opacity (the
+ * location_marker drawable's tint and alpha), so the path and its waypoints read as one route.
  */
-private val UNCERTAIN_PATH_COLOR = Color(0xFFE8590C)
+private val ROUTE_PATH_COLOR = Color(0xFFEF0000).copy(alpha = 0.8f)
 
 @Composable
 fun FullScreenMapFab(
@@ -217,8 +220,8 @@ fun MapContainerLibre(
         )
 
         // A route's saved path, under its waypoints: the stretches it's sure of solid, and those
-        // where another path could nearly as well have been walked dashed in another colour, for
-        // someone checking it against the map - see RoutePath
+        // where another path could nearly as well have been walked dashed, for someone checking it
+        // against the map - see RoutePath
         if (!routePath.isNullOrEmpty()) {
             for (uncertain in listOf(false, true)) {
                 val lines = routePath.filter { it.uncertain == uncertain }
@@ -233,10 +236,20 @@ fun MapContainerLibre(
                 LineLayer(
                     id = if (uncertain) "route-path-uncertain" else "route-path",
                     source = pathSource,
-                    color = const(if (uncertain) UNCERTAIN_PATH_COLOR else primaryColor),
-                    width = const(if (uncertain) 5.dp else 4.dp),
-                    dasharray = const(if (uncertain) listOf(1.5f, 1f) else listOf(1f, 0f)),
-                    cap = const(LineCap.Round),
+                    color = const(ROUTE_PATH_COLOR),
+                    // As wide as the map draws a minor road such as a residential street - see
+                    // road_minor in MapStyleBuilder - but never narrower than at zoom 14, where
+                    // the road itself starts to fade out
+                    width = interpolate(
+                        exponential(1.2f),
+                        zoom(),
+                        14 to const(2.5.dp),
+                        20 to const(18.dp),
+                    ),
+                    // In line widths. Flat ends on the dashes, as a round end adds half a width to
+                    // each end of every dash and closed up the gaps entirely.
+                    dasharray = const(if (uncertain) listOf(2f, 1.5f) else listOf(1f, 0f)),
+                    cap = const(if (uncertain) LineCap.Butt else LineCap.Round),
                 )
             }
         }
