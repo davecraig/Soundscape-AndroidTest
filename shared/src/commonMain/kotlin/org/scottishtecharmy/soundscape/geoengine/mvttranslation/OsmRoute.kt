@@ -124,16 +124,16 @@ class OsmRouteTags {
  * which the tiles list first. A local route only names the way when it is the only one: five
  * waymarked trails share one forest track near Aberfoyle, and calling it after any one of them
  * would tell the user it is that trail and not the other four. A stretch of a junction network
- * never names the way: its "name" is only the two junction numbers it runs between. A route the user
- * is following ([followedRoute], an [OsmRoute.followKey]) comes before all of these.
+ * never names the way: its "name" is only the two junction numbers it runs between. An OSM route the
+ * user is following ([followedRoute], an [OsmRoute.followKey]) comes before all of these; a saved
+ * journey never names a way.
  */
 fun nameFromRoutes(routes: List<OsmRoute>, isCycleway: Boolean, followedRoute: Long? = null): String? {
     // The route the user has chosen to follow names every way it is on, whichever other routes
-    // share it: that's the one they're keeping to
+    // share it: that's the one they're keeping to. Not a saved journey, which names nothing even
+    // when followed: it's what the user called their walk, not what anyone calls the path
     if (followedRoute != null)
-        routes.firstOrNull { it.followKey == followedRoute }?.displayName?.let { return it }
-    // A saved journey names nothing unless it is being followed: it's what the user called their
-    // walk, not what anyone calls the path
+        routes.firstOrNull { it.followKey == followedRoute && !it.personal }?.displayName?.let { return it }
     val named = routes.filterNot { it.isNodeNetworkStretch || it.personal }
     if (named.isEmpty()) return null
     val candidates = named.filter { it.isWalking }.ifEmpty {

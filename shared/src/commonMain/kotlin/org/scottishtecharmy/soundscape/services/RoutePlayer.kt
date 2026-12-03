@@ -10,29 +10,31 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import org.scottishtecharmy.soundscape.audio.AudioType
 import org.scottishtecharmy.soundscape.database.local.dao.RouteDao
+import org.scottishtecharmy.soundscape.database.local.dao.getRouteWays
 import org.scottishtecharmy.soundscape.database.local.model.MarkerEntity
 import org.scottishtecharmy.soundscape.database.local.model.RouteEntity
 import org.scottishtecharmy.soundscape.database.local.model.RouteWithMarkers
 import org.scottishtecharmy.soundscape.geoengine.formatDistanceAndDirection
-import org.scottishtecharmy.soundscape.geoengine.utils.distance
-import org.scottishtecharmy.soundscape.geoengine.utils.rulers.createCheapRuler
 import org.scottishtecharmy.soundscape.geoengine.journey.RouteEnd
 import org.scottishtecharmy.soundscape.geoengine.journey.RouteTrimResult
 import org.scottishtecharmy.soundscape.geoengine.journey.trimRoute
+import org.scottishtecharmy.soundscape.geoengine.mvttranslation.FollowedRoute
+import org.scottishtecharmy.soundscape.geoengine.utils.distance
+import org.scottishtecharmy.soundscape.geoengine.utils.rulers.createCheapRuler
 import org.scottishtecharmy.soundscape.geojsonparser.geojson.LngLatAlt
 import org.scottishtecharmy.soundscape.i18n.ComposeLocalizedStrings
 import org.scottishtecharmy.soundscape.resources.Res
-import org.scottishtecharmy.soundscape.resources.journey_end
-import org.scottishtecharmy.soundscape.resources.journey_start
-import org.scottishtecharmy.soundscape.resources.route_trim_no_route
-import org.scottishtecharmy.soundscape.resources.route_trimmed_end
-import org.scottishtecharmy.soundscape.resources.route_trimmed_start
-import org.scottishtecharmy.soundscape.resources.route_trim_not_on_route
-import org.scottishtecharmy.soundscape.resources.route_trim_too_short
 import org.scottishtecharmy.soundscape.resources.behavior_scavenger_hunt_callout_next_flag
 import org.scottishtecharmy.soundscape.resources.behavior_scavenger_hunt_callout_next_flag_short_route
+import org.scottishtecharmy.soundscape.resources.journey_end
+import org.scottishtecharmy.soundscape.resources.journey_start
 import org.scottishtecharmy.soundscape.resources.route_end_completed_accessibility
 import org.scottishtecharmy.soundscape.resources.route_reverse_name
+import org.scottishtecharmy.soundscape.resources.route_trim_no_route
+import org.scottishtecharmy.soundscape.resources.route_trim_not_on_route
+import org.scottishtecharmy.soundscape.resources.route_trim_too_short
+import org.scottishtecharmy.soundscape.resources.route_trimmed_end
+import org.scottishtecharmy.soundscape.resources.route_trimmed_start
 import org.scottishtecharmy.soundscape.services.mediacontrol.MediaControllableService
 import org.scottishtecharmy.soundscape.utils.Analytics
 
@@ -64,6 +66,8 @@ class RoutePlayer(
      * @param beaconName The name of the beacon
      */
     fun startBeacon(beaconLocation: LngLatAlt, beaconName: String) {
+        // A beacon replaces the route that was playing, and with it the journey being followed
+        followJourney(null)
         currentMarker = 0
         analytics?.logEvent("startBeacon", null)
         reversePlayback = false
@@ -136,6 +140,11 @@ class RoutePlayer(
             currentRouteData = routeData
             reversePlayback = reverse
             currentMarker = startWaypoint.coerceIn(0, routeData.markers.size - 1)
+            // A saved journey with a path is followed along it while it plays - the waypoint
+            // beacons say where to head, the path which way to go at each junction. Before the
+            // first waypoint is announced, as announcing following clears the speech queue.
+            val hasPath = routeDao.getRouteWays(routeId).isNotEmpty()
+            followJourney(if (hasPath) FollowedRoute(-routeId, route.route.name) else null)
             _currentRouteFlow.update {
                 it.copy(
                     routeData = currentRouteData,
@@ -149,6 +158,16 @@ class RoutePlayer(
             play()
         }
         startMonitoringLocation()
+    }
+
+    /**
+     * Follows [journey], or stops following the saved journey being followed when it's null. An
+     * OSM walking route the user chose in Places Nearby is theirs to stop, not the route player's.
+     */
+    private fun followJourney(journey: FollowedRoute?) {
+        val followed = service.followedRouteFlow.value
+        if (journey != null) service.followRoute(journey)
+        else if (followed != null && followed.key < 0) service.followRoute(null)
     }
 
     fun stopMonitoringLocation() {
@@ -175,7 +194,10 @@ class RoutePlayer(
                                     // We're within 12m of the marker, move on to the next one
                                     moveToNext(false)
                                 } else {
-                                    // We've reached the end of the route
+                                    // We've reached the end of the route. Stop following
+                                    // the journey first: saying so clears the speech queue,
+                                    // which would cut off the end of route announcement.
+                                    followJourney(null)
                                     val endOfRouteText = getString(
                                         Res.string.route_end_completed_accessibility,
                                         route.route.name
@@ -261,6 +283,9 @@ class RoutePlayer(
 
     private fun endPlayback() {
         transitionJob?.cancel()
+        currentRouteData?.route?.routeId?.let { routeId ->
+            if (routeId != 0L && service.followedRouteFlow.value?.key == -routeId) followJourney(null)
+        }
         service.destroyBeacon()
         _currentRouteFlow.update {
             it.copy(

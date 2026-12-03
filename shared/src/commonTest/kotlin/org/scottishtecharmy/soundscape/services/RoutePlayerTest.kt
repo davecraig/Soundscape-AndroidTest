@@ -15,6 +15,7 @@ import org.scottishtecharmy.soundscape.database.local.model.RouteWayEntity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import org.scottishtecharmy.soundscape.geoengine.GridState
+import org.scottishtecharmy.soundscape.geoengine.mvttranslation.FollowedRoute
 import org.scottishtecharmy.soundscape.geoengine.filters.TrackedCallout
 import org.scottishtecharmy.soundscape.geojsonparser.geojson.LngLatAlt
 import org.scottishtecharmy.soundscape.locationprovider.DeviceDirection
@@ -106,11 +107,14 @@ private class FakeRouteDao : RouteDao {
 
     override fun getAllRoutesFlow() = routesFlow
     override suspend fun removeRoute(routeId: Long) {}
-    override suspend fun insertRouteWays(ways: List<RouteWayEntity>) {}
+    val waysFlow = MutableStateFlow<List<RouteWayEntity>>(emptyList())
+    override suspend fun insertRouteWays(ways: List<RouteWayEntity>) {
+        waysFlow.value = waysFlow.value + ways
+    }
     override suspend fun setRouteChecked(routeId: Long, checked: Boolean) {}
     override suspend fun deleteRouteWays(routeId: Long) {}
     override suspend fun deleteAllRouteWays() {}
-    override fun getAllRouteWaysFlow(): Flow<List<RouteWayEntity>> = flowOf(emptyList())
+    override fun getAllRouteWaysFlow(): Flow<List<RouteWayEntity>> = waysFlow
     override suspend fun deleteOrphanedJourneyMarkers(): Unit = Unit
     override suspend fun removeMarker(markerId: Long) {}
     override suspend fun deleteAllRouteMarkerCrossRefs() {}
@@ -201,6 +205,12 @@ private class FakeMediaControllableService(
 
     override fun destroyBeacon() {
         destroyBeaconCallCount++
+    }
+
+    val followed = MutableStateFlow<FollowedRoute?>(null)
+    override val followedRouteFlow: StateFlow<FollowedRoute?> = followed
+    override fun followRoute(route: FollowedRoute?) {
+        followed.value = route
     }
 
     override var menuActive: Boolean = false
@@ -353,6 +363,40 @@ class RoutePlayerTest {
         // play() -> createBeaconAtWaypoint(0, ...) is dispatched via startRoute's own launch.
         waitUntil { service.createBeaconCalls.isNotEmpty() }
         assertEquals(MARKER_A.getLngLatAlt(), service.createBeaconCalls[0].first)
+    }
+
+    @Test
+    fun startRoute_ofASavedJourneyFollowsItsPathUntilStopped() = runBlocking {
+        val dao = FakeRouteDao()
+        val routeId = dao.createRoute("Journey to Tesco", listOf(MARKER_A, MARKER_B, MARKER_C))
+        dao.insertRouteWays(
+            listOf(RouteWayEntity(routeId = routeId, wayOrder = 0, osmId = 1, wayClass = "path", wayName = null, geometry = ""))
+        )
+        val service = FakeMediaControllableService()
+        val player = RoutePlayer(service, dao)
+
+        player.startRoute(routeId)
+        waitUntil { service.followed.value != null }
+        assertEquals(FollowedRoute(-routeId, "Journey to Tesco"), service.followed.value)
+
+        player.stopRoute()
+        assertNull(service.followed.value)
+    }
+
+    @Test
+    fun startRoute_withNoPathFollowsNothing_andLeavesAWalkingRouteBeingFollowed() = runBlocking {
+        val dao = FakeRouteDao()
+        val routeId = dao.createRoute("Loop", listOf(MARKER_A, MARKER_B, MARKER_C))
+        val service = FakeMediaControllableService()
+        val whw = FollowedRoute(16287, "West Highland Way")
+        service.followed.value = whw
+        val player = RoutePlayer(service, dao)
+
+        player.startRoute(routeId)
+        waitUntil { player.currentRouteFlow.value.routeData != null }
+        player.stopRoute()
+        // Chosen in Places Nearby, so it's the user's to stop
+        assertEquals(whw, service.followed.value)
     }
 
     @Test
