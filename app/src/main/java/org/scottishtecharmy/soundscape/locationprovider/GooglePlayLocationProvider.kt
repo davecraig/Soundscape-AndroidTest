@@ -30,8 +30,8 @@ class GooglePlayLocationProvider(context: Context) :
      * that aren't good enough to act on is GeoEngine's job (see LocationProvider.isLocationUsable),
      * so that the GPX recorder and the map still see what the receiver actually reported.
      */
-    private fun publishLocation(location: Location) {
-        val soundscapeLocation = location.toSoundscapeLocation()
+    private fun publishLocation(location: Location, cached: Boolean = false) {
+        val soundscapeLocation = location.toSoundscapeLocation().copy(cached = cached)
         mutableLocationFlow.value = soundscapeLocation
         mutableFilteredLocationFlow.value = filter.filterPosition(soundscapeLocation)
     }
@@ -45,7 +45,7 @@ class GooglePlayLocationProvider(context: Context) :
             fusedLocationClient.lastLocation
                 .addOnSuccessListener { location: Location? ->
                     if (location != null) {
-                        publishLocation(location)
+                        publishLocation(location, cached = true)
                     }
                 }
                 .addOnFailureListener { _: Exception ->

@@ -832,7 +832,12 @@ class GeoEngine {
                                     mapMatchFilter = mapMatchFilter,
                                     asOfFix = true,
                                 )
-                                journeyRecorder.onLocation(asOfFix, gridState, localizedStrings)
+                                // Not where the phone last was when location started: that can
+                                // be from before a train went underground, and became the start of
+                                // a journey that began at the station it arrived at
+                                if (!location.cached) {
+                                    journeyRecorder.onLocation(asOfFix, gridState, localizedStrings)
+                                }
 
                                 // A saved journey being followed across a stretch the map no
                                 // longer has - see PersonalRouteRepair
