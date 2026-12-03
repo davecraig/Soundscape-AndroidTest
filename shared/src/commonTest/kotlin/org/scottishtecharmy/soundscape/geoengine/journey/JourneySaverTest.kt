@@ -65,6 +65,24 @@ class JourneySaverTest {
     }
 
     @Test
+    fun namesTheRouteFromWhereItStartedToWhereItEnded() = runTest {
+        val result = saver(FakeRouteDao()).saveNamed(
+            aJourney(),
+            names = mapOf(at(0.0).latitude to "Glasgow Queen Street", at(1000.0).latitude to "Milngavie"),
+        )
+        assertEquals("Glasgow Queen Street to Milngavie", assertIs<JourneySaveResult.Saved>(result).name)
+    }
+
+    @Test
+    fun aWalkThatEndsWhereItStartedIsNamedOnlyForWhereItEnded() = runTest {
+        val result = saver(FakeRouteDao()).saveNamed(
+            aJourney(),
+            names = mapOf(at(0.0).latitude to "Milngavie", at(1000.0).latitude to "Milngavie"),
+        )
+        assertEquals("Journey to Milngavie", assertIs<JourneySaveResult.Saved>(result).name)
+    }
+
+    @Test
     fun fallsBackToTheDateWhenNothingCanBeNamed() = runTest {
         val result = saver(FakeRouteDao()).saveNamed(
             (0..1000 step 100).map { anchor(it.toDouble(), it * 10L) }
