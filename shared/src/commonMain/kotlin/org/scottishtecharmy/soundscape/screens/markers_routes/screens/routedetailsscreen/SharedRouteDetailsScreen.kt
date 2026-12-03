@@ -69,6 +69,7 @@ import org.scottishtecharmy.soundscape.resources.route_detail_action_stop_route_
 import org.scottishtecharmy.soundscape.resources.route_detail_checked
 import org.scottishtecharmy.soundscape.resources.route_detail_not_checked
 import org.scottishtecharmy.soundscape.resources.route_detail_uncertain_stretches
+import org.scottishtecharmy.soundscape.resources.route_detail_uncertain_stretches_no_map
 import org.scottishtecharmy.soundscape.resources.route_not_found
 import org.scottishtecharmy.soundscape.resources.share_title
 import org.scottishtecharmy.soundscape.resources.waypoint_title
@@ -180,18 +181,18 @@ fun SharedRouteDetailsScreen(
                             .verticalScroll(contentScrollState, enabled = !mapInteracting)
                     }
                 ) {
+                    // The Column's own padding is all the space it needs above it
                     if (!fullscreen) Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .smallPadding(),
+                            .padding(horizontal = spacing.small),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column {
                             Text(
                                 text = routeName,
-                                style = MaterialTheme.typography.headlineMedium,
-                                modifier = Modifier.padding(bottom = spacing.extraSmall),
+                                style = MaterialTheme.typography.titleLarge,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             if (routeDescription.isNotEmpty()) {
@@ -202,7 +203,7 @@ fun SharedRouteDetailsScreen(
                                 )
                             }
                             if (routePath != null) {
-                                JourneyCheckedRow(routePath, onCheckedChange)
+                                JourneyCheckedRow(routePath, onCheckedChange, showMap)
                             }
                         }
                     }
@@ -337,52 +338,69 @@ fun SharedRouteDetailsScreen(
 }
 
 /**
- * Whether a saved journey has been checked, and the switch to say so. Until it's on, the screen says
- * the path may not be the one walked, and how many stretches are uncertain - drawn dashed on the map
- * for someone checking it there. See RouteEntity.checked.
+ * Whether a saved journey has been checked, and the switch to say so. Until it's on, one short line
+ * under it says the path may not be the one walked, and how many stretches are uncertain - drawn
+ * dashed on the map, when there is one, for someone checking it there. See RouteEntity.checked.
  */
 @Composable
-private fun JourneyCheckedRow(routePath: RoutePath, onCheckedChange: ((Boolean) -> Unit)?) {
-    if (!routePath.checked) {
-        Text(
-            text = stringResource(Res.string.route_detail_not_checked),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(top = spacing.extraSmall),
-        )
+private fun JourneyCheckedRow(
+    routePath: RoutePath,
+    onCheckedChange: ((Boolean) -> Unit)?,
+    showMap: Boolean,
+) {
+    val caveat = if (routePath.checked) null else buildString {
+        append(stringResource(Res.string.route_detail_not_checked))
         if (routePath.uncertainStretches > 0) {
-            Text(
-                text = pluralStringResource(
-                    Res.plurals.route_detail_uncertain_stretches,
+            append(". ")
+            append(
+                pluralStringResource(
+                    // There's no map to see them dashed on when the user has turned it off
+                    if (showMap) Res.plurals.route_detail_uncertain_stretches
+                    else Res.plurals.route_detail_uncertain_stretches_no_map,
                     routePath.uncertainStretches,
                     routePath.uncertainStretches,
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface,
+                )
             )
         }
     }
-    if (onCheckedChange != null) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .testTag("routeDetailsChecked")
-                .toggleable(
-                    value = routePath.checked,
-                    role = Role.Switch,
-                    onValueChange = onCheckedChange,
+    val label: @Composable (Modifier) -> Unit = { modifier ->
+        Column(modifier = modifier) {
+            if (onCheckedChange != null) {
+                Text(
+                    text = stringResource(Res.string.route_detail_checked),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
-                .padding(vertical = spacing.extraSmall),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Text(
-                text = stringResource(Res.string.route_detail_checked),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            // The row is the control, for one touch target and one thing for a screen reader to say
-            Switch(checked = routePath.checked, onCheckedChange = null)
+            }
+            if (caveat != null) {
+                Text(
+                    text = caveat,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
+    }
+    if (onCheckedChange == null) {
+        label(Modifier.padding(top = spacing.extraSmall))
+        return
+    }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("routeDetailsChecked")
+            // The row is the control, for one touch target and one thing for a screen reader to
+            // say - the caveat included
+            .toggleable(
+                value = routePath.checked,
+                role = Role.Switch,
+                onValueChange = onCheckedChange,
+            )
+            .padding(vertical = spacing.extraSmall),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        label(Modifier.weight(1f).padding(end = spacing.small))
+        Switch(checked = routePath.checked, onCheckedChange = null)
     }
 }
