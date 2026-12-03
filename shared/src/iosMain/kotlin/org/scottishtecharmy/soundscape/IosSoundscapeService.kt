@@ -88,7 +88,7 @@ import org.scottishtecharmy.soundscape.utils.routeToShareJson
 import platform.Foundation.NSDate
 import platform.Foundation.NSDateFormatter
 import platform.Foundation.NSDateFormatterMediumStyle
-import platform.Foundation.NSDateFormatterNoStyle
+import platform.Foundation.NSDateFormatterShortStyle
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSLock
 import platform.Foundation.NSHomeDirectory
@@ -967,7 +967,8 @@ class IosSoundscapeService : GeoEngineListener, MediaControllableService, Servic
     override suspend fun saveLastJourney(): JourneySaveResult {
         val dateStamp = NSDateFormatter().apply {
             dateStyle = NSDateFormatterMediumStyle
-            timeStyle = NSDateFormatterNoStyle
+            // Hours and minutes, in the user's locale and 12/24-hour setting
+            timeStyle = NSDateFormatterShortStyle
         }.stringFromDate(NSDate())
         return geoEngine.saveLastJourney(routeDao, dateStamp)
     }
